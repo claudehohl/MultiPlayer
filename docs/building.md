@@ -129,8 +129,20 @@ builds nothing and needs `gh`, logged in.
 
 ```sh
 tools/build-android.sh && tools/build-pi.sh && tools/build-linux.sh && tools/build-exe.sh
-tools/release.sh v2026.12.21
+git tag -a v1.0.0 -m "MultiPlayer 1.0.0" && git push origin main v1.0.0
+tools/release.sh v1.0.0 dist/RELEASE-NOTES.md
 ```
+
+The tag has to be on GitHub first: `release.sh` refuses to go on without it,
+so that the release points at the commit that was built. The notes file is
+optional (without it GitHub lists the commits since the last release); keep
+it in `dist/`, out of git.
+
+Releases are numbered `vMAJOR.MINOR.PATCH`. The same number goes into
+`Version` in `cmd/multiplayer/FyneApp.toml` before the build: Android shows
+it, but compares only `Build`. The Pi, Linux and Windows programs keep the
+date stamp of their build as their version: the self-update compares those
+stamps as text (`update.Newer`), so a "1.0.0" there would stop it.
 
 ## Testing several players on one machine
 
