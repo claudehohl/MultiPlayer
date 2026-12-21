@@ -1,0 +1,30 @@
+[Unit]
+Description=MultiPlayer music player and touchscreen panel
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+# The service starts its own bare X server on the console: nobody logs in on
+# this machine. __SERVICE_USER__ and __SERVICE_HOME__ are filled in by
+# install.sh. The panel owns vt1 (install.sh disables getty@tty1); logind only
+# grants a session the VT it is attached to, so another VT does not work.
+User=__SERVICE_USER__
+PAMName=login
+TTYPath=/dev/tty1
+Environment=HOME=__SERVICE_HOME__
+# -nocursor: the panel is worked by touch, and X would otherwise draw a
+# pointer wherever the last touch was.
+ExecStart=/usr/bin/xinit /opt/multiplayer/xinitrc -- :0 vt1 -keeptty -nolisten tcp -nocursor
+
+# Stopping goes to the player first and waits for it: on SIGTERM it saves the
+# Walze and its place in the song and fades the music out like the pause
+# button. Once it has quit, xinit takes X down with it. Left to systemd alone,
+# X would die at the same moment, and the player with it, mid-note.
+ExecStop=/bin/sh -c 'pkill -TERM -x multiplayer; while pgrep -x multiplayer >/dev/null; do sleep 0.1; done'
+KillSignal=SIGTERM
+TimeoutStopSec=10
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

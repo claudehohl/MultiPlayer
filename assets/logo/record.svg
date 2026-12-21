@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- MultiPlayer logo: a record with grooves, amber label with a play triangle -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#30353c"/>
+  <circle cx="128" cy="128" r="104" fill="#0d0e10" stroke="#4a5058" stroke-width="3"/>
+  <g fill="none" stroke="#2a2e33" stroke-width="2.5">
+    <circle cx="128" cy="128" r="94"/>
+    <circle cx="128" cy="128" r="84"/>
+    <circle cx="128" cy="128" r="74"/>
+    <circle cx="128" cy="128" r="64"/>
+  </g>
+  <g fill="#fff" opacity="0.08">
+    <path d="M128 128L177.9 46.5A104 104 0 0 1 204.1 60.6Z"/>
+    <path d="M128 128L78.1 209.5A104 104 0 0 1 51.9 195.4Z"/>
+  </g>
+  <circle cx="128" cy="128" r="46" fill="#f5a623"/>
+  <polygon points="117,107 117,149 151,128" fill="#141008" stroke="#141008" stroke-width="6" stroke-linejoin="round"/>
+</svg>

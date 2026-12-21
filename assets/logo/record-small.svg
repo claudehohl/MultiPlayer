@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- record.svg simplified for 16-32 px: fewer grooves, larger label -->
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="#30353c"/>
+  <circle cx="128" cy="128" r="112" fill="#0d0e10" stroke="#4a5058" stroke-width="6"/>
+  <g fill="none" stroke="#2f343a" stroke-width="6">
+    <circle cx="128" cy="128" r="94"/>
+    <circle cx="128" cy="128" r="76"/>
+  </g>
+  <circle cx="128" cy="128" r="60" fill="#f5a623"/>
+  <polygon points="111,98 111,158 160,128" fill="#141008" stroke="#141008" stroke-width="8" stroke-linejoin="round"/>
+</svg>

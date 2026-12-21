@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The manifest the fyne tool (1.7.1, android.nix) writes by itself, plus
+  REQUEST_INSTALL_PACKAGES, without which Android refuses to let the app
+  hand its update to the installer (internal/update).
+
+  Fyne copies a custom manifest as it is, so tools/build-android.sh fills in
+  @VERSION@ and @BUILD@ from FyneApp.toml and puts the result beside main.go
+  for the one build. Fyne adds uses-sdk itself and refuses it here.
+-->
+<manifest
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	package="ch.multiplayer"
+	android:versionCode="@BUILD@"
+	android:versionName="@VERSION@">
+
+	<application android:label="MultiPlayer" android:debuggable="true">
+	<activity android:name="org.golang.app.GoNativeActivity"
+		android:label="MultiPlayer"
+		android:configChanges="orientation|keyboardHidden|uiMode"
+		android:exported="true"
+		android:theme="@android:style/Theme">
+		<meta-data android:name="android.app.lib_name" android:value="MultiPlayer" />
+		<intent-filter>
+			<action android:name="android.intent.action.MAIN" />
+			<category android:name="android.intent.category.LAUNCHER" />
+		</intent-filter>
+	</activity>
+	</application>
+
+	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+	<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

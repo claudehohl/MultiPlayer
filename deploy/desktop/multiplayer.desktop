@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MultiPlayer
+Comment=Music player
+Exec=multiplayer %F
+Icon=audio-x-generic
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+MimeType=audio/mpeg;audio/flac;audio/x-flac;audio/ogg;audio/x-vorbis+ogg;audio/opus;audio/x-opus+ogg;audio/wav;audio/x-wav;audio/mp4;audio/x-m4a;audio/aac;

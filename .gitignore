@@ -1,0 +1,28 @@
+# build output
+/bin/
+# Go's temporary build directory: /tmp is not executable for the dev tools here
+/.gotmp/
+# development databases
+*.db
+*.db-shm
+*.db-wal
+# test songs and screenshots from trying the interface
+/demo/
+# static C libraries built by deps/build.sh
+/deps/out/
+/deps/out-android/
+/deps/out-windows/
+/deps/linux-arm64/
+/deps/linux-amd64/
+# Windows build output (toolsuild-exe.ps1)
+/dist/
+*.exe
+# icon resource made from cmd/multiplayer/multiplayer.rc by the same script
+*.syso
+# written by tools/build-android.sh for one build, from deploy/android/
+/cmd/multiplayer/AndroidManifest.xml
+.claude/settings.local.json
+# the self-update signing key lives outside the repository (tools/sign-update)
+*.key
+# machine-specific notes for Claude Code
+CLAUDE.local.md

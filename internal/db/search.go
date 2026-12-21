@@ -1,0 +1,122 @@
+package db
+
+import (
+	"context"
+	"sync"
+	"time"
+)
+
+// The search runs over an index in memory rather than over the tables. With
+// SQLite, every letter typed read all 70 000 songs and sorted every match -
+// for "c", tens of thousands - which on a Pi 3 took more than a second of
+// processor and made the music stutter, and the results of "c" were still
+// on screen while "claude" was being typed.
+//
+// The index holds every song's search text in the order results are shown,
+// and every folder's name in name order. A search walks it and stops at the
+// SearchLimit-th match: a common query is done at once, and even one that
+// matches nothing is a few milliseconds of strings.Contains. Only the songs
+// found are then read from the database.
+//
+// Whatever changes the library marks the index stale, and the next search
+// builds it anew. A scan changes it all the time, so while one runs the
+// index is rebuilt at most every searchRebuild: a search may miss the songs
+// of the last few seconds.
+type searchIndex struct {
+	mu      sync.Mutex
+	built   time.Time
+	stale   bool
+	current *indexed
+}
+
+type indexed struct {
+	tracks  []indexedTrack
+	folders []indexedFolder
+}
+
+type indexedTrack struct {
+	id   int64
+	text string // search_lc
+}
+
+type indexedFolder struct {
+	Folder
+	text string // name_lc
+}
+
+// searchRebuild is how often a stale index is built anew at most. A variable
+// for the tests, which change the library and search right away.
+var searchRebuild = 10 * time.Second
+
+// changed marks the index stale after a write to the library.
+func (s *searchIndex) changed() {
+	s.mu.Lock()
+	s.stale = true
+	s.mu.Unlock()
+}
+
+// drop throws the index away, so the next search builds it anew whatever the
+// time: for a change that must not linger in the results, like a source
+// removed.
+func (s *searchIndex) drop() {
+	s.mu.Lock()
+	s.current = nil
+	s.mu.Unlock()
+}
+
+// get hands out the index, building it first when there is none yet or it is
+// stale and old enough. What it hands out is never changed afterwards, so the
+// caller reads it without the lock.
+func (s *searchIndex) get(ctx context.Context, d *DB) (*indexed, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.current != nil && (!s.stale || time.Since(s.built) < searchRebuild) {
+		return s.current, nil
+	}
+	started := time.Now()
+	ix, err := d.buildIndex(ctx)
+	if err != nil {
+		if s.current != nil {
+			return s.current, nil // better than nothing: last one's results
+		}
+		return nil, err
+	}
+	s.current, s.built, s.stale = ix, started, false
+	return ix, nil
+}
+
+func (d *DB) buildIndex(ctx context.Context) (*indexed, error) {
+	ix := &indexed{}
+	rows, err := d.sql.QueryContext(ctx, `SELECT id, search_lc FROM tracks
+		ORDER BY artist COLLATE NOCASE, album COLLATE NOCASE, path COLLATE NOCASE`)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var t indexedTrack
+		if err := rows.Scan(&t.id, &t.text); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		ix.tracks = append(ix.tracks, t)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	rows, err = d.sql.QueryContext(ctx, `SELECT `+folderCols+`, name_lc FROM folders
+		WHERE parent_id IS NOT NULL ORDER BY name_lc`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var f indexedFolder
+		if err := rows.Scan(&f.ID, &f.SourceID, &f.ParentID, &f.Path, &f.Name, &f.text); err != nil {
+			return nil, err
+		}
+		ix.folders = append(ix.folders, f)
+	}
+	return ix, rows.Err()
+}

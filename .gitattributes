@@ -1,0 +1,21 @@
+# core.autocrlf is on for the Windows checkout, which would hand the Pi shell
+# scripts CRLF line endings - /bin/sh then fails with "bad interpreter". Pin
+# the line endings per file type instead of relying on the checkout platform.
+
+# Runs on Linux.
+*.sh        text eol=lf
+*.service   text eol=lf
+*.desktop   text eol=lf
+*.nix       text eol=lf
+xinitrc     text eol=lf
+
+# Built on Linux, but keep it uniform with the rest of the Go world.
+*.go        text eol=lf
+go.mod      text eol=lf
+go.sum      text eol=lf
+
+# Windows-side sources.
+*.ps1       text eol=crlf
+*.cmd       text eol=crlf
+
+*.md        text

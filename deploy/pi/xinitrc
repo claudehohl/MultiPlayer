@@ -1,0 +1,46 @@
+#!/bin/sh
+# Minimal X session for the kitchen panel: no window manager, no desktop, just
+# the one fullscreen window.
+
+# X's own blanking stays off. It would also stop delivering touches until it
+# decides to wake; the player switches the backlight off itself instead, and
+# wakes on the next tap.
+xset s off
+xset s noblank
+xset -dpms
+
+# No pointer: X itself is started with -nocursor (multiplayer.service).
+
+# The panel hangs upside down in the kitchen. Turned before the player starts,
+# so its window is created on the finished geometry; a rotation while it runs
+# left the screen dark.
+xrandr --output DSI-1 --rotate inverted || true
+
+# A program the player installed from another (internal/update, self.go) is
+# on trial: "trial" holds its version, and every start adds a line. The
+# player deletes the file after a minute. A program that dies again and
+# again before that - three starts, and this is the fourth - is taken back
+# out: the old one returns, and its version goes into "rejected", which the
+# player never fetches again. Without this a bad update would leave the
+# panel dark, with nobody near it who could help.
+D=/opt/multiplayer
+if [ -f "$D/trial" ]; then
+	echo start >> "$D/trial"
+	if [ "$(wc -l < "$D/trial")" -gt 4 ] && [ -f "$D/multiplayer.old" ]; then
+		head -n 1 "$D/trial" >> "$D/rejected"
+		mv -f "$D/multiplayer.old" "$D/multiplayer"
+		if [ -f "$D/multiplayer.sig.old" ]; then
+			mv -f "$D/multiplayer.sig.old" "$D/multiplayer.sig"
+		else
+			rm -f "$D/multiplayer.sig"
+		fi
+		rm -f "$D/trial"
+	fi
+fi
+
+# -grab-mouse: a mouse plugged in controls the player (left button play/pause,
+# right button next song, wheel the volume) and is hidden from X.
+# -update-when-quiet: takes newer signed programs from the other players
+# (-self-update is on by itself on Linux), installs one once nothing has
+# played for 5 minutes and restarts with it; passes its own on.
+exec "$D/multiplayer" -fullscreen -grab-mouse -db /var/lib/multiplayer/multiplayer.db -blank-after 2m -update-when-quiet

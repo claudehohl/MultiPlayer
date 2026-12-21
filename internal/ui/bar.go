@@ -1,0 +1,253 @@
+package ui
+
+import (
+	"image/color"
+	"time"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/widget"
+)
+
+// bar is a horizontal slider made for a finger: a thick track, a big knob,
+// and the whole height of the widget to hit. The song position and the
+// volume both use it.
+//
+// A tap jumps to where it lands. A drag moves the knob along; a live bar
+// reports every step - the volume should follow the finger - and any other
+// reports only where the finger lifts, so a song is not chopped up while the
+// finger looks for the place.
+type bar struct {
+	widget.BaseWidget
+	value    float64 // 0..1
+	enabled  bool
+	live     bool
+	minH     float32
+	onChange func(float64)
+	dragging bool
+	noKnob   bool
+	// display makes the bar something to look at only: filled, no knob, deaf
+	// to fingers. The radio's buffer, where there is nothing to jump to.
+	display bool
+	// origin is where the filled part starts, 0..1: a bar around a zero
+	// in its middle (latency) fills from there towards the knob, either
+	// way.
+	origin float64
+	// onMove follows every step of a drag, live or not: a number beside
+	// the bar shows where the finger is before it lifts.
+	onMove func(float64)
+	// locking (see lockable) keeps the bar shut until a tap opens it;
+	// locked says it is shut now. scroll is the page a drag on a shut bar
+	// moves instead, and relock shuts it again after barRelock untouched.
+	locking, locked bool
+	scroll          *flick
+	relock          *time.Timer
+	fill            color.Color
+
+	track, done *canvas.Rectangle
+	knob        *canvas.Circle
+}
+
+const (
+	barThickness = 12 * zoom
+	barKnob      = 18 * zoom // radius
+)
+
+func newBar(live bool, minH float32, onChange func(float64)) *bar {
+	b := &bar{
+		live:     live,
+		minH:     minH * zoom,
+		onChange: onChange,
+		enabled:  true,
+		track:    canvas.NewRectangle(colRaised),
+		done:     canvas.NewRectangle(colAccent),
+		knob:     canvas.NewCircle(colAccent),
+		fill:     colAccent,
+	}
+	b.track.CornerRadius = barThickness / 2
+	b.done.CornerRadius = barThickness / 2
+	b.ExtendBaseWidget(b)
+	return b
+}
+
+// plain draws the bar in another colour and without its knob: for the
+// volume, which sits in the tab row and should not look like the song's
+// position.
+func (b *bar) plain(fill color.Color) *bar {
+	b.fill = fill
+	b.done.FillColor = fill
+	b.noKnob = true
+	b.Refresh()
+	return b
+}
+
+// around makes the bar fill from origin (0..1) to the knob, not from its
+// left end.
+func (b *bar) around(origin float64) *bar {
+	b.origin = origin
+	b.Refresh()
+	return b
+}
+
+// barRelock is how long an opened bar stays open without a finger on it.
+const barRelock = 5 * time.Second
+
+// lockable makes the bar shut until it is tapped, for bars on a page that
+// scrolls: on the Pi a finger that meant to scroll the page landed on a
+// latency bar and moved it. The driver hands a drag to the innermost
+// Draggable under the finger, the bar, so the page never saw it. A shut bar
+// is drawn grey and passes drags on to scroll; a tap only opens it, and
+// barRelock after the last touch it shuts again.
+func (b *bar) lockable(scroll *flick) *bar {
+	b.locking, b.locked, b.scroll = true, true, scroll
+	b.Refresh()
+	return b
+}
+
+// touched (re)starts the time until the bar shuts again.
+func (b *bar) touched() {
+	if !b.locking {
+		return
+	}
+	if b.relock != nil {
+		b.relock.Stop()
+	}
+	b.relock = time.AfterFunc(barRelock, func() {
+		do(func() {
+			if b.dragging {
+				b.touched()
+				return
+			}
+			b.locked = true
+			b.Refresh()
+		})
+	})
+}
+
+// set moves the knob from outside. A finger on the bar wins.
+func (b *bar) set(v float64, enabled bool) {
+	if b.dragging || (b.value == v && b.enabled == enabled && !b.display) {
+		return
+	}
+	b.value, b.enabled, b.display = v, enabled, false
+	b.Refresh()
+}
+
+// show makes the bar a display filled to v (see display).
+func (b *bar) show(v float64) {
+	if b.display && b.value == v {
+		return
+	}
+	b.value, b.display, b.dragging = v, true, false
+	b.Refresh()
+}
+
+func (b *bar) at(x float32) float64 {
+	w := b.Size().Width - 2*barKnob
+	return float64(fyne.Max(0, fyne.Min(1, (x-barKnob)/w)))
+}
+
+func (b *bar) Tapped(ev *fyne.PointEvent) {
+	if !b.enabled || b.display {
+		return
+	}
+	if b.scroll != nil && b.scroll.scrolling() {
+		// The tap stopped the coasting page; it was not meant for the bar.
+		b.scroll.tapped()
+		return
+	}
+	if b.locked {
+		b.locked = false
+		b.touched()
+		b.Refresh()
+		return
+	}
+	b.touched()
+	b.value = b.at(ev.Position.X)
+	b.Refresh()
+	b.onChange(b.value)
+}
+
+func (b *bar) Dragged(ev *fyne.DragEvent) {
+	if !b.enabled || b.display {
+		return
+	}
+	if b.locked {
+		if b.scroll != nil {
+			b.scroll.Dragged(ev)
+		}
+		return
+	}
+	b.touched()
+	b.dragging = true
+	b.value = b.at(ev.Position.X)
+	b.Refresh()
+	if b.onMove != nil {
+		b.onMove(b.value)
+	}
+	if b.live {
+		b.onChange(b.value)
+	}
+}
+
+func (b *bar) DragEnd() {
+	if !b.dragging {
+		if b.locked && b.scroll != nil {
+			b.scroll.DragEnd()
+		}
+		return
+	}
+	b.touched()
+	b.dragging = false
+	if !b.live {
+		b.onChange(b.value)
+	}
+}
+
+func (b *bar) CreateRenderer() fyne.WidgetRenderer { return &barRenderer{b} }
+
+type barRenderer struct{ b *bar }
+
+func (r *barRenderer) Layout(size fyne.Size) {
+	b := r.b
+	w := size.Width - 2*barKnob
+	y := (size.Height - barThickness) / 2
+	b.track.Resize(fyne.NewSize(w, barThickness))
+	b.track.Move(fyne.NewPos(barKnob, y))
+	f := float32(max(0, min(1, b.value)))
+	o := float32(max(0, min(1, b.origin)))
+	lo, hi := min(o, f), max(o, f)
+	b.done.Resize(fyne.NewSize(w*(hi-lo), barThickness))
+	b.done.Move(fyne.NewPos(barKnob+w*lo, y))
+	b.knob.Resize(fyne.NewSquareSize(2 * barKnob))
+	b.knob.Move(fyne.NewPos(w*f, (size.Height-2*barKnob)/2))
+	fill := b.fill
+	if b.locked {
+		fill = colDim
+	}
+	b.done.FillColor, b.knob.FillColor = fill, fill
+	if b.enabled && !b.noKnob && !b.display {
+		b.knob.Show()
+	} else {
+		b.knob.Hide()
+	}
+	// A rounded rectangle narrower than its corners still draws a dot.
+	if (b.enabled || b.display) && w*(hi-lo) >= barThickness {
+		b.done.Show()
+	} else {
+		b.done.Hide()
+	}
+}
+
+func (r *barRenderer) MinSize() fyne.Size { return fyne.NewSize(120, r.b.minH) }
+
+func (r *barRenderer) Refresh() {
+	r.Layout(r.b.Size())
+	canvas.Refresh(r.b)
+}
+
+func (r *barRenderer) Objects() []fyne.CanvasObject {
+	return []fyne.CanvasObject{r.b.track, r.b.done, r.b.knob}
+}
+
+func (r *barRenderer) Destroy() {}

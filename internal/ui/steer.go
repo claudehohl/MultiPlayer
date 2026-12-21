@@ -1,0 +1,317 @@
+package ui
+
+import (
+	"time"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/layout"
+	"fyne.io/fyne/v2/theme"
+	"fyne.io/fyne/v2/widget"
+
+	"multiplayer/internal/audio"
+	"multiplayer/internal/db"
+	"multiplayer/internal/peer"
+	"multiplayer/internal/player"
+	"multiplayer/internal/virtual"
+)
+
+// Controller is the player the interface shows and steers: the one of its
+// own, or another one on the network (peer.Remote). The Playing tab, the
+// Walze, the volume and the keys go to it; the library and the Sources tab
+// stay this player's own - the library holds every player's music anyway.
+type Controller interface {
+	View() player.View
+	NowPlaying() (db.Track, audio.Status, bool)
+	TogglePause()
+	Next()
+	Prev()
+	Seek(time.Duration)
+	SeekBy(time.Duration)
+	PlayNow(id int64)
+	InsertNext(ids []int64)
+	Append(ids []int64)
+	Move(from, to int)
+	Remove(i int) bool
+	JumpTo(i int)
+	ClearPlayed()
+	SetRepeat(on bool)
+	SetVolume(float64)
+	Volume() float64
+	// Spin plays the song faster while the next button is held (spin.go).
+	Spin(speed float64)
+}
+
+var (
+	_ Controller = (*player.Player)(nil)
+	_ Controller = (*peer.Remote)(nil)
+)
+
+// buildSelector is the button in the tab row that says which player is
+// steered, and lets another one be chosen. It is only there once another
+// player is on the network, or a virtual player is known: a kitchen panel
+// alone shows what it always did.
+func (u *UI) buildSelector() fyne.CanvasObject {
+	u.selector = newButton("", theme.ComputerIcon(), u.choosePlayer)
+	u.updateSelector()
+	return u.selector
+}
+
+// updateSelector shows which player is steered.
+func (u *UI) updateSelector() {
+	if u.selector == nil {
+		return
+	}
+	steering := u.remote != nil
+	others := false
+	if u.net != nil {
+		for _, p := range u.net.Peers() {
+			if p.Usable() && !u.hiddenPeer(p.ID) {
+				others = true
+			}
+		}
+	}
+	if u.vs != nil && len(u.virtualsHere()) > 0 {
+		others = true
+	}
+	// The whole tab row turns a dark shade: in a kitchen it must be plain
+	// at a glance that the buttons play somewhere else - the accent's for
+	// another player, blue-green for a virtual one. (The selector is built
+	// before the tab row.)
+	if u.tabs != nil {
+		switch {
+		case u.steerVP != "":
+			u.tabs.tint(colVirtualDim)
+		case steering:
+			u.tabs.tint(colAccentDim)
+		default:
+			u.tabs.tint(colBackground)
+		}
+	}
+	if !steering && !others {
+		u.selector.Hide()
+		return
+	}
+	u.selector.Show()
+	switch {
+	case u.steerVP != "":
+		u.selector.setText(u.remote.Name())
+		u.selector.setIcon(theme.MediaMusicIcon())
+	case steering:
+		// The name alone: the accent says it is elsewhere. (An arrow in
+		// front came out with a broken glyph after it in Fyne's font.)
+		u.selector.setText(u.remote.Name())
+		u.selector.setIcon(theme.ComputerIcon())
+	default:
+		u.selector.setText(u.net.Name())
+		u.selector.setIcon(theme.ComputerIcon())
+	}
+	u.selector.setAccent(steering)
+}
+
+func (u *UI) hiddenPeer(id string) bool {
+	for _, h := range u.net.Hidden() {
+		if h == id {
+			return true
+		}
+	}
+	return false
+}
+
+// choosePlayer lists this player, the others online and the virtual
+// players.
+func (u *UI) choosePlayer() {
+	var pop *widget.PopUp
+	title := canvas.NewText("Play on", colText)
+	title.TextSize = 28 * zoom
+	title.TextStyle.Bold = true
+	var rows []fyne.CanvasObject
+	own := newButton(u.net.Name()+" (this one)", theme.ComputerIcon(), func() { pop.Hide(); u.chooseSteer("") })
+	own.setAccent(u.remote == nil)
+	rows = append(rows, own)
+	for _, p := range u.net.Peers() {
+		if !p.Usable() || u.hiddenPeer(p.ID) {
+			continue
+		}
+		b := newButton(p.Name, theme.ComputerIcon(), func() { pop.Hide(); u.chooseSteer(p.ID) })
+		b.setAccent(u.remote != nil && u.steerVP == "" && u.remote.ID() == p.ID)
+		rows = append(rows, b)
+	}
+	if u.vs != nil {
+		head := canvas.NewText("Virtual players", colDim)
+		head.TextSize = textSmall
+		rows = append(rows, container.NewPadded(head))
+		for _, d := range u.virtualsHere() {
+			label := d.Name + " · " + count(len(d.Members), "player")
+			if u.vs.Sounding(d.ID) {
+				label = "▶ " + label
+			}
+			b := newButton(label, theme.MediaMusicIcon(), func() { pop.Hide(); u.chooseVirtual(d.ID) })
+			b.setAccent(u.steerVP == d.ID)
+			edit := newButton("", theme.SettingsIcon(), func() { pop.Hide(); u.editVirtual(d.ID) })
+			rows = append(rows, container.NewBorder(nil, nil, nil, edit, b))
+		}
+	}
+	list := newScrollFlick(container.NewVScroll(container.NewVBox(rows...)))
+	var bottom []fyne.CanvasObject
+	if u.vs != nil {
+		bottom = append(bottom, newButton("New virtual player", theme.ContentAddIcon(), func() { pop.Hide(); u.newVirtual() }))
+	}
+	bottom = append(bottom, newButton("Cancel", nil, func() { pop.Hide() }))
+	body := container.NewBorder(title, container.NewGridWithColumns(len(bottom), bottom...), nil, nil, list)
+	pop = u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(520*zoom, 440*zoom), body)))
+	pop.Show()
+}
+
+// virtualsHere are the virtual players this one is a member of, with
+// another member online, and the one steered even without (so it can be
+// left): the rest are not this player's or belong to another place
+// (Service.Present).
+func (u *UI) virtualsHere() []virtual.Def {
+	var out []virtual.Def
+	for _, d := range u.vs.Defs() {
+		if d.ID == u.steerVP || u.vs.Present(d.ID) {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// chooseSteer is a player chosen in the list: steered until chosen
+// otherwise, even if a virtual player takes the speakers.
+func (u *UI) chooseSteer(id string) {
+	u.autoVP = false
+	u.steer(id)
+}
+
+func (u *UI) chooseVirtual(id string) {
+	u.autoVP = false
+	u.steerVirtual(id)
+}
+
+// steer makes the interface show and steer a player: id "" is this one.
+func (u *UI) steer(id string) {
+	if id == "" {
+		if u.remote != nil {
+			u.remote.Close()
+			u.remote = nil
+		}
+		u.steerVP = ""
+		u.player = u.local
+		u.steered()
+		return
+	}
+	if u.remote != nil && u.steerVP == "" && u.remote.ID() == id {
+		return
+	}
+	u.selector.setText("Connecting …")
+	go func() {
+		r, err := u.net.Connect(id)
+		do(func() {
+			if err != nil {
+				u.notice("Cannot steer that player: " + err.Error())
+				u.updateSelector()
+				return
+			}
+			u.steering(r, "")
+		})
+	}()
+}
+
+// steerVirtual makes the interface show and steer a virtual player.
+func (u *UI) steerVirtual(id string) {
+	if u.steerVP == id {
+		return
+	}
+	u.selector.setText("Connecting …")
+	go func() {
+		r, err := u.vs.Connect(id)
+		do(func() {
+			if err != nil {
+				u.notice("Cannot steer that virtual player: " + err.Error())
+				u.updateSelector()
+				return
+			}
+			u.steering(r, id)
+		})
+	}()
+}
+
+// steering takes r as the player steered. vp is its virtual player's id,
+// "" for a player.
+func (u *UI) steering(r *peer.Remote, vp string) {
+	if u.remote != nil {
+		u.remote.Close()
+	}
+	u.remote, u.steerVP, u.player = r, vp, r
+	r.Listen(u.onPlayerChange)
+	r.OnRefused(func(why string) { do(func() { u.notice(why) }) })
+	r.OnLost(func() {
+		do(func() {
+			if u.remote == r {
+				name := r.Name()
+				u.steer("")
+				u.notice(name + " cannot be reached. The buttons play here again.")
+			}
+		})
+	})
+	u.steered()
+}
+
+// steered redraws what shows the player steered.
+func (u *UI) steered() {
+	u.updateSelector()
+	u.playerChanged()
+	u.walze.center(true)
+}
+
+// speakers is what the speakers here play, to be steered by the mouse at
+// the panel: the virtual player that has them, if it is the one shown, or
+// the own Walze.
+func (u *UI) speakers() Controller {
+	if u.vs != nil && u.steerVP != "" && u.vs.Speakers() == u.steerVP {
+		return u.player
+	}
+	return u.local
+}
+
+// speakersChanged follows the speakers to what they play: a member that
+// starts playing a virtual player shows it, and shows its own Walze again
+// once it stops - unless someone chose to steer another player there.
+func (u *UI) speakersChanged(vp string) {
+	switch {
+	case vp != "" && (u.remote == nil || u.autoVP):
+		u.steerVirtual(vp)
+		u.autoVP = true
+	case vp == "" && u.autoVP:
+		u.autoVP = false
+		u.steer("")
+	}
+}
+
+// virtualChanged follows a virtual player being made, changed or removed.
+func (u *UI) virtualChanged() {
+	if u.steerVP != "" {
+		if _, ok := u.vs.Def(u.steerVP); !ok {
+			u.steer("")
+		}
+	}
+	u.updateSelector()
+	u.playing.update()
+	if u.onVirtualChange != nil {
+		u.onVirtualChange()
+	}
+}
+
+// notice tells something with one button to close it.
+func (u *UI) notice(msg string) {
+	var pop *widget.PopUp
+	q := widget.NewLabel(msg)
+	q.Wrapping = fyne.TextWrapWord
+	ok := newButton("OK", nil, func() { pop.Hide() })
+	ok.setAccent(true)
+	body := container.NewVBox(q, layout.NewSpacer(), ok)
+	pop = u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(520*zoom, 220*zoom), body)))
+	pop.Show()
+}
