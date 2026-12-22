@@ -13,7 +13,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"multiplayer/internal/db"
@@ -66,6 +65,16 @@ type Network struct {
 	// asking holds the players being asked on their port because their
 	// beacon is late, so a slow answer is not asked for twice.
 	asking map[string]bool
+	// gateways lists where the gateways would answer (gateway.go), nil
+	// when they are not to be asked. gatewaysWere is what it said last;
+	// only Start and then loop use it.
+	gateways     func() []string
+	gatewaysWere []string
+	// looking holds the gateways being asked now, looks how it went.
+	looking map[string]bool
+	looks   map[string]looked
+	// beaconAt is when each player's beacon last came by multicast.
+	beaconAt map[string]time.Time
 	// twinWarned is when a copy of this player's database was last
 	// reported.
 	twinWarned time.Time
@@ -84,9 +93,15 @@ type Network struct {
 func Start(ctx context.Context, d *db.DB, sc *scan.Scanner, p *player.Player, srv *netapi.Server, log *slog.Logger) *Network {
 	n := &Network{ctx: ctx, db: d, scan: sc, player: p, server: srv, log: log,
 		reg: NewRegistry(d.InstanceID(), nil), run: newRun(),
-		answered: map[string]time.Time{}, asking: map[string]bool{}}
+		answered: map[string]time.Time{}, asking: map[string]bool{},
+		looking: map[string]bool{}, looks: map[string]looked{}, beaconAt: map[string]time.Time{}}
+	n.gateways = testGateways
+	if multicast {
+		n.gateways = gatewayAddrs
+	}
 	source.PeerAddr = n.addr
 	srv.OnVisit(n.visit)
+	srv.Handle("GET /api/debug/net", n.debugNet)
 	var b *beacon
 	err := errors.New("switched off")
 	if multicast {
@@ -96,7 +111,12 @@ func Start(ctx context.Context, d *db.DB, sc *scan.Scanner, p *player.Player, sr
 		log.Warn("cannot use multicast: other players are found by address only", "error", err)
 	} else {
 		n.beacon = b
-		go b.receive(func(a Announce, ip net.IP) { n.heard(a, ip) })
+		go b.receive(func(a Announce, ip net.IP) {
+			n.mu.Lock()
+			n.beaconAt[a.ID] = time.Now()
+			n.mu.Unlock()
+			n.heard(a, ip)
+		})
 		n.announce(true)
 	}
 	// The players found last time are asked straight away, over TCP: they
@@ -105,6 +125,7 @@ func Start(ctx context.Context, d *db.DB, sc *scan.Scanner, p *player.Player, sr
 	for _, addr := range d.SettingList(lastKey) {
 		go n.ask(addr)
 	}
+	n.lookNew()
 	go n.loop()
 	return n
 }
@@ -116,8 +137,11 @@ var multicast = true
 // NoMulticast keeps the beacon off: other players are found by address
 // only (peer_addrs). For test players on a development machine, which would
 // otherwise turn up on every player in the house - with their virtual
-// players.
+// players. The gateway is not asked either.
 func NoMulticast() { multicast = false }
+
+// testGateways stands in for the machine's gateways in tests.
+var testGateways func() []string
 
 func newRun() string {
 	b := make([]byte, 8)
@@ -190,6 +214,7 @@ func (n *Network) loop() {
 			n.announce(false)
 		}
 		if every {
+			n.lookNew()
 			for _, addr := range n.db.SettingList(addrsKey) {
 				go n.ask(addr)
 			}
@@ -362,7 +387,9 @@ func (n *Network) visit(header, from string) {
 }
 
 // keepAlive asks a player whose beacon is late on its port; an answer
-// keeps it online.
+// keeps it online. What it says is taken in like a beacon: in a phone's
+// hotspot no beacon may ever come, and this is how a new library or a
+// virtual player is heard of there.
 func (n *Network) keepAlive(p Peer) {
 	n.mu.Lock()
 	if n.asking[p.ID] {
@@ -377,8 +404,10 @@ func (n *Network) keepAlive(p Peer) {
 			delete(n.asking, p.ID)
 			n.mu.Unlock()
 		}()
-		if probe(n.ctx, p.Addr, p.ID, n.header()) == "" {
-			n.reg.Touch(p.ID)
+		if info, why := probe(n.ctx, p.Addr, p.ID, n.header()); why == "" {
+			host, portText, _ := net.SplitHostPort(p.Addr)
+			port, _ := strconv.Atoi(portText)
+			n.handle(n.reg.Answered(told(info, port), net.ParseIP(host)))
 		}
 	}()
 }
@@ -398,34 +427,6 @@ func (n *Network) remember(addr string) {
 	if err := n.db.SetSettingList(lastKey, list); err != nil {
 		n.log.Debug("cannot remember the player's address", "error", err)
 	}
-}
-
-// ask fetches /api/info from a player named by its address: what its
-// beacon would have said.
-func (n *Network) ask(addr string) {
-	ctx, cancel := context.WithTimeout(n.ctx, 3*time.Second)
-	defer cancel()
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+"/api/info", nil)
-	req.Header.Set(netapi.AnnounceHeader, n.header())
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return // offline; Sweep notices
-	}
-	defer resp.Body.Close()
-	var info netapi.Info
-	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&info) != nil {
-		return
-	}
-	host, portText, _ := net.SplitHostPort(addr)
-	port, _ := strconv.Atoi(portText)
-	ips, err := net.DefaultResolver.LookupIP(ctx, "ip4", host)
-	if err != nil || len(ips) == 0 {
-		return
-	}
-	// No run: an answer to /api/info does not say which start it comes
-	// from, and must not look like a restart.
-	n.handle(n.reg.Heard(Announce{ID: info.ID, Name: info.Name, Port: port, Lib: info.Lib, Ver: info.Version,
-		VPs: info.VPs, Plays: info.Plays, Leads: info.Leads, Mobile: info.Mobile, Upd: info.Upd}, ips[0]))
 }
 
 // handle follows what changed about other players: a player found becomes
@@ -494,7 +495,7 @@ func (n *Network) check(id string, sync bool) {
 	if !ok || !p.Online {
 		return
 	}
-	why := probe(n.ctx, p.Addr, id, n.header())
+	_, why := probe(n.ctx, p.Addr, id, n.header())
 	evs := n.reg.Reach(id, why)
 	n.handle(evs) // Reachable copies
 	if sync && why == "" && len(evs) == 0 {
@@ -502,10 +503,10 @@ func (n *Network) check(id string, sync bool) {
 	}
 }
 
-// probe asks /api/info at addr and says why it is no use, or "" when the
-// player with that id answers there. me is the asking player's
+// probe asks /api/info at addr. It returns the answer, and why it is no use
+// or "" when the player with that id answers there. me is the asking player's
 // announcement (AnnounceHeader), "" for none.
-func probe(ctx context.Context, addr, id, me string) string {
+func probe(ctx context.Context, addr, id, me string) (info netapi.Info, why string) {
 	ctx, cancel := context.WithTimeout(ctx, probeTimeout)
 	defer cancel()
 	_, port, _ := net.SplitHostPort(addr)
@@ -519,21 +520,20 @@ func probe(ctx context.Context, addr, id, me string) string {
 		switch {
 		case ctx.Err() != nil && errors.Is(ctx.Err(), context.DeadlineExceeded),
 			errors.As(err, &ne) && ne.Timeout():
-			return "no answer on TCP port " + port + ". Is it blocked by a firewall there?"
-		case errors.Is(err, syscall.ECONNREFUSED):
-			return "TCP port " + port + " refuses the connection"
+			return info, "no answer on TCP port " + port + ". Is it blocked by a firewall there?"
+		case refused(err):
+			return info, "TCP port " + port + " refuses the connection"
 		}
-		return err.Error()
+		return info, err.Error()
 	}
 	defer resp.Body.Close()
-	var info netapi.Info
 	if resp.StatusCode != http.StatusOK {
-		return "TCP port " + port + " answers " + resp.Status
+		return info, "TCP port " + port + " answers " + resp.Status
 	}
 	if json.NewDecoder(resp.Body).Decode(&info) != nil || info.ID != id {
-		return "another program answers on TCP port " + port
+		return info, "another program answers on TCP port " + port
 	}
-	return ""
+	return info, ""
 }
 
 // probeTimeout is how long a port may take to answer. On a home network

@@ -49,7 +49,15 @@ func (u *UI) startUpdates() {
 	if !update.Supported {
 		return
 	}
-	App().Lifecycle().SetOnEnteredForeground(func() { u.checkUpdate() })
+	App().Lifecycle().SetOnEnteredForeground(func() {
+		u.checkUpdate()
+		// Out of the pocket, perhaps in somebody's hotspot by now, and the
+		// other player started since (peer/gateway.go). There is only one
+		// such hook, so it is set here.
+		if u.net != nil {
+			u.net.Look()
+		}
+	})
 	go func() {
 		if err := update.Cleanup(); err != nil {
 			u.log.Warn("old update package not deleted", "error", err)

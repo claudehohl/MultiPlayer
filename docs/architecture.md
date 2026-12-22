@@ -505,6 +505,7 @@ SourceRemoved, the grabbed mouse).
 | `GET /api/virtual/{id}/events`, `POST …/control` | A virtual player's state and commands (leader only) |
 | `GET /api/virtual/{id}/member` | How this member stands, for debugging |
 | `GET /api/update`, `/api/update.sig` | The program offered as an update, and its signature |
+| `GET /api/debug/net` | What the discovery sees: interfaces, groups joined, gateways and how asking them went, when each player's last beacon came |
 | `GET /api/debug/stacks`, `/api/debug/log` | Every goroutine's stack; the log's last 2 MB (Windows) |
 
 ### Discovery
@@ -517,8 +518,9 @@ SourceRemoved, the grabbed mouse).
 - `Hello` on start (three times over the first seconds, and again when an
   interface comes up) makes the others answer at once. `Bye` on quit.
 - A beacon late by 7 s (`lateAfter`) gets its sender asked on its port
-  (`keepAlive`). Silent *and* not answering for 15 s (`offlineAfter`) means
-  offline (`Registry`).
+  (`keepAlive`); the answer counts as a beacon (`Registry.Answered`), so a new
+  library is heard of even where no beacon ever comes. Silent *and* not
+  answering for 15 s (`offlineAfter`) means offline (`Registry`).
 - Players named by address (setting `peer_addrs`) are asked `/api/info`
   every 5 s instead.
 - The multicast group is joined again every minute (IGMP snooping forgets
@@ -526,6 +528,22 @@ SourceRemoved, the grabbed mouse).
 - **Asking is telling:** every `/api/info` request from a player carries its
   beacon in the header `X-Multiplayer-Announce`, so the asked player learns
   of the asking one over TCP.
+- **The gateway is asked too** (`peer/gateway.go`): in a phone's hotspot the
+  phone is every guest's gateway, and multicast may not get through. One
+  `/api/info` to its port 47100 makes both know each other. Never on a timer -
+  at home the gateway is a router that is no player - but once per reason
+  (`Network.Look`, `lookNew`): the start, a gateway that was not there 5 s ago
+  (read from the system's routes, no traffic), the app coming to the front on a
+  phone, the Sources tab being opened. A refusal holds until the next one; no
+  answer at all is retried twice. Not asked: public addresses, VPNs, and on
+  Android anything but `wlan*` (the mobile operator).
+- The beacon's socket is opened without a network, and joins the group when an
+  interface turns up. `net.ListenMulticastUDP` fails without a default route,
+  and a player started offline then had no beacon until its next start.
+- Android may refuse `net.Interfaces` (it binds a netlink socket and lists the
+  links). The interfaces are then read from an address dump without `bind`
+  (`gateway_linux.go`). Without them the beacon goes to the default network
+  only, which on a phone making a hotspot is the mobile one.
 - Where players were found is kept (setting `peer_last`) and asked at the
   next start.
 - `Announce.Run` is new per start. The same id with another run is a
@@ -937,6 +955,7 @@ The same program runs on Android, built by `fyne package`
 | SMB | Written, not yet tested against a real share |
 | Internet radio | MP3, AAC and Ogg, tested against local test servers; HLS not supported |
 | Network (other players) | Discovery, copying, playing and steering tested with two instances on one machine and between two Linux PCs. Needs TCP and UDP 47100 open on both. Not yet with the Pi |
+| Phone hotspot | Players find each other in a real one (tried 22.12.2026), and asking the gateway is covered by tests (`gateway_test.go`). Why multicast alone failed there is not measured: ask the phone's `/api/debug/net`. Guests of one hotspot find each other by multicast only. Without internet in the hotspot, a guest phone may prefer its own mobile network and not reach the host |
 | Multicast on Windows | Two players on one Windows machine sharing UDP 47100 not checked |
 | Virtual players | Tested with three instances on one machine, no sound card (`-record`): within 0.1 ms, also with a faked 300 ms / 80 ppm clock and through a leader handover. Not yet on real devices, sound cards, WiFi or Bluetooth. Output latency of PulseAudio, PipeWire and Windows unknown; Android counts its AAudio buffer plus one write, not what the device adds |
 | Android | Plays smoothly through AAudio on an Android 16 phone. A phone stops playing when it freezes in a pocket (a foreground service would keep it going; not done). Songs owned by a frozen phone cannot be read by the others |

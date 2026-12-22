@@ -115,10 +115,11 @@ func TestRestart(t *testing.T) {
 }
 
 // A player whose beacons stop but whose port answers stays online.
-func TestTouch(t *testing.T) {
+func TestAnswered(t *testing.T) {
 	now := time.Unix(1000, 0)
 	r := NewRegistry("me", func() time.Time { return now })
-	r.Heard(Announce{ID: "ws", Name: "Workstation", Port: 47100}, net.ParseIP("192.168.1.5"))
+	a, ip := Announce{ID: "ws", Name: "Workstation", Port: 47100}, net.ParseIP("192.168.1.5")
+	r.Heard(a, ip)
 	if late := r.Late(7 * time.Second); len(late) != 0 {
 		t.Fatalf("late at once: %+v", late)
 	}
@@ -127,18 +128,26 @@ func TestTouch(t *testing.T) {
 		if late := r.Late(7 * time.Second); len(late) != 1 {
 			t.Fatalf("not late: %+v", late)
 		}
-		r.Touch("ws")
+		if evs := r.Answered(a, ip); evs != nil {
+			t.Fatalf("nothing changed: %v", evs)
+		}
 		if evs := r.Sweep(); evs != nil {
 			t.Fatalf("lost although its port answers: %v", evs)
 		}
+	}
+	// Where no beacon gets through, the answers are all there is: a new
+	// library must be heard of from them.
+	a.Lib = "2"
+	if k := kinds(r.Answered(a, ip)); len(k) != 1 || k[0] != Library {
+		t.Fatalf("new library: %v", k)
 	}
 	now = now.Add(offlineAfter + time.Second)
 	if k := kinds(r.Sweep()); len(k) != 1 || k[0] != Lost {
 		t.Fatalf("not lost: %v", k)
 	}
-	r.Touch("ws")
+	r.Answered(a, ip)
 	if p, _ := r.Get("ws"); p.Online {
-		t.Fatal("Touch brought a lost player back")
+		t.Fatal("an answer brought a lost player back")
 	}
 }
 

@@ -148,9 +148,12 @@ func Run(ctx context.Context, d *db.DB, p *player.Player, sc *scan.Scanner, log 
 	}
 	u.tabs = newTabBar([]string{"Playing", "Search", "Sources"},
 		[]fyne.CanvasObject{u.playing.root, search, u.sources.root}, selector, u.volumeControl())
-	u.tabs.onSelected = func(int) {
+	u.tabs.onSelected = func(i int) {
 		u.keyboard.hide()
 		u.tick()
+		if i == tabSources && u.net != nil {
+			u.net.Look() // who comes here may be missing a player
+		}
 	}
 
 	// No padding around the window's content, so the tab bar reaches the top

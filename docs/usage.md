@@ -108,6 +108,11 @@ The library is on the left, the *Walze* (the play queue, German for
   239.255.47.100 every 5 seconds. Open both ports in the firewall (on
   Windows: allow for private networks when asked). If the beacon arrives but
   the TCP port does not, the player is grey and its card names the port.
+- **On the road, with a phone's hotspot:** one phone makes the hotspot, the
+  others join it, and MultiPlayer runs on all of them. A player asks the phone
+  with the hotspot by itself when it joins. If that phone started MultiPlayer
+  later and does not show up, open the "Sources" tab, or on a phone leave the
+  app and come back: that asks again.
 - **Wi-Fi without multicast:** "Add Source…" → "Player by address", for
   example `192.168.1.20` (port 47100 if none is given). It is then asked
   directly every 5 seconds.

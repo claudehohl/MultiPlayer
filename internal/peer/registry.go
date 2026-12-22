@@ -124,6 +124,11 @@ func (r *Registry) Heard(a Announce, ip net.IP) []Event {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	return r.heard(a, ip)
+}
+
+// heard is Heard under the lock.
+func (r *Registry) heard(a Announce, ip net.IP) []Event {
 	p, known := r.peers[a.ID]
 	if a.Bye {
 		if !known || !p.Online {
@@ -194,15 +199,16 @@ func (r *Registry) Reach(id, why string) []Event {
 	return nil
 }
 
-// Touch notes that a player answered on its port: as good as a beacon for
-// keeping it online. One that was offline is not brought back by it - that
-// takes a beacon or Heard, which know its address afresh.
-func (r *Registry) Touch(id string) {
+// Answered takes in what a player said on its port: as good as a beacon for
+// one that is online. One that went offline is not brought back by it: the
+// answer may be older than its bye.
+func (r *Registry) Answered(a Announce, ip net.IP) []Event {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if p, ok := r.peers[id]; ok && p.Online {
-		p.Seen = r.now()
+	if p, ok := r.peers[a.ID]; !ok || !p.Online {
+		return nil
 	}
+	return r.heard(a, ip)
 }
 
 // Late lists the players online but not heard from for longer than after:

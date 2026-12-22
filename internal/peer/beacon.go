@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"maps"
 	"net"
+	"slices"
 	"sync"
 
 	"golang.org/x/net/ipv4"
@@ -32,6 +34,10 @@ type beacon struct {
 	// before: the network came up after the start, so the others have not
 	// heard this player's hello yet.
 	fresh bool
+	// ifiErr is the last complaint about listing the interfaces, sendErr
+	// the last about each interface the beacon could not go out on.
+	ifiErr  string
+	sendErr map[string]string
 	// answer handles other packets to the port (HandleUDP).
 	answer []udpHandler
 }
@@ -44,8 +50,14 @@ type udpHandler struct {
 // openBeacon joins the group on every interface that can carry it. Several
 // players on one machine can all listen: Go sets SO_REUSEADDR on a
 // multicast socket.
+//
+// Not net.ListenMulticastUDP: that joins the group itself, on the interface
+// of the default route, and fails where there is none. A player started
+// before its laptop was in any network had no beacon until its next start.
+// ListenUDP on a group's address makes the same socket, and join does the
+// rest, whenever a network turns up.
 func openBeacon(log *slog.Logger) (*beacon, error) {
-	recv, err := net.ListenMulticastUDP("udp4", nil, group)
+	recv, err := net.ListenUDP("udp4", group)
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +66,9 @@ func openBeacon(log *slog.Logger) (*beacon, error) {
 		recv.Close()
 		return nil, err
 	}
-	b := &beacon{log: log, recv: recv, rp: ipv4.NewPacketConn(recv), sp: ipv4.NewPacketConn(send), joined: map[string]bool{}}
+	b := &beacon{log: log, recv: recv, rp: ipv4.NewPacketConn(recv), sp: ipv4.NewPacketConn(send), joined: map[string]bool{},
+		sendErr: map[string]string{}}
+	b.rp.SetMulticastLoopback(false) // as ListenMulticastUDP does
 	b.sp.SetMulticastTTL(1)
 	// Other players on this same machine hear it too.
 	b.sp.SetMulticastLoopback(true)
@@ -66,8 +80,21 @@ func openBeacon(log *slog.Logger) (*beacon, error) {
 // interfaces are those up, running and able to multicast, with an IPv4
 // address. Not a VPN tunnel (point-to-point, no multicast), not a network
 // card without a cable.
-func interfaces() []net.Interface {
-	all, _ := net.Interfaces()
+//
+// Android may refuse a program net.Interfaces. With no interface named, the
+// beacon goes to the default network only: fine in a WLAN, but a phone that
+// makes a hotspot has the mobile network there, and its guests hear nothing.
+// So the kernel is then asked another way; the error is returned along with
+// that list.
+func interfaces() ([]net.Interface, error) {
+	all, err := net.Interfaces()
+	if err != nil {
+		ifis, err2 := systemInterfaces()
+		if err2 != nil {
+			return nil, errors.Join(err, err2)
+		}
+		return ifis, err
+	}
 	var out []net.Interface
 	for _, ifi := range all {
 		const need = net.FlagUp | net.FlagRunning | net.FlagMulticast
@@ -82,8 +109,14 @@ func interfaces() []net.Interface {
 			}
 		}
 	}
-	return out
+	return out, nil
 }
+
+// listInterfaces is replaced by tests.
+var listInterfaces = interfaces
+
+// anyInterface is the name in joined for the one the system picks.
+const anyInterface = "(default)"
 
 // join joins the group on interfaces that came up since the last time - the
 // laptop's WLAN, connected after the player started.
@@ -93,10 +126,24 @@ func interfaces() []net.Interface {
 // membership with it, and the player would then hear nobody on it while
 // still sending - the others would see it, and it would lose them all.
 func (b *beacon) join() []net.Interface {
-	ifis := interfaces()
+	ifis, err := listInterfaces()
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	if err != nil && err.Error() != b.ifiErr {
+		b.ifiErr = err.Error()
+		b.log.Warn("the system does not list its network interfaces", "error", err, "found another way", len(ifis))
+	}
 	up := map[string]bool{}
+	if len(ifis) == 0 {
+		// None known: the system picks one, if it has any.
+		up[anyInterface] = true
+		if !b.joined[anyInterface] {
+			b.rp.LeaveGroup(nil, group)
+			if b.rp.JoinGroup(nil, group) == nil {
+				b.joined[anyInterface] = true
+			}
+		}
+	}
 	for _, ifi := range ifis {
 		up[ifi.Name] = true
 	}
@@ -163,10 +210,26 @@ func (b *beacon) send(a Announce) {
 		if err := b.sp.SetMulticastInterface(&ifi); err != nil {
 			continue
 		}
-		if _, err := b.sp.WriteTo(data, nil, group); err != nil {
+		_, err := b.sp.WriteTo(data, nil, group)
+		b.mu.Lock()
+		if err != nil {
+			b.sendErr[ifi.Name] = err.Error()
+		} else {
+			delete(b.sendErr, ifi.Name)
+		}
+		b.mu.Unlock()
+		if err != nil {
 			b.log.Debug("cannot send the beacon", "interface", ifi.Name, "error", err)
 		}
 	}
+}
+
+// state is where the group is joined, and where the last beacon could not
+// go out, for /api/debug/net.
+func (b *beacon) state() (joined []string, sendErrors map[string]string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return slices.Sorted(maps.Keys(b.joined)), maps.Clone(b.sendErr)
 }
 
 // receive calls heard with every beacon until the socket is closed.

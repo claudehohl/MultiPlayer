@@ -171,7 +171,8 @@ correct them in the script. The comment at its top lists what it needs.
 ## Debugging a running player
 
 - `GET /api/debug/log` serves the last 2 MB of the log (Windows, where there
-  is no console), `GET /api/debug/stacks` every goroutine's stack.
+  is no console), `GET /api/debug/stacks` every goroutine's stack,
+  `GET /api/debug/net` what the discovery sees and does.
 - `GET /api/virtual/{id}/member` shows how a player stands in a virtual
   player.
 - A crash leaves `crash.txt` next to the database; the next start logs it

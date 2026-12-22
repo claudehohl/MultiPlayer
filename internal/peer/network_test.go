@@ -26,16 +26,16 @@ func TestProbe(t *testing.T) {
 	defer srv.Close()
 	addr := strings.TrimPrefix(srv.URL, "http://")
 	ctx := context.Background()
-	if why := probe(ctx, addr, "ws", ""); why != "" {
+	if _, why := probe(ctx, addr, "ws", ""); why != "" {
 		t.Fatalf("answering player: %q", why)
 	}
-	if why := probe(ctx, addr, "laptop", ""); !strings.Contains(why, "another program") {
+	if _, why := probe(ctx, addr, "laptop", ""); !strings.Contains(why, "another program") {
 		t.Fatalf("other id: %q", why)
 	}
 	l, _ := net.Listen("tcp", "127.0.0.1:0")
 	closed := l.Addr().String()
 	l.Close()
-	if why := probe(ctx, closed, "ws", ""); !strings.Contains(why, "refuses") {
+	if _, why := probe(ctx, closed, "ws", ""); !strings.Contains(why, "refuses") {
 		t.Fatalf("closed port: %q", why)
 	}
 }
