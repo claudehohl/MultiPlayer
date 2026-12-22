@@ -3,7 +3,8 @@
 Players fetch a new program from each other, each only one for its own kind
 of machine: `linux-arm64` (the Pis), `linux-amd64` (Linux desktops),
 `windows-amd64` (Windows PCs). Android takes no part; the app updates from
-GitHub releases instead.
+GitHub releases instead. Macs take no part either: their app is replaced by
+hand.
 
 They need no internet and do not poll. A new program is put on **one**
 machine by hand, and the others hear of it the way they hear of everything

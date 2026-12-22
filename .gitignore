@@ -14,6 +14,8 @@
 /deps/out-windows/
 /deps/linux-arm64/
 /deps/linux-amd64/
+/deps/mac-arm64/
+/deps/mac-amd64/
 # Windows build output (toolsuild-exe.ps1)
 /dist/
 *.exe

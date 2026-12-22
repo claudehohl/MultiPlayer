@@ -24,6 +24,7 @@ See also: [building](building.md) for the build scripts and the signing key,
 - [Self-update internals](#self-update-internals)
 - [Android](#android)
 - [Windows](#windows)
+- [macOS](#macos)
 - [cgo: FFmpeg and Opus](#cgo-ffmpeg-and-opus)
 - [Testing tools](#testing-tools)
 - [Open points](#open-points)
@@ -345,7 +346,8 @@ runs in WAL mode: the scanner writes while the interface reads, readers
 never wait for a writer, and the scanner commits one folder at a time.
 
 Default location: `~/.local/share/multiplayer/multiplayer.db`
-(`$XDG_DATA_HOME`), `%APPDATA%\multiplayer` on Windows, the app's storage
+(`$XDG_DATA_HOME`), `%APPDATA%\multiplayer` on Windows,
+`~/Library/Application Support/multiplayer` on macOS, the app's storage
 on Android; `-db` overrides it.
 
 ### Scanning
@@ -878,13 +880,41 @@ The same program runs on Android, built by `fyne package`
 
 - The exe is built without a console (`-H windowsgui`), so stderr leads
   nowhere. The log goes to `multiplayer.log` next to the database
-  (`logout_windows.go`), set aside as `.old` past 5 MB at a start.
+  (`logout_file.go`), set aside as `.old` past 5 MB at a start.
   `GET /api/debug/log` serves its last 2 MB and `GET /api/debug/stacks`
   every goroutine's stack: a Windows PC has no ssh to look with.
 - The database defaults to `%APPDATA%\multiplayer`. The remote socket
   falls back next to it (Go supports AF_UNIX on Windows 10 1803+).
 - `screen` finds no backlight, so blanking stays off.
 - Self-update: see [installing](#installing).
+
+## macOS
+
+Built by `tools/build-mac.sh` on a Mac, or by `.github/workflows/macos.yml`
+on GitHub's, which adds it to each release once it is published (see
+[building](building.md#macos-app)). Not tested on a Mac
+yet. The code has nothing of its own for macOS: it takes the variants for
+"other" platforms (`output_other.go`, `mouse_other.go`, `lock_unix.go`).
+
+- One universal program (`lipo`) in `MultiPlayer.app`: FFmpeg, opus and
+  the program are built for arm64 and amd64 separately, both with Apple's
+  clang (`-arch`), FFmpeg without assembly. macOS 12 or later, because Go
+  1.26 needs it.
+- Database and log in `~/Library/Application Support/multiplayer`
+  (`dbpath.go`), never in the bundle: writing there breaks its signature,
+  and `/Applications` is often not writable. The log goes to
+  `multiplayer.log` as on Windows (`logout_file.go`): started from the
+  Finder, stderr leads nowhere.
+- No self-update. `-self-update` is off on macOS by default, and the build
+  links in no signing key. Replacing the program in the bundle would break
+  the bundle's signature, and Apple Silicon starts no program whose
+  signature does not match. A Mac update would have to replace the whole
+  bundle and sign it again.
+- Signed ad hoc, not notarized: Gatekeeper refuses the first start of a
+  downloaded copy (building.md says how to allow it).
+- `Info.plist` carries `NSLocalNetworkUsageDescription`: since macOS 15 a
+  program asks before it reaches the local network, which discovery and
+  the HTTP between players need.
 
 ## cgo: FFmpeg and Opus
 

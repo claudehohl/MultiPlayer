@@ -5,8 +5,9 @@ needs cgo: Fyne for OpenGL, X11/Wayland and ALSA, and two C libraries linked
 in statically – FFmpeg (M4A, APE, WMA, MPC, Ogg) and libopusfile (Opus) – so
 the program runs on any Linux without further libraries.
 
-Every target can be built on one Linux machine (the scripts use Nix), and
-the Windows and Linux programs also on Windows.
+Every target but macOS can be built on one Linux machine (the scripts use
+Nix), and the Windows and Linux programs also on Windows. The Mac app is
+built on a Mac, or on one of GitHub's.
 
 | Target | On Linux (Nix) | On Windows | Result |
 |---|---|---|---|
@@ -15,10 +16,12 @@ the Windows and Linux programs also on Windows.
 | Raspberry Pi (arm64) | `tools/build-pi.sh` | `tools\build-linux.ps1 -Arch arm64` | `dist/multiplayer-linux-arm64` |
 | Windows | `tools/build-exe.sh` | `tools\build-exe.ps1` | `dist/MultiPlayer.exe` |
 | Android (arm64) | `tools/build-android.sh` | – | `dist/MultiPlayer.apk` |
+| macOS (Intel and Apple Silicon) | – (on a Mac: `tools/build-mac.sh`) | – | `dist/MultiPlayer-mac.zip` |
 
 Each script builds FFmpeg and libopusfile once for its target (a few
 minutes) and keeps them: `deps/out`, `deps/linux-ARCH`, `deps/out-windows`,
-`deps/out-android` (all ignored by git). The first Fyne build also takes
+`deps/out-android`, `deps/mac-arm64` and `deps/mac-amd64` (all ignored by
+git). The first Fyne build also takes
 minutes, because GLFW is one large C file; later builds take seconds.
 
 ## Linux with Nix
@@ -86,6 +89,42 @@ Pitfalls met on the way, should you change these scripts:
 - `deps/build.sh` uses CMake rather than autotools: libtool breaks on a
   space in the project path.
 
+## macOS app
+
+Not tested on a Mac yet.
+
+`tools/build-mac.sh` builds `dist/MultiPlayer-mac.zip` with
+`MultiPlayer.app` in it. Its program is universal: one file for Intel and
+Apple Silicon Macs, macOS 12 or later. It runs on a Mac of either kind and
+needs the Xcode Command Line Tools, Go, cmake and pkg-config. There is no
+way to build it on Linux: Fyne needs Apple's SDK, which may only be used on
+Apple hardware.
+
+Without a Mac, GitHub builds it (`.github/workflows/macos.yml`):
+
+- by itself for every published release: it builds the release's tag and
+  adds `MultiPlayer-mac.zip` to the release, some 15 minutes after
+  `tools/release.sh` has finished;
+- by hand for trying: Actions → macOS → Run workflow, or
+  `gh workflow run macos.yml` (the workflow file has to be on GitHub's
+  `main` for that). This builds `main` and touches no release.
+
+Either way the zip is also in the run's artifacts for 30 days, wrapped in
+a zip of GitHub's.
+
+The app is signed ad hoc only (no Apple Developer ID, not notarized), so
+macOS refuses the first start of a downloaded copy. To let it run, either:
+
+- try to open it once, then System Settings → Privacy & Security → "Open
+  Anyway", or
+- in a terminal: `xattr -dr com.apple.quarantine MultiPlayer.app`.
+
+To see the log while testing, start it from a terminal:
+`MultiPlayer.app/Contents/MacOS/multiplayer`. It also goes to
+`~/Library/Application Support/multiplayer/multiplayer.log`, next to the
+database. The app has no update signing key and no self-update (see
+[architecture](architecture.md#macos)).
+
 ## Android
 
 `tools/build-android.sh` enters `android.nix` (Android SDK and NDK, several
@@ -107,7 +146,7 @@ repository. `tools/sign-update` reads it from, in this order:
 1. `-key FILE`
 2. `$MP_UPDATE_KEY`
 3. `multiplayer/update.key` in the user's config folder: `~/.config` on
-   Linux, `%APPDATA%` on Windows.
+   Linux, `%APPDATA%` on Windows, `~/Library/Application Support` on macOS.
 
 ```sh
 go build -o bin/sign-update ./tools/sign-update
@@ -125,7 +164,9 @@ a new key means putting every player's program on by hand once more.
 `tools/release.sh TAG` publishes what is in `dist/` as a GitHub release: the
 APK, the Pi, Linux and Windows programs with their `.sig` files, and
 `MultiPlayer.json`, which the Android app reads to offer an update. It
-builds nothing and needs `gh`, logged in.
+builds nothing and needs `gh`, logged in. The Mac app is not among them:
+GitHub builds it once the release is published and adds it some 15
+minutes later (see [macOS app](#macos-app)).
 
 ```sh
 tools/build-android.sh && tools/build-pi.sh && tools/build-linux.sh && tools/build-exe.sh

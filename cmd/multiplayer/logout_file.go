@@ -1,3 +1,5 @@
+//go:build windows || darwin
+
 package main
 
 import (
@@ -10,11 +12,13 @@ import (
 // multiplayer.log.old.
 const logMax = 5 << 20
 
-// logOutput is where the log goes on Windows: multiplayer.log next to the
-// database, and stderr as well. The exe is built without a console
-// (-H windowsgui), so stderr leads nowhere there; on 14.12.2026 a player
-// froze on a Windows PC and left nothing to read. A build with -console
-// shows it in its window too.
+// logOutput is where the log goes on Windows and macOS: multiplayer.log
+// next to the database, and stderr as well. The exe is built without a
+// console (-H windowsgui), so stderr leads nowhere there; on 14.12.2026 a
+// player froze on a Windows PC and left nothing to read. A build with
+// -console shows it in its window too. A Mac app started from the Finder
+// has no terminal either; started as MultiPlayer.app/Contents/MacOS/multiplayer
+// from one, it shows the log there as well.
 func logOutput(dbPath string) io.Writer {
 	dir := filepath.Dir(dbPath)
 	path := filepath.Join(dir, "multiplayer.log")
