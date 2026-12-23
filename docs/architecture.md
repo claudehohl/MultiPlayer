@@ -369,6 +369,9 @@ on Android; `-db` overrides it.
   4 MB and the last 256 KB of a file. Tag libraries believe the sizes a file
   claims; a broken ID3v2 header claimed 256 MB, and 16 readers at once got
   the player killed on a Pi 3.
+- A file the source did not deliver (a share dropping out for a moment) is
+  stored with the time `unread`, so the next scan reads its tags again.
+  Stored with its real time it stayed without a title for good.
 - A file without tags is still a song, found by its file name. FFmpeg reads
   the tags of the formats `dhowden/tag` does not know.
 - Formats that cannot play yet (`otherAudio`: AIFF, WavPack, DSD, `.alac`)

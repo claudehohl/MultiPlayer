@@ -364,15 +364,48 @@ func (w *walker) readAllTags(ts []db.Track, dir string) {
 	w.tracks = base
 }
 
+// unread is the time stored for a song whose file could not be read for its
+// tags: no file has it, so the next scan takes the file for changed and
+// reads it again.
+const unread = -1
+
 // readTags fills in artist, title, album and track number where the file has
 // them. A file without tags, or with broken ones, is still a song.
+//
+// So is one the source did not deliver - a share that dropped out for a
+// moment - but that says nothing about its tags. Stored with its real time
+// it counted as unchanged from then on, and stayed without a title for good.
 func (w *walker) readTags(t *db.Track) {
 	f, err := w.fs.Open(t.Path)
 	if err != nil {
+		// A file this account may not read fails every time; trying it
+		// again would make every scan a change to the library.
+		if !errors.Is(err, os.ErrPermission) && !errors.Is(err, source.ErrBadName) {
+			t.MTime = unread
+		}
 		return
 	}
 	defer f.Close()
-	ReadTags(f, t)
+	r := &watchedReader{ReadSeeker: f}
+	ReadTags(r, t)
+	if r.failed {
+		t.MTime = unread
+	}
+}
+
+// watchedReader notes whether reading failed for another reason than the
+// file's end: the tag readers do not tell that from a file without tags.
+type watchedReader struct {
+	io.ReadSeeker
+	failed bool
+}
+
+func (r *watchedReader) Read(p []byte) (int, error) {
+	n, err := r.ReadSeeker.Read(p)
+	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+		r.failed = true
+	}
+	return n, err
 }
 
 // ReadTags reads the tags of one file into t. It is also how a file opened
