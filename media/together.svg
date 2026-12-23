@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" width="1000" height="660" role="img" aria-label="The virtual player Party on a laptop, a Raspberry Pi with a touch display and a phone: all three play the same second of the same song, and a tap on the position bar of one moves all three.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{opacity:0}.a2{opacity:1}.a3{opacity:0}.a4{opacity:0}.a5{opacity:0}.a6{opacity:0}.a7{opacity:0}.a8{opacity:0}.a9{opacity:0}.a10{opacity:0}.a11{opacity:0}.a12{opacity:0}.a13{opacity:0}.a14{opacity:0}.a15{opacity:0.12}.a16{opacity:0.12}.a17{opacity:0.85}.a18{transform:scale(0.5885,1)}.a19{transform:translate(567.33px,0px)}.a20{transform:scale(0.5885,1)}.a21{transform:translate(449.627px,0px)}.a22{transform:scale(0.5885,1)}.a23{transform:translate(331.923px,0px)}.a24{opacity:0}.a24{transform:scale(1.5)}.a25{opacity:0}.a25{transform:scale(1)}.a26{opacity:0}.a26{transform:scale(1.5)}.a27{opacity:0}.a27{transform:scale(1)}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 14s linear infinite}.a2{animation:k1 14s linear infinite}.a3{animation:k2 14s linear infinite}.a4{animation:k3 14s linear infinite}.a5{animation:k4 14s linear infinite}.a6{animation:k5 14s linear infinite}.a7{animation:k6 14s linear infinite}.a8{animation:k7 14s linear infinite}.a9{animation:k8 14s linear infinite}.a10{animation:k9 14s linear infinite}.a11{animation:k10 14s linear infinite}.a12{animation:k11 14s linear infinite}.a13{animation:k12 14s linear infinite}.a14{animation:k13 14s linear infinite}.a15{animation:k14 14s linear infinite}.a16{animation:k15 14s linear infinite}.a17{animation:k16 14s linear infinite}.a18{animation:k17 14s linear infinite}.a19{animation:k18 14s linear infinite}.a20{animation:k19 14s linear infinite}.a21{animation:k20 14s linear infinite}.a22{animation:k21 14s linear infinite}.a23{animation:k22 14s linear infinite}.a24{animation:k23 14s linear infinite,k24 14s linear infinite}.a25{animation:k25 14s linear infinite,k26 14s linear infinite}.a26{animation:k27 14s linear infinite,k28 14s linear infinite}.a27{animation:k29 14s linear infinite,k30 14s linear infinite}}@keyframes k0{0%{opacity:1}7.136%{opacity:1}7.143%{opacity:0}100%{opacity:0}}
+@keyframes k1{0%{opacity:0}7.136%{opacity:0}7.143%{opacity:1}14.279%{opacity:1}14.286%{opacity:0}100%{opacity:0}}
+@keyframes k2{0%{opacity:0}14.279%{opacity:0}14.286%{opacity:1}21.421%{opacity:1}21.429%{opacity:0}100%{opacity:0}}
+@keyframes k3{0%{opacity:0}21.421%{opacity:0}21.429%{opacity:1}28.564%{opacity:1}28.571%{opacity:0}100%{opacity:0}}
+@keyframes k4{0%{opacity:0}28.564%{opacity:0}28.571%{opacity:1}35.707%{opacity:1}35.714%{opacity:0}100%{opacity:0}}
+@keyframes k5{0%{opacity:0}35.707%{opacity:0}35.714%{opacity:1}42.85%{opacity:1}42.857%{opacity:0}100%{opacity:0}}
+@keyframes k6{0%{opacity:0}42.85%{opacity:0}42.857%{opacity:1}49.993%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes k7{0%{opacity:0}49.993%{opacity:0}50%{opacity:1}57.136%{opacity:1}57.143%{opacity:0}100%{opacity:0}}
+@keyframes k8{0%{opacity:0}57.136%{opacity:0}57.143%{opacity:1}64.279%{opacity:1}64.286%{opacity:0}100%{opacity:0}}
+@keyframes k9{0%{opacity:0}64.279%{opacity:0}64.286%{opacity:1}71.421%{opacity:1}71.429%{opacity:0}100%{opacity:0}}
+@keyframes k10{0%{opacity:0}71.421%{opacity:0}71.429%{opacity:1}78.564%{opacity:1}78.571%{opacity:0}100%{opacity:0}}
+@keyframes k11{0%{opacity:0}78.564%{opacity:0}78.571%{opacity:1}85.707%{opacity:1}85.714%{opacity:0}100%{opacity:0}}
+@keyframes k12{0%{opacity:0}85.707%{opacity:0}85.714%{opacity:1}92.85%{opacity:1}92.857%{opacity:0}100%{opacity:0}}
+@keyframes k13{0%{opacity:0}92.85%{opacity:0}92.857%{opacity:1}99.993%{opacity:1}100%{opacity:0}}
+@keyframes k14{0%{opacity:0.12}1.286%{opacity:0.85}8.571%{opacity:0.12}14.286%{opacity:0.12}15.571%{opacity:0.85}22.857%{opacity:0.12}28.571%{opacity:0.12}29.857%{opacity:0.85}37.143%{opacity:0.12}42.857%{opacity:0.12}44.143%{opacity:0.85}51.429%{opacity:0.12}57.143%{opacity:0.12}58.429%{opacity:0.85}65.714%{opacity:0.12}71.429%{opacity:0.12}72.714%{opacity:0.85}80%{opacity:0.12}85.714%{opacity:0.12}87%{opacity:0.85}94.286%{opacity:0.12}100%{opacity:0.12}}
+@keyframes k15{0%{opacity:0.12}1.571%{opacity:0.12}2.857%{opacity:0.85}10.143%{opacity:0.12}15.857%{opacity:0.12}17.143%{opacity:0.85}24.429%{opacity:0.12}30.143%{opacity:0.12}31.429%{opacity:0.85}38.714%{opacity:0.12}44.429%{opacity:0.12}45.714%{opacity:0.85}53%{opacity:0.12}58.714%{opacity:0.12}60%{opacity:0.85}67.286%{opacity:0.12}73%{opacity:0.12}74.286%{opacity:0.85}81.571%{opacity:0.12}87.286%{opacity:0.12}88.571%{opacity:0.85}95.857%{opacity:0.12}100%{opacity:0.12}}
+@keyframes k16{0%{opacity:0.12}3.143%{opacity:0.12}4.429%{opacity:0.85}11.714%{opacity:0.12}17.429%{opacity:0.12}18.714%{opacity:0.85}26%{opacity:0.12}31.714%{opacity:0.12}33%{opacity:0.85}40.286%{opacity:0.12}46%{opacity:0.12}47.286%{opacity:0.85}54.571%{opacity:0.12}60.286%{opacity:0.12}61.571%{opacity:0.85}68.857%{opacity:0.12}74.571%{opacity:0.12}75.857%{opacity:0.85}83.143%{opacity:0.12}88.857%{opacity:0.12}90.143%{opacity:0.85}97.429%{opacity:0.12}100%{opacity:0.12}}
+@keyframes k17{0%{transform:scale(0.5885,1)}28.571%{transform:scale(0.6077,1)}29.429%{transform:scale(0.2302,1)}78.571%{transform:scale(0.2632,1)}79.429%{transform:scale(0.5747,1)}100%{transform:scale(0.5885,1)}}
+@keyframes k18{0%{transform:translate(567.33px,0px)}28.571%{transform:translate(585.78px,0px)}29.429%{transform:translate(221.951px,0px)}78.571%{transform:translate(253.684px,0px)}79.429%{transform:translate(554.046px,0px)}100%{transform:translate(567.33px,0px)}}
+@keyframes k19{0%{transform:scale(0.5885,1)}28.571%{transform:scale(0.6077,1)}29.429%{transform:scale(0.2302,1)}78.571%{transform:scale(0.2632,1)}79.429%{transform:scale(0.5747,1)}100%{transform:scale(0.5885,1)}}
+@keyframes k20{0%{transform:translate(449.627px,0px)}28.571%{transform:translate(464.249px,0px)}29.429%{transform:translate(175.903px,0px)}78.571%{transform:translate(201.053px,0px)}79.429%{transform:translate(439.099px,0px)}100%{transform:translate(449.627px,0px)}}
+@keyframes k21{0%{transform:scale(0.5885,1)}28.571%{transform:scale(0.6077,1)}29.429%{transform:scale(0.2302,1)}78.571%{transform:scale(0.2632,1)}79.429%{transform:scale(0.5747,1)}100%{transform:scale(0.5885,1)}}
+@keyframes k22{0%{transform:translate(331.923px,0px)}28.571%{transform:translate(342.718px,0px)}29.429%{transform:translate(129.855px,0px)}78.571%{transform:translate(148.421px,0px)}79.429%{transform:translate(324.152px,0px)}100%{transform:translate(331.923px,0px)}}
+@keyframes k23{0%{opacity:0}23.571%{opacity:0}26.071%{opacity:0.55}29.643%{opacity:0.55}32.143%{opacity:0}100%{opacity:0}}
+@keyframes k24{0%{transform:scale(1.5)}23.571%{transform:scale(1.5)}27.857%{transform:scale(1)}100%{transform:scale(1)}}
+@keyframes k25{0%{opacity:0}28.5%{opacity:0}28.571%{opacity:0.9}33.571%{opacity:0}100%{opacity:0}}
+@keyframes k26{0%{transform:scale(1)}28.571%{transform:scale(1)}33.571%{transform:scale(3)}100%{transform:scale(3)}}
+@keyframes k27{0%{opacity:0}73.571%{opacity:0}76.071%{opacity:0.55}79.643%{opacity:0.55}82.143%{opacity:0}100%{opacity:0}}
+@keyframes k28{0%{transform:scale(1.5)}73.571%{transform:scale(1.5)}77.857%{transform:scale(1)}100%{transform:scale(1)}}
+@keyframes k29{0%{opacity:0}78.5%{opacity:0}78.571%{opacity:0.9}83.571%{opacity:0}100%{opacity:0}}
+@keyframes k30{0%{transform:scale(1)}78.571%{transform:scale(1)}83.571%{transform:scale(3)}100%{transform:scale(3)}}</style>
+<defs><clipPath id="laptop"><rect width="1000" height="640" rx="8.696"/></clipPath><clipPath id="pi"><rect width="800" height="480" rx="7.692"/></clipPath><clipPath id="phone"><rect width="600" height="1130" rx="16.667"/></clipPath></defs>
+<rect width="1000" height="660" rx="18" fill="#1b1e22"/>
+<rect x="32" y="28" width="484" height="318" rx="14" fill="#0b0c0d" stroke="#454c55" stroke-width="2"/>
+<g transform="translate(44,40) scale(0.46)"><g clip-path="url(#laptop)">
+<rect width="1000" height="640" fill="#111315"/>
+<rect width="1000" height="52" fill="#174a55"/>
+<text x="53" y="34" font-size="20" fill="#f5a623" font-weight="700" text-anchor="middle">Playing</text>
+<text x="161" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Search</text>
+<text x="271" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Sources</text>
+<rect y="49" width="106" height="3" fill="#f5a623"/>
+<rect x="326" width="108" height="52" rx="6" fill="#f5a623"/>
+<path transform="translate(338,12) scale(1.167)" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="#ececec"/>
+<text x="398" y="33" font-size="20" fill="#141008" text-anchor="middle">Party</text>
+<path transform="translate(467,12) scale(1.167)" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="#ececec"/>
+<rect x="519" y="20" width="451" height="12" rx="6" fill="#262a30"/>
+<rect x="519" y="20" width="360.8" height="12" rx="6" fill="#ececec"/>
+<rect y="52" width="1000" height="1" fill="#2a2e33"/>
+<text x="500" y="147.027" font-size="26" fill="#80868f" text-anchor="middle">Paloma Reyes</text>
+<text x="500" y="217.127" font-size="36" fill="#ececec" font-weight="700" text-anchor="middle">Desert Radio</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a1 m">2:03 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a2 m">2:04 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a3 m">2:05 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a4 m">2:06 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a5 m">0:48 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a6 m">0:49 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a7 m">0:50 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a8 m">0:51 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a9 m">0:52 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a10 m">0:53 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a11 m">0:54 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a12 m">2:00 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a13 m">2:01 / 3:29</text>
+<text x="500" y="283.967" font-size="30" fill="#ececec" text-anchor="middle" class="a14 m">2:02 / 3:29</text>
+<text x="500" y="338.367" font-size="20" fill="#80868f" text-anchor="middle">Kitchen ▶︎ · Laptop ▶︎ · Phone ▶︎</text>
+<rect x="144" y="411.333" width="200" height="110" rx="8" fill="#262a30"/>
+<path transform="translate(212,434.333) scale(2.667)" d="M6 6h2v12H6zm3.5 6l8.5 6V6z" fill="#ececec"/>
+<rect x="360" y="411.333" width="280" height="110" rx="8" fill="#f5a623"/>
+<path transform="translate(464,430.333) scale(3)" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" fill="#ececec"/>
+<rect x="656" y="411.333" width="200" height="110" rx="8" fill="#262a30"/>
+<path transform="translate(724,434.333) scale(2.667)" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" fill="#ececec"/>
+<rect x="18" y="602" width="964" height="12" rx="6" fill="#262a30"/>
+<g transform="translate(18,608)"><rect y="-6" width="964" height="12" rx="3" fill="#f5a623" class="a18"/><circle r="18" fill="#f5a623" class="a19"/></g>
+</g></g>
+<path d="M6,346h536v6a14,14 0 0 1 -14,14h-508a14,14 0 0 1 -14,-14z" fill="#3a4048"/><path d="M224,346h100a8,8 0 0 1 -8,7h-84a8,8 0 0 1 -8,-7z" fill="#262a30"/>
+<text x="34" y="396" font-size="18" fill="#a2a8b0" font-weight="600">Laptop</text>
+<g transform="translate(536,130) scale(1,1)" fill="none" stroke="#f5a623" stroke-width="3" stroke-linecap="round"><path d="M11.52,-11.04A16,16 0 0 1 11.52,11.04" class="a15"/><path d="M21.6,-20.7A30,30 0 0 1 21.6,20.7" class="a16"/><path d="M31.68,-30.36A44,44 0 0 1 31.68,30.36" class="a17"/></g>
+<path d="M400,628h212l22,20h-256z" fill="#3a4048"/>
+<rect x="284" y="352" width="444" height="278" rx="16" fill="#0b0c0d" stroke="#454c55" stroke-width="2"/>
+<g transform="translate(298,366) scale(0.52)"><g clip-path="url(#pi)">
+<rect width="800" height="480" fill="#111315"/>
+<rect width="800" height="52" fill="#174a55"/>
+<text x="53" y="34" font-size="20" fill="#f5a623" font-weight="700" text-anchor="middle">Playing</text>
+<text x="161" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Search</text>
+<text x="271" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Sources</text>
+<rect y="49" width="106" height="3" fill="#f5a623"/>
+<rect x="326" width="108" height="52" rx="6" fill="#f5a623"/>
+<path transform="translate(338,12) scale(1.167)" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="#ececec"/>
+<text x="398" y="33" font-size="20" fill="#141008" text-anchor="middle">Party</text>
+<path transform="translate(467,12) scale(1.167)" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="#ececec"/>
+<rect x="519" y="20" width="251" height="12" rx="6" fill="#262a30"/>
+<rect x="519" y="20" width="200.8" height="12" rx="6" fill="#ececec"/>
+<rect y="52" width="800" height="1" fill="#2a2e33"/>
+<text x="400" y="110.693" font-size="26" fill="#80868f" text-anchor="middle">Paloma Reyes</text>
+<text x="400" y="180.793" font-size="36" fill="#ececec" font-weight="700" text-anchor="middle">Desert Radio</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a1 m">2:03 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a2 m">2:04 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a3 m">2:05 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a4 m">2:06 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a5 m">0:48 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a6 m">0:49 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a7 m">0:50 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a8 m">0:51 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a9 m">0:52 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a10 m">0:53 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a11 m">0:54 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a12 m">2:00 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a13 m">2:01 / 3:29</text>
+<text x="400" y="247.633" font-size="30" fill="#ececec" text-anchor="middle" class="a14 m">2:02 / 3:29</text>
+<rect x="44" y="287.667" width="200" height="110" rx="8" fill="#262a30"/>
+<path transform="translate(112,310.667) scale(2.667)" d="M6 6h2v12H6zm3.5 6l8.5 6V6z" fill="#ececec"/>
+<rect x="260" y="287.667" width="280" height="110" rx="8" fill="#f5a623"/>
+<path transform="translate(364,306.667) scale(3)" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" fill="#ececec"/>
+<rect x="556" y="287.667" width="200" height="110" rx="8" fill="#262a30"/>
+<path transform="translate(624,310.667) scale(2.667)" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" fill="#ececec"/>
+<rect x="18" y="442" width="764" height="12" rx="6" fill="#262a30"/>
+<g transform="translate(18,448)"><rect y="-6" width="764" height="12" rx="3" fill="#f5a623" class="a20"/><circle r="18" fill="#f5a623" class="a21"/></g>
+</g></g>
+<text x="266" y="622" font-size="18" fill="#a2a8b0" font-weight="600" text-anchor="end">Kitchen</text>
+<g transform="translate(268,490) scale(-1,1)" fill="none" stroke="#f5a623" stroke-width="3" stroke-linecap="round"><path d="M11.52,-11.04A16,16 0 0 1 11.52,11.04" class="a15"/><path d="M21.6,-20.7A30,30 0 0 1 21.6,20.7" class="a16"/><path d="M31.68,-30.36A44,44 0 0 1 31.68,30.36" class="a17"/></g>
+<rect x="744" y="70" width="232" height="478" rx="28" fill="#0b0c0d" stroke="#454c55" stroke-width="2"/>
+<rect x="834" y="83" width="52" height="5" rx="2.5" fill="#30353c"/>
+<g transform="translate(752,100) scale(0.36)"><g clip-path="url(#phone)">
+<rect width="600" height="1130" fill="#111315"/>
+<rect width="600" height="104" fill="#174a55"/>
+<text x="53" y="34" font-size="20" fill="#f5a623" font-weight="700" text-anchor="middle">Playing</text>
+<text x="161" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Search</text>
+<text x="271" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Sources</text>
+<rect y="49" width="106" height="3" fill="#f5a623"/>
+<rect x="409" width="108" height="52" rx="6" fill="#f5a623"/>
+<path transform="translate(421,12) scale(1.167)" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="#ececec"/>
+<text x="481" y="33" font-size="20" fill="#141008" text-anchor="middle">Party</text>
+<path transform="translate(32,64) scale(1.167)" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="#ececec"/>
+<rect x="84" y="72" width="486" height="12" rx="6" fill="#262a30"/>
+<rect x="84" y="72" width="388.8" height="12" rx="6" fill="#ececec"/>
+<rect y="104" width="600" height="1" fill="#2a2e33"/>
+<text x="300" y="345.027" font-size="26" fill="#80868f" text-anchor="middle">Paloma Reyes</text>
+<text x="300" y="415.127" font-size="36" fill="#ececec" font-weight="700" text-anchor="middle">Desert Radio</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a1 m">2:03 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a2 m">2:04 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a3 m">2:05 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a4 m">2:06 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a5 m">0:48 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a6 m">0:49 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a7 m">0:50 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a8 m">0:51 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a9 m">0:52 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a10 m">0:53 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a11 m">0:54 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a12 m">2:00 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a13 m">2:01 / 3:29</text>
+<text x="300" y="481.967" font-size="30" fill="#ececec" text-anchor="middle" class="a14 m">2:02 / 3:29</text>
+<text x="300" y="536.367" font-size="20" fill="#80868f" text-anchor="middle">Kitchen ▶︎ · Laptop ▶︎ · Phone ▶︎</text>
+<rect x="16" y="755.333" width="157.647" height="110" rx="8" fill="#262a30"/>
+<path transform="translate(62.824,778.333) scale(2.667)" d="M6 6h2v12H6zm3.5 6l8.5 6V6z" fill="#ececec"/>
+<rect x="189.647" y="755.333" width="220.706" height="110" rx="8" fill="#f5a623"/>
+<path transform="translate(264,774.333) scale(3)" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" fill="#ececec"/>
+<rect x="426.353" y="755.333" width="157.647" height="110" rx="8" fill="#262a30"/>
+<path transform="translate(473.176,778.333) scale(2.667)" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" fill="#ececec"/>
+<rect x="18" y="1092" width="564" height="12" rx="6" fill="#262a30"/>
+<g transform="translate(18,1098)"><rect y="-6" width="564" height="12" rx="3" fill="#f5a623" class="a22"/><circle r="18" fill="#f5a623" class="a23"/></g>
+</g></g>
+<rect x="826" y="521" width="68" height="4" rx="2" fill="#5f656d"/>
+<text x="860" y="582" font-size="18" fill="#a2a8b0" font-weight="600" text-anchor="middle">Phone</text>
+<g transform="translate(728,210) scale(-1,1)" fill="none" stroke="#f5a623" stroke-width="3" stroke-linecap="round"><path d="M11.52,-11.04A16,16 0 0 1 11.52,11.04" class="a15"/><path d="M21.6,-20.7A30,30 0 0 1 21.6,20.7" class="a16"/><path d="M31.68,-30.36A44,44 0 0 1 31.68,30.36" class="a17"/></g>
+<g transform="translate(805.111,495.28)"><circle r="13" fill="#fff" class="a24"/><circle r="13" fill="none" stroke="#fff" stroke-width="1.5" class="a25"/></g>
+<g transform="translate(535.463,598.96)"><circle r="13" fill="#fff" class="a26"/><circle r="13" fill="none" stroke="#fff" stroke-width="1.5" class="a27"/></g>
+</svg>

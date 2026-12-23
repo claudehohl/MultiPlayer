@@ -158,16 +158,6 @@ stamps as text (`update.Newer`), so a "1.0.0" there would stop it.
   one machine share its clock.
 - Freeze a test player with `kill -STOP`, thaw it with `kill -CONT`.
 
-## README screenshots
-
-`tools/screenshots/make.sh WORK` takes the pictures in `media/` again: it
-makes a small made-up library, starts three test players from `tools/vtest`
-on virtual X servers (Kitchen at the Pi's 800x480), taps through the
-interface with xdotool and writes the PNGs into WORK. A local test station
-(`station.py`) gives the radio picture a name and a title. The taps are
-fixed pixel positions: after a layout change, look at the pictures and
-correct them in the script. The comment at its top lists what it needs.
-
 ## Debugging a running player
 
 - `GET /api/debug/log` serves the last 2 MB of the log (Windows, where there

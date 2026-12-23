@@ -3,8 +3,8 @@
 # Starts three test players on virtual X servers – "Kitchen" full screen
 # on :71 at the Pi's 800x480, "Living Room" and "Garden" on :72 – with the
 # databases of tools/vtest (all three in the virtual player "Party"), taps
-# through the interface with xdotool and writes playing.png, search.png,
-# virtual.png, party.png, players.png, keyboard.png and radio.png into
+# through the interface with xdotool and writes search.png, virtual.png,
+# party.png, players.png, keyboard.png and radio.png into
 # WORK. Copy the ones you want into media/ yourself.
 #
 # Needs Xvfb, xdotool, ImageMagick's import, ffmpeg, python3, and the
@@ -56,7 +56,6 @@ drag 330 270 650 380; drag 330 336 650 400; drag 330 400 650 410
 click $TAB_PLAYING
 click $PLAY; click $NEXT
 click 330 448                     # into the position bar
-sleep 3; shot playing
 
 click $TAB_SEARCH
 click 330 270; click 330 204      # the album Harbour Lights
