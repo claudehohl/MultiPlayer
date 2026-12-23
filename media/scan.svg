@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 452" width="832" height="452" role="img" aria-label="A scan gives every file it finds its own number. A changed file is read again, a new one is added. In the end every song that still has the old number is deleted.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{opacity:1}.a2{opacity:1}.a3{fill:#2a2418}.a4{opacity:0}.a5{opacity:1}.a6{opacity:0}.a7{opacity:0}.a8{transform:translate(442px,94px)}.a9{opacity:1}.a10{fill:#2a2418}.a11{opacity:0}.a12{opacity:1}.a13{opacity:0}.a14{opacity:0}.a15{transform:translate(442px,146px)}.a16{opacity:1}.a17{fill:#262a30}.a18{fill:#ec6a55}.a19{opacity:0}.a20{opacity:1}.a21{fill:#2a2418}.a22{opacity:1}.a23{opacity:1}.a24{opacity:0}.a25{opacity:0}.a26{transform:translate(442px,250px)}.a27{opacity:1}.a28{fill:#2a2418}.a29{opacity:0}.a30{opacity:1}.a31{opacity:1}.a32{opacity:1}.a33{opacity:0}.a34{transform:translate(442px,302px)}.a35{opacity:0}.a36{opacity:0}.a37{opacity:0}.a38{opacity:1}.a39{opacity:0}.a40{fill:#f5a623}.a41{fill:#f5a623}.a42{fill:#f5a623}.a43{fill:#f5a623}.a44{fill:#30353c}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 17s linear infinite}.a3{animation:k1 17s linear infinite}.a4{animation:k2 17s linear infinite}.a5{animation:k3 17s linear infinite}.a6{animation:k4 17s linear infinite}.a7{animation:k5 17s linear infinite}.a8{animation:k6 17s linear infinite}.a10{animation:k7 17s linear infinite}.a11{animation:k8 17s linear infinite}.a12{animation:k9 17s linear infinite}.a13{animation:k10 17s linear infinite}.a14{animation:k11 17s linear infinite}.a15{animation:k12 17s linear infinite}.a16{animation:k13 17s linear infinite}.a17{animation:k14 17s linear infinite}.a18{animation:k15 17s linear infinite}.a19{animation:k16 17s linear infinite}.a20{animation:k17 17s linear infinite}.a21{animation:k18 17s linear infinite}.a22{animation:k19 17s linear infinite}.a23{animation:k20 17s linear infinite}.a24{animation:k21 17s linear infinite}.a25{animation:k22 17s linear infinite}.a26{animation:k23 17s linear infinite}.a28{animation:k24 17s linear infinite}.a29{animation:k25 17s linear infinite}.a30{animation:k26 17s linear infinite}.a31{animation:k27 17s linear infinite}.a32{animation:k28 17s linear infinite}.a33{animation:k29 17s linear infinite}.a34{animation:k30 17s linear infinite}.a35{animation:k31 17s linear infinite}.a36{animation:k32 17s linear infinite}.a37{animation:k33 17s linear infinite}.a38{animation:k34 17s linear infinite}.a39{animation:k35 17s linear infinite}.a41{animation:k36 17s linear infinite}.a42{animation:k37 17s linear infinite}.a43{animation:k38 17s linear infinite}.a44{animation:k39 17s linear infinite}}@keyframes k0{0%{opacity:0}1.765%{opacity:1}98.235%{opacity:1}100%{opacity:0}}
+@keyframes k1{0%{fill:#262a30}15.294%{fill:#262a30}16.765%{fill:#2a2418}100%{fill:#2a2418}}
+@keyframes k2{0%{opacity:1}15.288%{opacity:1}15.294%{opacity:0}100%{opacity:0}}
+@keyframes k3{0%{opacity:0}15.288%{opacity:0}15.294%{opacity:1}100%{opacity:1}}
+@keyframes k4{0%{opacity:0}15.288%{opacity:0}15.294%{opacity:1}25.876%{opacity:1}25.882%{opacity:0}100%{opacity:0}}
+@keyframes k5{0%{opacity:0}15.288%{opacity:0}15.294%{opacity:1}17.347%{opacity:1}17.353%{opacity:0}100%{opacity:0}}
+@keyframes k6{0%{transform:translate(390px,94px)}15.294%{transform:translate(390px,94px)}15.551%{transform:translate(392.08px,94px)}15.809%{transform:translate(400.239px,94px)}16.066%{transform:translate(414.539px,94px)}16.324%{transform:translate(427.089px,94px)}16.581%{transform:translate(434.867px,94px)}16.838%{transform:translate(439.241px,94px)}17.096%{transform:translate(441.387px,94px)}17.353%{transform:translate(442px,94px)}100%{transform:translate(442px,94px)}}
+@keyframes k7{0%{fill:#262a30}26.471%{fill:#262a30}27.941%{fill:#2a2418}100%{fill:#2a2418}}
+@keyframes k8{0%{opacity:1}26.465%{opacity:1}26.471%{opacity:0}100%{opacity:0}}
+@keyframes k9{0%{opacity:0}26.465%{opacity:0}26.471%{opacity:1}100%{opacity:1}}
+@keyframes k10{0%{opacity:0}26.465%{opacity:0}26.471%{opacity:1}37.053%{opacity:1}37.059%{opacity:0}100%{opacity:0}}
+@keyframes k11{0%{opacity:0}26.465%{opacity:0}26.471%{opacity:1}28.524%{opacity:1}28.529%{opacity:0}100%{opacity:0}}
+@keyframes k12{0%{transform:translate(390px,146px)}26.471%{transform:translate(390px,146px)}26.728%{transform:translate(392.08px,146px)}26.985%{transform:translate(400.239px,146px)}27.243%{transform:translate(414.539px,146px)}27.5%{transform:translate(427.089px,146px)}27.757%{transform:translate(434.867px,146px)}28.015%{transform:translate(439.241px,146px)}28.272%{transform:translate(441.387px,146px)}28.529%{transform:translate(442px,146px)}100%{transform:translate(442px,146px)}}
+@keyframes k13{0%{opacity:1}79.412%{opacity:1}82.941%{opacity:0}100%{opacity:0}}
+@keyframes k14{0%{fill:#262a30}71.176%{fill:#262a30}72.647%{fill:#3a1f1b}100%{fill:#3a1f1b}}
+@keyframes k15{0%{fill:#a2a8b0}37.647%{fill:#a2a8b0}39.118%{fill:#ec6a55}100%{fill:#ec6a55}}
+@keyframes k16{0%{opacity:0}37.641%{opacity:0}37.647%{opacity:1}48.229%{opacity:1}48.235%{opacity:0}100%{opacity:0}}
+@keyframes k17{0%{opacity:0}48.824%{opacity:0}50.588%{opacity:1}100%{opacity:1}}
+@keyframes k18{0%{fill:#262a30}48.824%{fill:#262a30}50.294%{fill:#2a2418}100%{fill:#2a2418}}
+@keyframes k19{0%{opacity:0}48.818%{opacity:0}48.824%{opacity:1}100%{opacity:1}}
+@keyframes k20{0%{opacity:0}50.582%{opacity:0}51.765%{opacity:1}100%{opacity:1}}
+@keyframes k21{0%{opacity:0}48.818%{opacity:0}48.824%{opacity:1}59.406%{opacity:1}59.412%{opacity:0}100%{opacity:0}}
+@keyframes k22{0%{opacity:0}48.818%{opacity:0}48.824%{opacity:1}50.876%{opacity:1}50.882%{opacity:0}100%{opacity:0}}
+@keyframes k23{0%{transform:translate(390px,250px)}48.824%{transform:translate(390px,250px)}49.081%{transform:translate(392.08px,250px)}49.338%{transform:translate(400.239px,250px)}49.596%{transform:translate(414.539px,250px)}49.853%{transform:translate(427.089px,250px)}50.11%{transform:translate(434.867px,250px)}50.368%{transform:translate(439.241px,250px)}50.625%{transform:translate(441.387px,250px)}50.882%{transform:translate(442px,250px)}100%{transform:translate(442px,250px)}}
+@keyframes k24{0%{fill:#262a30}60%{fill:#262a30}61.471%{fill:#2a2418}100%{fill:#2a2418}}
+@keyframes k25{0%{opacity:1}59.994%{opacity:1}60%{opacity:0}100%{opacity:0}}
+@keyframes k26{0%{opacity:0}59.994%{opacity:0}60%{opacity:1}100%{opacity:1}}
+@keyframes k27{0%{opacity:0}61.759%{opacity:0}62.941%{opacity:1}100%{opacity:1}}
+@keyframes k28{0%{opacity:0}59.994%{opacity:0}60%{opacity:1}70.582%{opacity:1}70.588%{opacity:0}100%{opacity:0}}
+@keyframes k29{0%{opacity:0}59.994%{opacity:0}60%{opacity:1}62.053%{opacity:1}62.059%{opacity:0}100%{opacity:0}}
+@keyframes k30{0%{transform:translate(390px,302px)}60%{transform:translate(390px,302px)}60.257%{transform:translate(392.08px,302px)}60.515%{transform:translate(400.239px,302px)}60.772%{transform:translate(414.539px,302px)}61.029%{transform:translate(427.089px,302px)}61.287%{transform:translate(434.867px,302px)}61.544%{transform:translate(439.241px,302px)}61.801%{transform:translate(441.387px,302px)}62.059%{transform:translate(442px,302px)}100%{transform:translate(442px,302px)}}
+@keyframes k31{0%{opacity:0}1.471%{opacity:1}13.824%{opacity:1}15.294%{opacity:0}100%{opacity:0}}
+@keyframes k32{0%{opacity:0}15.294%{opacity:0}16.765%{opacity:1}36.176%{opacity:1}37.647%{opacity:0}100%{opacity:0}}
+@keyframes k33{0%{opacity:0}37.647%{opacity:0}39.118%{opacity:1}47.353%{opacity:1}48.824%{opacity:0}100%{opacity:0}}
+@keyframes k34{0%{opacity:0}48.824%{opacity:0}50.294%{opacity:1}69.706%{opacity:1}71.176%{opacity:0}100%{opacity:0}}
+@keyframes k35{0%{opacity:0}71.176%{opacity:0}72.647%{opacity:1}98.529%{opacity:1}100%{opacity:0}}
+@keyframes k36{0%{fill:#30353c}15.294%{fill:#30353c}17.059%{fill:#f5a623}98.235%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k37{0%{fill:#30353c}37.647%{fill:#30353c}39.412%{fill:#f5a623}98.235%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k38{0%{fill:#30353c}48.824%{fill:#30353c}50.588%{fill:#f5a623}98.235%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k39{0%{fill:#30353c}71.176%{fill:#30353c}72.941%{fill:#f5a623}98.235%{fill:#f5a623}100%{fill:#30353c}}</style>
+<defs></defs>
+<rect width="832" height="452" rx="18" fill="#1b1e22"/>
+<g class="a1">
+<rect x="20" y="20" width="380" height="320" rx="10" fill="#111315"/><rect x="432" y="20" width="380" height="320" rx="10" fill="#111315"/>
+<text x="40" y="52" font-size="18" fill="#ececec" font-weight="700">smb://nas/Music</text><text x="380" y="52" font-size="16" fill="#a2a8b0" text-anchor="end">on the share</text>
+<text x="452" y="52" font-size="18" fill="#ececec" font-weight="700">tracks</text><text x="792" y="52" font-size="16" fill="#a2a8b0" text-anchor="end">pass</text>
+<rect x="34" y="72" width="352" height="44" rx="6" fill="#262a30"/><path transform="translate(44,82) scale(1)" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="#a2a8b0"/><text x="78" y="100" font-size="18" fill="#ececec">Blue Hour.flac</text>
+<g class="a2"><rect x="446" y="72" width="352" height="44" rx="6" class="a3"/>
+<text x="462" y="100" font-size="18" fill="#ececec">Blue Hour</text>
+<text x="782" y="100" font-size="18" fill="#a2a8b0" font-weight="600" text-anchor="end" class="a4">42</text>
+<text x="782" y="100" font-size="18" fill="#f5a623" font-weight="700" text-anchor="end" class="a5">43</text>
+</g>
+<rect x="34" y="72" width="352" height="44" rx="6" fill="none" stroke="#f5a623" stroke-width="2.5" class="a6"/>
+<g class="a7"><circle r="6" fill="#f5a623" class="a8"/></g>
+<rect x="34" y="124" width="352" height="44" rx="6" fill="#262a30"/><path transform="translate(44,134) scale(1)" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="#a2a8b0"/><text x="78" y="152" font-size="18" fill="#ececec">Desert Radio.mp3</text>
+<g class="a9"><rect x="446" y="124" width="352" height="44" rx="6" class="a10"/>
+<text x="462" y="152" font-size="18" fill="#ececec">Desert Radio</text>
+<text x="782" y="152" font-size="18" fill="#a2a8b0" font-weight="600" text-anchor="end" class="a11">42</text>
+<text x="782" y="152" font-size="18" fill="#f5a623" font-weight="700" text-anchor="end" class="a12">43</text>
+</g>
+<rect x="34" y="124" width="352" height="44" rx="6" fill="none" stroke="#f5a623" stroke-width="2.5" class="a13"/>
+<g class="a14"><circle r="6" fill="#f5a623" class="a15"/></g>
+<rect x="34" y="176" width="352" height="44" rx="6" fill="none" stroke="#30353c" stroke-width="1.5" stroke-dasharray="5 5"/><text x="78" y="204" font-size="16" fill="#5f656d">no longer there</text>
+<g class="a16"><rect x="446" y="176" width="352" height="44" rx="6" class="a17"/>
+<text x="462" y="204" font-size="18" fill="#ececec">Last Tram</text>
+<text x="782" y="204" font-size="18" font-weight="600" text-anchor="end" class="a18">42</text>
+</g>
+<rect x="34" y="176" width="352" height="44" rx="6" fill="none" stroke="#f5a623" stroke-width="2.5" class="a19"/>
+<rect x="34" y="228" width="352" height="44" rx="6" fill="#262a30"/><path transform="translate(44,238) scale(1)" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="#a2a8b0"/><text x="78" y="256" font-size="18" fill="#ececec">Low Tide.opus</text>
+<g class="a20"><rect x="446" y="228" width="352" height="44" rx="6" class="a21"/>
+<text x="462" y="256" font-size="18" fill="#ececec">Low Tide</text>
+<text x="782" y="256" font-size="18" fill="#f5a623" font-weight="700" text-anchor="end" class="a22">43</text>
+<text x="740" y="256" font-size="16" fill="#ffd48a" text-anchor="end" class="a23">tags read</text>
+</g>
+<rect x="34" y="228" width="352" height="44" rx="6" fill="none" stroke="#f5a623" stroke-width="2.5" class="a24"/>
+<g class="a25"><circle r="6" fill="#f5a623" class="a26"/></g>
+<rect x="34" y="280" width="352" height="44" rx="6" fill="#262a30"/><path transform="translate(44,290) scale(1)" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="#a2a8b0"/><text x="78" y="308" font-size="18" fill="#ececec">Moth.m4a</text>
+<g class="a27"><rect x="446" y="280" width="352" height="44" rx="6" class="a28"/>
+<text x="462" y="308" font-size="18" fill="#ececec">Moth</text>
+<text x="782" y="308" font-size="18" fill="#a2a8b0" font-weight="600" text-anchor="end" class="a29">42</text>
+<text x="782" y="308" font-size="18" fill="#f5a623" font-weight="700" text-anchor="end" class="a30">43</text>
+<text x="740" y="308" font-size="16" fill="#ffd48a" text-anchor="end" class="a31">tags read</text>
+</g>
+<rect x="34" y="280" width="352" height="44" rx="6" fill="none" stroke="#f5a623" stroke-width="2.5" class="a32"/>
+<g class="a33"><circle r="6" fill="#f5a623" class="a34"/></g>
+</g>
+<g class="a35"><text x="24" y="382" font-size="21" fill="#ececec" font-weight="700">Pass 43 begins</text><text x="24" y="410" font-size="18" fill="#a2a8b0">Every row still has the number of the last pass.</text></g>
+<g class="a36"><text x="24" y="382" font-size="21" fill="#ececec" font-weight="700">Found, and unchanged</text><text x="24" y="410" font-size="18" fill="#a2a8b0">Same size and time: the song only gets the new number.</text></g>
+<g class="a37"><text x="24" y="382" font-size="21" fill="#ececec" font-weight="700">Not there</text><text x="24" y="410" font-size="18" fill="#a2a8b0">Nobody touches the row. It keeps 42.</text></g>
+<g class="a38"><text x="24" y="382" font-size="21" fill="#ececec" font-weight="700">New or changed</text><text x="24" y="410" font-size="18" fill="#a2a8b0">The tags are read, by 2 readers at most.</text></g>
+<g class="a39"><text x="24" y="382" font-size="21" fill="#ececec" font-weight="700">Sweep</text><text x="24" y="410" font-size="18" fill="#a2a8b0">What still has 42 goes. A scan that failed halfway sweeps nothing.</text></g>
+<rect x="708" y="371" width="16" height="5" rx="2.5" class="a40"/>
+<rect x="729" y="371" width="16" height="5" rx="2.5" class="a41"/>
+<rect x="750" y="371" width="16" height="5" rx="2.5" class="a42"/>
+<rect x="771" y="371" width="16" height="5" rx="2.5" class="a43"/>
+<rect x="792" y="371" width="16" height="5" rx="2.5" class="a44"/>
+</svg>

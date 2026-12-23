@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 500" width="832" height="500" role="img" aria-label="How three players play the same second. The leader turns a press into a plan. Every member measures the leader’s clock. A song a little off is played up to 0.2 % faster or slower, one more than 30 ms off jumps.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{opacity:1}.a2{opacity:1}.a3{opacity:1}.a4{transform:translate(0px,0px)}.a5{opacity:1}.a6{transform:translate(26px,0px)}.a7{opacity:1}.a8{opacity:0}.a9{opacity:1}.a10{opacity:0}.a11{opacity:0}.a12{opacity:0}.a13{opacity:0}.a14{stroke-dashoffset:0}.a15{opacity:0.3}.a16{stroke-dashoffset:0}.a17{opacity:0.3}.a18{stroke-dashoffset:0}.a19{opacity:0.3}.a20{stroke-dashoffset:0}.a21{opacity:0.3}.a22{stroke-dashoffset:0}.a23{opacity:1}.a24{opacity:0}.a25{stroke-dashoffset:0}.a26{opacity:0.3}.a27{stroke-dashoffset:0}.a28{opacity:0.3}.a29{stroke-dashoffset:0}.a30{opacity:0.3}.a31{opacity:0}.a32{transform:scale(1.4)}.a33{opacity:0}.a33{transform:scale(2.8)}.a34{opacity:0}.a35{transform:translate(63px,174px)}.a36{opacity:0}.a37{transform:translate(63px,254px)}.a38{opacity:0}.a39{transform:translate(63px,334px)}.a40{opacity:0}.a41{opacity:0}.a42{opacity:1}.a43{opacity:0}.a44{fill:#f5a623}.a45{fill:#f5a623}.a46{fill:#f5a623}.a47{fill:#30353c}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 25s linear infinite}.a2{animation:k1 25s linear infinite}.a3{animation:k2 25s linear infinite}.a4{animation:k3 25s linear infinite}.a5{animation:k4 25s linear infinite}.a6{animation:k5 25s linear infinite}.a7{animation:k6 25s linear infinite}.a8{animation:k7 25s linear infinite}.a9{animation:k8 25s linear infinite}.a10{animation:k9 25s linear infinite}.a11{animation:k10 25s linear infinite}.a12{animation:k11 25s linear infinite}.a13{animation:k12 25s linear infinite}.a14{animation:k13 25s linear infinite}.a15{animation:k14 25s linear infinite}.a16{animation:k15 25s linear infinite}.a17{animation:k16 25s linear infinite}.a18{animation:k17 25s linear infinite}.a19{animation:k18 25s linear infinite}.a20{animation:k19 25s linear infinite}.a21{animation:k20 25s linear infinite}.a22{animation:k21 25s linear infinite}.a24{animation:k22 25s linear infinite}.a25{animation:k23 25s linear infinite}.a26{animation:k24 25s linear infinite}.a27{animation:k25 25s linear infinite}.a28{animation:k26 25s linear infinite}.a29{animation:k27 25s linear infinite}.a30{animation:k28 25s linear infinite}.a31{animation:k29 25s linear infinite}.a32{animation:k30 25s linear infinite}.a33{animation:k31 25s linear infinite,k32 25s linear infinite}.a34{animation:k33 25s linear infinite}.a35{animation:k34 25s linear infinite}.a36{animation:k35 25s linear infinite}.a37{animation:k36 25s linear infinite}.a38{animation:k37 25s linear infinite}.a39{animation:k38 25s linear infinite}.a40{animation:k39 25s linear infinite}.a41{animation:k40 25s linear infinite}.a42{animation:k41 25s linear infinite}.a43{animation:k42 25s linear infinite}.a45{animation:k43 25s linear infinite}.a46{animation:k44 25s linear infinite}.a47{animation:k45 25s linear infinite}}@keyframes k0{0%{opacity:0}1.2%{opacity:1}98.8%{opacity:1}100%{opacity:0}}
+@keyframes k1{0%{opacity:0}7.196%{opacity:0}8.4%{opacity:1}100%{opacity:1}}
+@keyframes k2{0%{opacity:1}23.996%{opacity:1}25.2%{opacity:0}51.996%{opacity:0}53.2%{opacity:1}100%{opacity:1}}
+@keyframes k3{0%{transform:translate(0px,0px)}100%{transform:translate(-1500px,0px)}}
+@keyframes k4{0%{opacity:0.16}14.4%{opacity:0.16}15%{opacity:1}100%{opacity:1}}
+@keyframes k5{0%{transform:translate(0px,0px)}28%{transform:translate(0px,0px)}28.4%{transform:translate(26px,0px)}56.8%{transform:translate(26px,0px)}70.4%{transform:translate(0px,0px)}100%{transform:translate(0px,0px)}}
+@keyframes k6{0%{opacity:1}75.2%{opacity:1}77.2%{opacity:0}83.6%{opacity:0}85.6%{opacity:1}100%{opacity:1}}
+@keyframes k7{0%{opacity:0}75.2%{opacity:0}77.2%{opacity:1}83.6%{opacity:1}85.6%{opacity:0}100%{opacity:0}}
+@keyframes k8{0%{opacity:0}54.396%{opacity:0}55.2%{opacity:1}70.396%{opacity:1}71.2%{opacity:0}100%{opacity:0}}
+@keyframes k9{0%{opacity:0}71.196%{opacity:0}72%{opacity:1}100%{opacity:1}}
+@keyframes k10{0%{opacity:0}77.196%{opacity:0}78%{opacity:1}84.396%{opacity:1}85.2%{opacity:0}100%{opacity:0}}
+@keyframes k11{0%{opacity:0}85.596%{opacity:0}86.4%{opacity:1}100%{opacity:1}}
+@keyframes k12{0%{opacity:0}25.196%{opacity:0}26.4%{opacity:1}51.596%{opacity:1}52.8%{opacity:0}100%{opacity:0}}
+@keyframes k13{0%{stroke-dashoffset:260.012}27.2%{stroke-dashoffset:260.012}28.8%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes k14{0%{opacity:1}42%{opacity:1}43.6%{opacity:0.3}100%{opacity:0.3}}
+@keyframes k15{0%{stroke-dashoffset:258.15}28.88%{stroke-dashoffset:258.15}30.48%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes k16{0%{opacity:1}42%{opacity:1}43.6%{opacity:0.3}100%{opacity:0.3}}
+@keyframes k17{0%{stroke-dashoffset:262.824}30.56%{stroke-dashoffset:262.824}32.16%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes k18{0%{opacity:1}42%{opacity:1}43.6%{opacity:0.3}100%{opacity:0.3}}
+@keyframes k19{0%{stroke-dashoffset:257.723}32.24%{stroke-dashoffset:257.723}33.84%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes k20{0%{opacity:1}42%{opacity:1}43.6%{opacity:0.3}100%{opacity:0.3}}
+@keyframes k21{0%{stroke-dashoffset:256.86}33.92%{stroke-dashoffset:256.86}35.52%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes k22{0%{opacity:0}41.996%{opacity:0}42.8%{opacity:1}51.996%{opacity:1}52.8%{opacity:0}100%{opacity:0}}
+@keyframes k23{0%{stroke-dashoffset:259.145}35.6%{stroke-dashoffset:259.145}37.2%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes k24{0%{opacity:1}42%{opacity:1}43.6%{opacity:0.3}100%{opacity:0.3}}
+@keyframes k25{0%{stroke-dashoffset:260.982}37.28%{stroke-dashoffset:260.982}38.88%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes k26{0%{opacity:1}42%{opacity:1}43.6%{opacity:0.3}100%{opacity:0.3}}
+@keyframes k27{0%{stroke-dashoffset:258.382}38.96%{stroke-dashoffset:258.382}40.56%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes k28{0%{opacity:1}42%{opacity:1}43.6%{opacity:0.3}100%{opacity:0.3}}
+@keyframes k29{0%{opacity:0}2.4%{opacity:0}3.8%{opacity:0.6}5.4%{opacity:0.6}6.6%{opacity:0}100%{opacity:0}}
+@keyframes k30{0%{transform:scale(1.5)}2.4%{transform:scale(1.5)}4.6%{transform:scale(1)}5%{transform:scale(1)}6.4%{transform:scale(1.4)}100%{transform:scale(1.4)}}
+@keyframes k31{0%{opacity:0}4.76%{opacity:0}4.8%{opacity:0.9}7.2%{opacity:0}100%{opacity:0}}
+@keyframes k32{0%{transform:scale(1)}4.8%{transform:scale(1)}7.2%{transform:scale(2.8)}100%{transform:scale(2.8)}}
+@keyframes k33{0%{opacity:0}5.196%{opacity:0}5.2%{opacity:1}7.196%{opacity:1}7.2%{opacity:0}100%{opacity:0}}
+@keyframes k34{0%{transform:translate(63px,334px)}5.2%{transform:translate(63px,334px)}5.45%{transform:translate(63px,327.601px)}5.7%{transform:translate(63px,302.495px)}5.95%{transform:translate(63px,258.495px)}6.2%{transform:translate(63px,219.879px)}6.45%{transform:translate(63px,195.946px)}6.7%{transform:translate(63px,182.489px)}6.95%{transform:translate(63px,175.885px)}7.2%{transform:translate(63px,174px)}100%{transform:translate(63px,174px)}}
+@keyframes k35{0%{opacity:0}8.796%{opacity:0}8.8%{opacity:1}11.196%{opacity:1}11.2%{opacity:0}100%{opacity:0}}
+@keyframes k36{0%{transform:translate(63px,174px)}8.8%{transform:translate(63px,174px)}9.1%{transform:translate(63px,177.2px)}9.4%{transform:translate(63px,189.752px)}9.7%{transform:translate(63px,211.752px)}10%{transform:translate(63px,231.061px)}10.3%{transform:translate(63px,243.027px)}10.6%{transform:translate(63px,249.755px)}10.9%{transform:translate(63px,253.057px)}11.2%{transform:translate(63px,254px)}100%{transform:translate(63px,254px)}}
+@keyframes k37{0%{opacity:0}8.796%{opacity:0}8.8%{opacity:1}11.196%{opacity:1}11.2%{opacity:0}100%{opacity:0}}
+@keyframes k38{0%{transform:translate(63px,174px)}8.8%{transform:translate(63px,174px)}9.1%{transform:translate(63px,180.399px)}9.4%{transform:translate(63px,205.505px)}9.7%{transform:translate(63px,249.505px)}10%{transform:translate(63px,288.121px)}10.3%{transform:translate(63px,312.054px)}10.6%{transform:translate(63px,325.511px)}10.9%{transform:translate(63px,332.115px)}11.2%{transform:translate(63px,334px)}100%{transform:translate(63px,334px)}}
+@keyframes k39{0%{opacity:0}1%{opacity:1}23%{opacity:1}24%{opacity:0}100%{opacity:0}}
+@keyframes k40{0%{opacity:0}24%{opacity:0}25%{opacity:1}51%{opacity:1}52%{opacity:0}100%{opacity:0}}
+@keyframes k41{0%{opacity:0}52%{opacity:0}53%{opacity:1}75%{opacity:1}76%{opacity:0}100%{opacity:0}}
+@keyframes k42{0%{opacity:0}76%{opacity:0}77%{opacity:1}99%{opacity:1}100%{opacity:0}}
+@keyframes k43{0%{fill:#30353c}24%{fill:#30353c}25.2%{fill:#f5a623}98.8%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k44{0%{fill:#30353c}52%{fill:#30353c}53.2%{fill:#f5a623}98.8%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k45{0%{fill:#30353c}76%{fill:#30353c}77.2%{fill:#f5a623}98.8%{fill:#f5a623}100%{fill:#30353c}}</style>
+<defs><clipPath id="lanes"><rect x="226" y="130" width="586" height="250"/></clipPath><path id="song" d="M0,-21v42M8,-9.606v19.212M16,-10.676v21.352M24,-11.157v22.313M32,-12.482v24.964M40,-10.659v21.318M48,-12.301v24.602M56,-4.261v8.522M64,-21v42M72,-8.191v16.381M80,-12.49v24.98M88,-9.841v19.682M96,-12.108v24.216M104,-5.019v10.038M112,-8.222v16.443M120,-6.219v12.438M128,-21v42M136,-8.894v17.788M144,-9.165v18.331M152,-4.118v8.236M160,-5.951v11.901M168,-6.515v13.031M176,-12.247v24.494M184,-10.892v21.783M192,-21v42M200,-5.436v10.873M208,-11.174v22.349M216,-5.249v10.498M224,-9.557v19.114M232,-5.14v10.281M240,-4.016v8.032M248,-11.843v23.685M256,-21v42M264,-5.885v11.77M272,-5.939v11.879M280,-12.842v25.684M288,-11.852v23.703M296,-6.604v13.207M304,-12.653v25.307M312,-8.853v17.706M320,-21v42M328,-10.1v20.201M336,-5.843v11.686M344,-12.469v24.938M352,-10.216v20.432M360,-12.699v25.398M368,-12.044v24.087M376,-6.689v13.378M384,-21v42M392,-7.251v14.501M400,-5.494v10.987M408,-5.311v10.623M416,-4.586v9.173M424,-6.712v13.424M432,-9.428v18.856M440,-4.03v8.061M448,-21v42M456,-10.101v20.203M464,-7.041v14.082M472,-6.79v13.579M480,-11.367v22.733M488,-8.327v16.653M496,-6.842v13.684M504,-8.331v16.662M512,-21v42M520,-10.342v20.684M528,-4.513v9.026M536,-12.776v25.552M544,-4.206v8.412M552,-10.748v21.496M560,-11.604v23.208M568,-4.163v8.325M576,-21v42M584,-11.09v22.179M592,-7.296v14.591M600,-9.207v18.413M608,-4.082v8.163M616,-4.421v8.841M624,-5.628v11.257M632,-12.597v25.193M640,-21v42M648,-5.769v11.537M656,-10.802v21.603M664,-12.367v24.734M672,-12.478v24.957M680,-7.099v14.199M688,-7.193v14.386M696,-8.722v17.445M704,-21v42M712,-10.98v21.961M720,-4.972v9.945M728,-10.736v21.471M736,-11.175v22.35M744,-11.737v23.474M752,-4.33v8.659M760,-12.512v25.024M768,-21v42M776,-4.821v9.641M784,-7.067v14.133M792,-9.497v18.995M800,-12.263v24.526M808,-7.06v14.119M816,-12.318v24.636M824,-8.906v17.813M832,-21v42M840,-6.812v13.624M848,-6.851v13.702M856,-5.597v11.195M864,-4.704v9.408M872,-5.34v10.68M880,-10.203v20.405M888,-12.971v25.941M896,-21v42M904,-5.454v10.908M912,-4.437v8.874M920,-12.88v25.761M928,-8.802v17.604M936,-7.653v15.306M944,-6.136v12.272M952,-9.346v18.691M960,-21v42M968,-11.437v22.873M976,-8.101v16.202M984,-7.796v15.592M992,-4.501v9.003M1000,-12.245v24.489M1008,-4.294v8.589M1016,-8.442v16.884M1024,-21v42M1032,-11.546v23.092M1040,-5.175v10.35M1048,-10.585v21.17M1056,-12.548v25.096M1064,-9.674v19.347M1072,-11.092v22.184M1080,-4.96v9.919M1088,-21v42M1096,-7.911v15.822M1104,-5.343v10.686M1112,-11.603v23.205M1120,-6.653v13.307M1128,-8.078v16.157M1136,-12.994v25.987M1144,-11.67v23.341M1152,-21v42M1160,-12.784v25.568M1168,-8.082v16.164M1176,-8.393v16.787M1184,-10.566v21.131M1192,-8.311v16.623M1200,-6.619v13.238M1208,-7.634v15.268M1216,-21v42M1224,-5.319v10.637M1232,-7.393v14.786M1240,-12.895v25.791M1248,-12.638v25.277M1256,-9.643v19.285M1264,-8.494v16.988M1272,-7.046v14.093M1280,-21v42M1288,-4.802v9.604M1296,-6.451v12.902M1304,-11.038v22.076M1312,-11.806v23.613M1320,-7.252v14.504M1328,-11.074v22.148M1336,-10.974v21.948M1344,-21v42M1352,-10.251v20.503M1360,-9.976v19.952M1368,-10.837v21.673M1376,-7.271v14.542M1384,-10.34v20.68M1392,-6.528v13.055M1400,-8.371v16.742M1408,-21v42M1416,-10.928v21.855M1424,-10.218v20.436M1432,-6.645v13.289M1440,-12.51v25.02M1448,-9.847v19.694M1456,-9.226v18.452M1464,-4.104v8.208M1472,-21v42M1480,-8.923v17.846M1488,-6.256v12.512M1496,-10.045v20.09M1504,-8.166v16.333M1512,-11.35v22.7M1520,-9.827v19.654M1528,-11.179v22.357M1536,-21v42M1544,-7.131v14.262M1552,-9.797v19.593M1560,-10.64v21.281M1568,-11.454v22.907M1576,-7.15v14.301M1584,-11.586v23.172M1592,-11.829v23.658M1600,-21v42M1608,-10.195v20.39M1616,-12.785v25.57M1624,-12.609v25.217M1632,-8.663v17.327M1640,-8.764v17.528M1648,-5.496v10.991M1656,-11.53v23.059M1664,-21v42M1672,-12.436v24.873M1680,-8.295v16.59M1688,-10.223v20.446M1696,-10.477v20.954M1704,-10.573v21.146M1712,-5.546v11.093M1720,-11.023v22.047M1728,-21v42M1736,-9.228v18.455M1744,-9.99v19.98M1752,-7.787v15.574M1760,-9.614v19.227M1768,-10.972v21.945M1776,-9.732v19.464M1784,-10.484v20.967M1792,-21v42M1800,-4.249v8.497M1808,-5.44v10.88M1816,-7.97v15.939M1824,-9.851v19.702M1832,-5.971v11.943M1840,-10.174v20.347M1848,-9.678v19.356M1856,-21v42M1864,-4.377v8.754M1872,-8.244v16.489M1880,-6.036v12.072M1888,-4.487v8.975M1896,-5.202v10.403M1904,-6.856v13.712M1912,-5.634v11.268M1920,-21v42M1928,-5.74v11.48M1936,-4.321v8.642M1944,-8.188v16.376M1952,-7.423v14.845M1960,-9.506v19.012M1968,-9.311v18.623M1976,-6.141v12.281M1984,-21v42M1992,-12.129v24.257M2000,-4.006v8.012M2008,-7.648v15.297M2016,-6.507v13.014M2024,-7.69v15.381M2032,-5.036v10.071M2040,-11.482v22.965M2048,-21v42M2056,-7.365v14.73M2064,-4.325v8.649M2072,-9.522v19.044M2080,-4.853v9.707M2088,-8.907v17.814M2096,-7.054v14.109M2104,-9.228v18.456M2112,-21v42M2120,-12.625v25.249M2128,-11.367v22.733M2136,-7.772v15.544M2144,-11.317v22.634M2152,-9.781v19.561M2160,-7.325v14.65M2168,-5.279v10.558M2176,-21v42M2184,-9.363v18.727M2192,-9.075v18.149M2200,-12.615v25.23M2208,-12.712v25.424M2216,-9.477v18.955M2224,-7.16v14.32M2232,-12.041v24.082M2240,-21v42M2248,-4.009v8.017M2256,-4.971v9.943M2264,-9.092v18.185M2272,-9.537v19.073M2280,-5.266v10.533M2288,-9.665v19.33M2296,-12.022v24.043M2304,-21v42M2312,-7.383v14.765M2320,-7.885v15.77M2328,-6.037v12.074" stroke-width="4" stroke-linecap="round" fill="none"/></defs>
+<rect width="832" height="500" rx="18" fill="#1b1e22"/>
+<g class="a1">
+<rect x="20" y="20" width="792" height="96" rx="10" fill="#111315"/><text x="36" y="48" font-size="19" fill="#ececec" font-weight="700">The plan</text><text x="120" y="48" font-size="16" fill="#a2a8b0">in the time of Kitchen’s clock</text>
+<g class="a2"><rect x="36" y="62" width="500" height="38" rx="6" fill="#f5a623"/><rect x="538" y="62" width="258" height="38" rx="6" fill="#2a2418" stroke="#f5a623" stroke-width="1.5"/><text x="50" y="87" font-size="18" fill="#141008" font-weight="700">Desert Radio</text><text x="524" y="87" font-size="16" fill="#4a3410" text-anchor="end">from 20:15:01</text><text x="552" y="87" font-size="18" fill="#ffd48a" font-weight="700">Paper Boats</text><text x="784" y="87" font-size="16" fill="#a2a8b0" text-anchor="end">from 20:18:30</text></g>
+<g class="a3">
+<rect x="226" y="141" width="586" height="66" rx="8" fill="#111315"/>
+<g clip-path="url(#lanes)"><g class="a5">
+<g transform="translate(226,174)"><g class="a4"><use href="#song" stroke="#f5a623"/></g></g>
+</g></g>
+<rect x="226" y="221" width="586" height="66" rx="8" fill="#111315"/>
+<g clip-path="url(#lanes)"><g class="a5">
+<g class="a6">
+<g transform="translate(226,254)"><g class="a4"><use href="#song" stroke="#f5a623"/></g></g></g>
+</g></g>
+<rect x="226" y="301" width="586" height="66" rx="8" fill="#111315"/>
+<g clip-path="url(#lanes)"><g class="a5">
+<g class="a7">
+<g transform="translate(226,334)"><g class="a4"><use href="#song" stroke="#f5a623"/></g></g></g>
+<g class="a8">
+<g transform="translate(316,334)"><g class="a4"><use href="#song" stroke="#ec6a55"/></g></g></g>
+</g></g>
+<path d="M518,136V372" stroke="#fff" stroke-width="2" stroke-opacity=".75"/>
+<text x="518" y="396" font-size="16" fill="#ececec" text-anchor="middle">heard now</text>
+<g class="a9"><rect x="573.6" y="239" width="230.4" height="30" rx="15" fill="#111315" stroke="#f5a623" stroke-width="1.5"/><text x="688.8" y="259.5" font-size="16" fill="#f5a623" font-weight="600" text-anchor="middle">13 ms late: 0.2 % faster</text></g>
+<g class="a10"><rect x="719.8" y="239" width="84.2" height="30" rx="15" fill="#111315" stroke="#ececec" stroke-width="1.5"/><text x="761.9" y="259.5" font-size="16" fill="#ececec" font-weight="600" text-anchor="middle">in sync</text></g>
+<g class="a11"><rect x="633.8" y="319" width="170.2" height="30" rx="15" fill="#111315" stroke="#ec6a55" stroke-width="1.5"/><text x="718.9" y="339.5" font-size="16" fill="#ec6a55" font-weight="600" text-anchor="middle">45 ms late: jumps</text></g>
+<g class="a12"><rect x="719.8" y="319" width="84.2" height="30" rx="15" fill="#111315" stroke="#ececec" stroke-width="1.5"/><text x="761.9" y="339.5" font-size="16" fill="#ececec" font-weight="600" text-anchor="middle">in sync</text></g>
+</g>
+<g class="a13">
+<rect x="226" y="141" width="586" height="226" rx="8" fill="#111315"/>
+<path d="M246,202h546M246,330h546" stroke="#5f656d" stroke-width="2"/>
+<text x="246" y="192" font-size="16" fill="#a2a8b0">Laptop asks: what time is it?</text><text x="246" y="354" font-size="16" fill="#a2a8b0">Kitchen answers with its own time</text>
+<g class="a15"><path d="M260,202L282.75,330L305.5,202" fill="none" stroke="#6cb6e0" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="260.012" class="a14"/></g>
+<g class="a17"><path d="M331.5,202L348.125,330L364.75,202" fill="none" stroke="#6cb6e0" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="258.15" class="a16"/></g>
+<g class="a19"><path d="M390.75,202L420.5,330L450.25,202" fill="none" stroke="#6cb6e0" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="262.824" class="a18"/></g>
+<g class="a21"><path d="M476.25,202L491.125,330L506,202" fill="none" stroke="#6cb6e0" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="257.723" class="a20"/></g>
+<g class="a23"><path d="M532,202L542.5,330L553,202" fill="none" stroke="#f5a623" stroke-width="4" stroke-linejoin="round" stroke-dasharray="256.86" class="a22"/></g>
+<g class="a24"><rect x="460.5" y="236" width="164" height="32" rx="16" fill="#111315" stroke="#f5a623" stroke-width="1.5"/><text x="542.5" y="257.5" font-size="16" fill="#f5a623" font-weight="600" text-anchor="middle">quickest: it counts</text></g>
+<g class="a26"><path d="M579,202L599.125,330L619.25,202" fill="none" stroke="#6cb6e0" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="259.145" class="a25"/></g>
+<g class="a28"><path d="M645.25,202L670.625,330L696,202" fill="none" stroke="#6cb6e0" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="260.982" class="a27"/></g>
+<g class="a30"><path d="M722,202L739.5,330L757,202" fill="none" stroke="#6cb6e0" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="258.382" class="a29"/></g>
+</g>
+<rect x="28" y="152" width="70" height="42" rx="6" fill="#111315" stroke="#454c55" stroke-width="2"/><path d="M49,195h28l6,8h-40z" fill="#3a4048"/>
+<text x="116" y="173" font-size="19" fill="#ececec" font-weight="700">Kitchen</text><text x="116" y="195" font-size="16" fill="#f5a623">leads</text>
+<rect x="31.8" y="232" width="62.4" height="40.56" rx="5" fill="#111315" stroke="#454c55" stroke-width="2"/><path d="M24,274.56h78 l-7,8h-64z" fill="#3a4048"/>
+<text x="116" y="253" font-size="19" fill="#ececec" font-weight="700">Laptop</text><text x="116" y="275" font-size="16" fill="#a2a8b0">member</text>
+<rect x="48" y="306" width="30" height="54" rx="7" fill="#111315" stroke="#454c55" stroke-width="2"/><rect x="58.5" y="311" width="9" height="2.5" rx="1" fill="#454c55"/>
+<text x="116" y="333" font-size="19" fill="#ececec" font-weight="700">Phone</text><text x="116" y="355" font-size="16" fill="#a2a8b0">member</text>
+<g class="" transform="translate(63,334)"><g class="a31"><circle r="17" fill="#fff" stroke="#111315" stroke-width="2" class="a32"/></g></g>
+<g transform="translate(63,334)"><circle r="17" fill="none" stroke="#fff" stroke-width="2" class="a33"/></g>
+<g class="a34"><circle r="7" fill="#6cb6e0" class="a35"/></g>
+<g class="a36"><circle r="7" fill="#f5a623" class="a37"/></g>
+<g class="a38"><circle r="7" fill="#f5a623" class="a39"/></g>
+</g>
+<g class="a40"><text x="24" y="448" font-size="21" fill="#ececec" font-weight="700">A press becomes a plan</text><text x="24" y="476" font-size="18" fill="#a2a8b0">Which song, from when. Up to 1 s ahead, so that everyone can load it.</text></g>
+<g class="a41"><text x="24" y="448" font-size="21" fill="#ececec" font-weight="700">Every member measures the leader’s clock</text><text x="24" y="476" font-size="18" fill="#a2a8b0">8 questions every 2 s. The answer that came back quickest is the most exact.</text></g>
+<g class="a42"><text x="24" y="448" font-size="21" fill="#ececec" font-weight="700">A little off: faster or slower</text><text x="24" y="476" font-size="18" fill="#a2a8b0">By 0.2 % at most. Nobody hears it.</text></g>
+<g class="a43"><text x="24" y="448" font-size="21" fill="#ececec" font-weight="700">More than 30 ms off: a jump</text><text x="24" y="476" font-size="18" fill="#a2a8b0">Crossfaded, to where the others are.</text></g>
+<rect x="729" y="437" width="16" height="5" rx="2.5" class="a44"/>
+<rect x="750" y="437" width="16" height="5" rx="2.5" class="a45"/>
+<rect x="771" y="437" width="16" height="5" rx="2.5" class="a46"/>
+<rect x="792" y="437" width="16" height="5" rx="2.5" class="a47"/>
+</svg>

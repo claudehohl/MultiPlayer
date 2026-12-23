@@ -8,8 +8,9 @@ desktops and on Android. Go + Fyne, one binary per platform.
 
 * `docs/architecture.md` – layout of the code and how playback, the network,
   virtual players, the self-update and Android work, with the Fyne and cgo
-  pitfalls met so far. **Read the section of the area you change first**;
-  most rules there were learned the hard way.
+  pitfalls met so far. **Read the section of the area you change first, and
+  the comments in the files it names**; most rules were learned the hard way,
+  and the reasons stand in the code.
 * `docs/building.md` – every build script, the signing key, releases, test
   setups with several players.
 * `docs/self-update.md`, `docs/usage.md`, `docs/raspberry-pi.md` – for users.

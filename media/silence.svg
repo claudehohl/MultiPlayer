@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 400" width="832" height="400" role="img" aria-label="Silence at both ends of a song is measured in blocks of 10 ms and cut: the next song begins where the last one has faded away.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{opacity:1}.a2{opacity:1}.a3{opacity:1}.a4{transform:translate(0px,0px)}.a5{opacity:1}.a6{opacity:0}.a7{transform:translate(768px,0px)}.a8{opacity:0}.a9{opacity:1}.a10{opacity:0}.a11{fill:#f5a623}.a12{fill:#f5a623}.a13{fill:#30353c}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 13s linear infinite}.a2{animation:k1 13s linear infinite}.a3{animation:k2 13s linear infinite}.a4{animation:k3 13s linear infinite}.a5{animation:k4 13s linear infinite}.a6{animation:k5 13s linear infinite}.a7{animation:k6 13s linear infinite}.a8{animation:k7 13s linear infinite}.a9{animation:k8 13s linear infinite}.a10{animation:k9 13s linear infinite}.a12{animation:k10 13s linear infinite}.a13{animation:k11 13s linear infinite}}@keyframes k0{0%{opacity:0}2.308%{opacity:1}97.692%{opacity:1}100%{opacity:0}}
+@keyframes k1{0%{opacity:1}61.538%{opacity:1}65.385%{opacity:0}100%{opacity:0}}
+@keyframes k2{0%{opacity:0}41.531%{opacity:0}44.615%{opacity:1}61.531%{opacity:1}64.615%{opacity:0}100%{opacity:0}}
+@keyframes k3{0%{transform:translate(0px,0px)}65.385%{transform:translate(0px,0px)}66.09%{transform:translate(-2.647px,0px)}66.795%{transform:translate(-12.237px,0px)}67.5%{transform:translate(-31.505px,0px)}68.205%{transform:translate(-60.078px,0px)}68.91%{transform:translate(-90.032px,0px)}69.615%{transform:translate(-114.121px,0px)}70.321%{transform:translate(-131.473px,0px)}71.026%{transform:translate(-143.486px,0px)}71.731%{transform:translate(-151.511px,0px)}72.436%{transform:translate(-156.52px,0px)}73.141%{transform:translate(-159.192px,0px)}73.846%{transform:translate(-160px,0px)}100%{transform:translate(-160px,0px)}}
+@keyframes k4{0%{opacity:0}30.762%{opacity:0}33.077%{opacity:1}61.531%{opacity:1}63.846%{opacity:0}100%{opacity:0}}
+@keyframes k5{0%{opacity:0}30.762%{opacity:0}30.769%{opacity:1}44.608%{opacity:1}44.615%{opacity:0}100%{opacity:0}}
+@keyframes k6{0%{transform:translate(0px,0px)}30.769%{transform:translate(0px,0px)}44.615%{transform:translate(768px,0px)}100%{transform:translate(768px,0px)}}
+@keyframes k7{0%{opacity:0}1.923%{opacity:1}28.846%{opacity:1}30.769%{opacity:0}100%{opacity:0}}
+@keyframes k8{0%{opacity:0}30.769%{opacity:0}32.692%{opacity:1}59.615%{opacity:1}61.538%{opacity:0}100%{opacity:0}}
+@keyframes k9{0%{opacity:0}61.538%{opacity:0}63.462%{opacity:1}98.077%{opacity:1}100%{opacity:0}}
+@keyframes k10{0%{fill:#30353c}30.769%{fill:#30353c}33.077%{fill:#f5a623}97.692%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k11{0%{fill:#30353c}61.538%{fill:#30353c}63.846%{fill:#f5a623}97.692%{fill:#f5a623}100%{fill:#30353c}}</style>
+<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0V7" stroke="#ec6a55" stroke-width="2" stroke-opacity=".55"/></pattern></defs>
+<rect width="832" height="400" rx="18" fill="#1b1e22"/>
+<g class="a1">
+<rect x="20" y="20" width="792" height="280" rx="10" fill="#111315"/>
+<g class="a3"><rect x="336" y="70" width="80" height="180" fill="url(#hatch)"/><rect x="416" y="70" width="80" height="180" fill="url(#hatch)"/></g>
+<text x="36" y="50" font-size="19" fill="#ececec" font-weight="700">Low Tide</text>
+<path d="M36,132.942v54.117M44,124.9v70.2M52,123.768v72.465M60,116.133v87.734M68,112.235v95.53M76,120.645v78.709M84,119.824v80.353M92,100.056v119.889M100,111.868v96.263M108,111.996v96.009M116,94.747v130.506M124,99.376v121.249M132,105.426v109.148M140,107.767v104.466M148,112.81v94.38M156,113.246v93.507M164,115.553v88.893M172,126.803v66.395M180,122.712v74.576M188,124.343v71.315M196,120.086v79.829M204,121.424v77.151M212,117.159v85.683M220,105.467v109.065M228,118.05v83.901M236,98.103v123.794M244,103.992v112.017M252,105.875v108.25M260,109.335v101.33M268,104.557v110.886M276,103.656v112.688M284,101.922v116.157M292,113.864v92.271M300,118.976v82.048M308,126.622v66.756M316,136.09v47.821M324,141.705v36.591M332,149.82v20.361" stroke="#f5a623" stroke-width="5" stroke-linecap="round" class=""/>
+<path d="M340,158.36v3.28M348,158.36v3.28M356,158.36v3.28M364,158.36v3.28M372,158.36v3.28M380,158.36v3.28M388,158.36v3.28M396,158.36v3.28M404,158.36v3.28M412,158.36v3.28" stroke="#5f656d" stroke-width="5" stroke-linecap="round" class="a2"/>
+<g class="a4">
+<text x="496" y="50" font-size="19" fill="#ececec" font-weight="700">Paper Boats</text>
+<path d="M500,142.941v34.117M508,135.281v49.438M516,131.458v57.084M524,110.777v98.446M532,102.903v114.193M540,113.928v92.145M548,100.36v119.28M556,114.078v91.843M564,104.398v111.203M572,97.052v125.896M580,99.484v121.032M588,106.222v107.557M596,108.572v102.856M604,127.951v64.098M612,130.441v59.117M620,128.413v63.173M628,125.606v68.787M636,119.65v80.7M644,111.507v96.987M652,100.715v118.57M660,96.56v126.88M668,92.469v135.062M676,110.996v98.008M684,91.184v137.633M692,101.529v116.942M700,111.598v96.804M708,105.743v108.514M716,119.864v80.271M724,107.998v104.004M732,110.93v98.14M740,130.557v58.886M748,125.586v68.827M756,125.834v68.332M764,125.517v68.967M772,118.862v82.277M780,105.252v109.497M788,99.169v121.662M796,115.557v88.886" stroke="#6cb6e0" stroke-width="5" stroke-linecap="round" class=""/>
+<path d="M420,158.36v3.28M428,158.36v3.28M436,158.36v3.28M444,158.36v3.28M452,158.36v3.28M460,158.36v3.28M468,158.36v3.28M476,158.36v3.28M484,158.36v3.28M492,158.36v3.28" stroke="#5f656d" stroke-width="5" stroke-linecap="round" class="a2"/>
+</g>
+<g class="a5"><path d="M32,152H800" stroke="#ec6a55" stroke-width="1.5" stroke-dasharray="5 5"/><text x="416" y="142" font-size="16" fill="#ec6a55" font-weight="600" text-anchor="middle">−50 dBFS</text></g>
+<path d="M32,70V250" stroke="#fff" stroke-width="2" class="a6 a7"/>
+<g class="a3"><text x="328" y="284" font-size="16" fill="#ffd48a" text-anchor="end" class="m">audio_end_ms</text><text x="504" y="284" font-size="16" fill="#6cb6e0" class="m">audio_start_ms</text><path d="M336,70V290M496,70V290" stroke="#ececec" stroke-width="2"/></g>
+</g>
+<g class="a8"><text x="24" y="342" font-size="21" fill="#ececec" font-weight="700">Two songs as they are</text><text x="24" y="370" font-size="18" fill="#a2a8b0">One dies away, the other begins with nothing. That would be a pause.</text></g>
+<g class="a9"><text x="24" y="342" font-size="21" fill="#ececec" font-weight="700">Measured once</text><text x="24" y="370" font-size="18" fill="#a2a8b0">In blocks of 10 ms. The bounds are kept in the database.</text></g>
+<g class="a10"><text x="24" y="342" font-size="21" fill="#ececec" font-weight="700">Cut while playing</text><text x="24" y="370" font-size="18" fill="#a2a8b0">The files stay as they are.</text></g>
+<rect x="750" y="331" width="16" height="5" rx="2.5" class="a11"/>
+<rect x="771" y="331" width="16" height="5" rx="2.5" class="a12"/>
+<rect x="792" y="331" width="16" height="5" rx="2.5" class="a13"/>
+</svg>

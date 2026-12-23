@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 470" width="832" height="470" role="img" aria-label="A guest leaves with the phone whose song is playing. The music read ahead shrinks. Below 10 seconds the player goes back to the song before, and skips the songs of the phone for 30 seconds.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{opacity:1}.a2{opacity:0}.a3{opacity:1}.a4{transform:scale(.35,1)}.a5{transform:translate(742px,196px)}.a6{opacity:1}.a7{opacity:0}.a8{transform:translate(340px,226px)}.a9{transform:translate(321.333px,212.667px)}.a10{transform:translate(302.667px,199.333px)}.a11{opacity:0}.a12{transform:scale(1,1)}.a12{fill:#f5a623}.a13{opacity:0}.a14{opacity:0}.a15{opacity:1}.a16{opacity:0}.a17{fill:#f5a623}.a18{fill:#f5a623}.a19{fill:#f5a623}.a20{fill:#30353c}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 18s linear infinite}.a2{animation:k1 18s linear infinite}.a3{animation:k2 18s linear infinite}.a4{animation:k3 18s linear infinite}.a5{animation:k4 18s linear infinite}.a6{animation:k5 18s linear infinite}.a7{animation:k6 18s linear infinite}.a8{animation:k7 1s linear infinite}.a9{animation:k8 1s linear infinite}.a10{animation:k9 1s linear infinite}.a11{animation:k10 18s linear infinite}.a12{animation:k11 18s linear infinite,k12 18s linear infinite}.a13{animation:k13 18s linear infinite}.a14{animation:k14 18s linear infinite}.a15{animation:k15 18s linear infinite}.a16{animation:k16 18s linear infinite}.a18{animation:k17 18s linear infinite}.a19{animation:k18 18s linear infinite}.a20{animation:k19 18s linear infinite}}@keyframes k0{0%{opacity:0}1.667%{opacity:1}98.333%{opacity:1}100%{opacity:0}}
+@keyframes k1{0%{opacity:1}52.217%{opacity:1}53.889%{opacity:0}100%{opacity:0}}
+@keyframes k2{0%{opacity:0}52.217%{opacity:0}53.889%{opacity:1}100%{opacity:1}}
+@keyframes k3{0%{transform:scale(.3,1)}52.222%{transform:scale(.42,1)}53.333%{transform:scale(.35,1)}100%{transform:scale(.45,1)}}
+@keyframes k4{0%{transform:translate(340px,196px)}16.667%{transform:translate(340px,196px)}18.704%{transform:translate(346.652px,196px)}20.741%{transform:translate(370.747px,196px)}22.778%{transform:translate(419.155px,196px)}24.815%{transform:translate(490.945px,196px)}26.852%{transform:translate(566.205px,196px)}28.889%{transform:translate(626.729px,196px)}30.926%{transform:translate(670.327px,196px)}32.963%{transform:translate(700.509px,196px)}35%{transform:translate(720.67px,196px)}37.037%{transform:translate(733.258px,196px)}39.074%{transform:translate(739.969px,196px)}41.111%{transform:translate(742px,196px)}100%{transform:translate(742px,196px)}}
+@keyframes k5{0%{opacity:0}41.106%{opacity:0}43.333%{opacity:1}100%{opacity:1}}
+@keyframes k6{0%{opacity:1}18.889%{opacity:1}23.889%{opacity:0}100%{opacity:0}}
+@keyframes k7{0%{transform:translate(340px,226px)}100%{transform:translate(284px,186px)}}
+@keyframes k8{0%{transform:translate(321.333px,212.667px)}66.667%{transform:translate(284px,186px)}66.767%{transform:translate(340px,226px)}100%{transform:translate(321.333px,212.667px)}}
+@keyframes k9{0%{transform:translate(302.667px,199.333px)}33.333%{transform:translate(284px,186px)}33.433%{transform:translate(340px,226px)}100%{transform:translate(302.667px,199.333px)}}
+@keyframes k10{0%{opacity:0}74.439%{opacity:0}76.111%{opacity:1}100%{opacity:1}}
+@keyframes k11{0%{transform:scale(1,1)}23.333%{transform:scale(1,1)}52.222%{transform:scale(0.3,1)}52.778%{transform:scale(0.3,1)}55%{transform:scale(1,1)}100%{transform:scale(1,1)}}
+@keyframes k12{0%{fill:#f5a623}23.333%{fill:#f5a623}46.667%{fill:#f5a623}50.556%{fill:#ec6a55}52.778%{fill:#ec6a55}54.444%{fill:#f5a623}100%{fill:#f5a623}}
+@keyframes k13{0%{opacity:0}1.389%{opacity:1}20.833%{opacity:1}22.222%{opacity:0}100%{opacity:0}}
+@keyframes k14{0%{opacity:0}22.222%{opacity:0}23.611%{opacity:1}50.833%{opacity:1}52.222%{opacity:0}100%{opacity:0}}
+@keyframes k15{0%{opacity:0}52.222%{opacity:0}53.611%{opacity:1}73.056%{opacity:1}74.444%{opacity:0}100%{opacity:0}}
+@keyframes k16{0%{opacity:0}74.444%{opacity:0}75.833%{opacity:1}98.611%{opacity:1}100%{opacity:0}}
+@keyframes k17{0%{fill:#30353c}22.222%{fill:#30353c}23.889%{fill:#f5a623}98.333%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k18{0%{fill:#30353c}52.222%{fill:#30353c}53.889%{fill:#f5a623}98.333%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k19{0%{fill:#30353c}74.444%{fill:#30353c}76.111%{fill:#f5a623}98.333%{fill:#f5a623}100%{fill:#30353c}}</style>
+<defs></defs>
+<rect width="832" height="470" rx="18" fill="#1b1e22"/>
+<g class="a1">
+<path d="M36,268V112L236,36L436,112V268z" fill="#111315"/><path d="M36,268V112L236,36L436,112V160" fill="none" stroke="#454c55" stroke-width="3" stroke-linejoin="round"/>
+<path d="M20,269H812" stroke="#3a4048" stroke-width="3"/>
+<rect x="76" y="128" width="206" height="116" rx="8" fill="#0b0c0d" stroke="#454c55" stroke-width="2"/><path d="M150,246h58l10,22h-78z" fill="#3a4048"/>
+<g class="a2"><text x="179" y="172" font-size="22" fill="#ececec" font-weight="700" text-anchor="middle">Moth</text><text x="179" y="196" font-size="16" fill="#6cb6e0" text-anchor="middle">from the phone</text></g>
+<g class="a3"><text x="179" y="172" font-size="22" fill="#ececec" font-weight="700" text-anchor="middle">Desert Radio</text><text x="179" y="196" font-size="16" fill="#f5a623" text-anchor="middle">goes on at 1:12</text></g>
+<rect x="94" y="216" width="170" height="8" rx="4" fill="#262a30"/>
+<g transform="translate(94,216)"><rect width="170" height="8" rx="4" fill="#f5a623" class="a4"/></g>
+<g class="a5"><rect x="0" y="0" width="38" height="68.4" rx="7" fill="#18262e" stroke="#454c55" stroke-width="2"/><rect x="13.3" y="5" width="11.4" height="2.5" rx="1" fill="#454c55"/></g>
+<text x="760" y="180" font-size="16" fill="#a2a8b0" text-anchor="middle" class="a6">Phone</text>
+<g class="a7">
+<g class=""><circle r="4.5" fill="#f5a623" class="a8"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a9"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a10"/></g>
+</g>
+<g class="a11"><rect x="607.6" y="127" width="164.8" height="30" rx="15" fill="#111315" stroke="#ec6a55" stroke-width="1.5"/><text x="690" y="147.5" font-size="16" fill="#ec6a55" font-weight="600" text-anchor="middle">skipped for 30 s</text></g>
+<text x="24" y="318" font-size="17" fill="#ececec" font-weight="600">Read ahead</text><rect x="140" y="302" width="560" height="22" rx="11" fill="#111315"/>
+<clipPath id="tank"><rect x="140" y="302" width="560" height="22" rx="11"/></clipPath><g clip-path="url(#tank)"><g transform="translate(140,302)"><rect width="560" height="22" class="a12"/></g></g>
+<path d="M326.667,294v38" stroke="#fff" stroke-width="2"/><text x="326.667" y="350" font-size="16" fill="#a2a8b0" text-anchor="middle">10 s</text><text x="714" y="319" font-size="16" fill="#a2a8b0">30 s</text>
+</g>
+<g class="a13"><text x="24" y="398" font-size="21" fill="#ececec" font-weight="700">Kitchen plays a song of the guest’s phone</text><text x="24" y="426" font-size="18" fill="#a2a8b0">Read over the network as it plays, 30 s ahead.</text></g>
+<g class="a14"><text x="24" y="398" font-size="21" fill="#ececec" font-weight="700">The guest leaves</text><text x="24" y="426" font-size="18" fill="#a2a8b0">Nothing arrives any more. The music goes on from memory.</text></g>
+<g class="a15"><text x="24" y="398" font-size="21" fill="#ececec" font-weight="700">Under 10 s and shrinking: starving</text><text x="24" y="426" font-size="18" fill="#a2a8b0">Back to the song before, where it was. No silence.</text></g>
+<g class="a16"><text x="24" y="398" font-size="21" fill="#ececec" font-weight="700">The phone’s songs are passed over</text><text x="24" y="426" font-size="18" fill="#a2a8b0">For 30 s. A tap on one tries it all the same.</text></g>
+<rect x="729" y="387" width="16" height="5" rx="2.5" class="a17"/>
+<rect x="750" y="387" width="16" height="5" rx="2.5" class="a18"/>
+<rect x="771" y="387" width="16" height="5" rx="2.5" class="a19"/>
+<rect x="792" y="387" width="16" height="5" rx="2.5" class="a20"/>
+</svg>

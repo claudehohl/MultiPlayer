@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 520" width="832" height="520" role="img" aria-label="Players find each other by a beacon every 5 seconds. A player found is asked over HTTP, its songs are read and it can be steered. One that is silent for 15 seconds is offline.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{opacity:1}.a2{opacity:0.4}.a2{transform:scale(.2)}.a3{opacity:0.4}.a3{transform:scale(.2)}.a4{opacity:0}.a4{transform:scale(.2)}.a5{opacity:0}.a5{transform:scale(.2)}.a6{opacity:0}.a6{transform:scale(.2)}.a7{opacity:0}.a7{transform:scale(.2)}.a8{opacity:0}.a9{opacity:1}.a10{transform:translate(222px,188px)}.a11{transform:translate(257px,174.5px)}.a12{transform:translate(292px,161px)}.a13{transform:translate(327px,147.5px)}.a14{opacity:0}.a15{opacity:0}.a16{transform:translate(222px,278px)}.a17{transform:translate(332px,278px)}.a18{transform:translate(442px,278px)}.a19{transform:translate(552px,278px)}.a20{opacity:0}.a21{transform:translate(662px,252px)}.a22{opacity:0}.a23{transform:translate(662px,252px)}.a24{opacity:1}.a25{opacity:1}.a26{opacity:0}.a27{transform:scale(0.04,1)}.a28{fill:#6cb6e0}.a29{fill:#5f656d}.a30{fill:#5f656d}.a31{fill:#5f656d}.a32{opacity:0}.a33{transform:translate(362px,140px)}.a34{opacity:0}.a35{transform:translate(362px,140px)}.a36{opacity:0}.a37{transform:translate(362px,140px)}.a38{opacity:0}.a39{opacity:0}.a40{opacity:1}.a41{opacity:0}.a42{opacity:0}.a43{fill:#f5a623}.a44{fill:#f5a623}.a45{fill:#f5a623}.a46{fill:#30353c}.a47{fill:#30353c}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 32s linear infinite}.a2{animation:k1 32s linear infinite,k2 32s linear infinite}.a3{animation:k3 32s linear infinite,k4 32s linear infinite}.a4{animation:k5 32s linear infinite,k6 32s linear infinite}.a5{animation:k7 32s linear infinite,k8 32s linear infinite}.a6{animation:k9 32s linear infinite,k10 32s linear infinite}.a7{animation:k11 32s linear infinite,k12 32s linear infinite}.a8{animation:k13 32s linear infinite}.a9{animation:k14 32s linear infinite}.a10{animation:k15 1.6s linear infinite}.a11{animation:k16 1.6s linear infinite}.a12{animation:k17 1.6s linear infinite}.a13{animation:k18 1.6s linear infinite}.a14{animation:k19 32s linear infinite}.a15{animation:k20 32s linear infinite}.a16{animation:k21 1.6s linear infinite}.a17{animation:k22 1.6s linear infinite}.a18{animation:k23 1.6s linear infinite}.a19{animation:k24 1.6s linear infinite}.a20{animation:k25 32s linear infinite}.a21{animation:k26 32s linear infinite}.a22{animation:k27 32s linear infinite}.a23{animation:k28 32s linear infinite}.a24{animation:k29 32s linear infinite}.a25{animation:k30 32s linear infinite}.a26{animation:k31 32s linear infinite}.a27{animation:k32 32s linear infinite}.a29{animation:k33 32s linear infinite}.a30{animation:k34 32s linear infinite}.a31{animation:k35 32s linear infinite}.a32{animation:k36 32s linear infinite}.a33{animation:k37 32s linear infinite}.a34{animation:k38 32s linear infinite}.a35{animation:k39 32s linear infinite}.a36{animation:k40 32s linear infinite}.a37{animation:k41 32s linear infinite}.a38{animation:k42 32s linear infinite}.a39{animation:k43 32s linear infinite}.a40{animation:k44 32s linear infinite}.a41{animation:k45 32s linear infinite}.a42{animation:k46 32s linear infinite}.a44{animation:k47 32s linear infinite}.a45{animation:k48 32s linear infinite}.a46{animation:k49 32s linear infinite}.a47{animation:k50 32s linear infinite}}@keyframes k0{0%{opacity:0}0.938%{opacity:1}99.062%{opacity:1}100%{opacity:0}}
+@keyframes k1{0%{opacity:0}1.219%{opacity:0}1.25%{opacity:0.85}5.313%{opacity:0}16.844%{opacity:0}16.875%{opacity:0.4}20.938%{opacity:0}32.469%{opacity:0}32.5%{opacity:0.4}36.562%{opacity:0}48.094%{opacity:0}48.125%{opacity:0.4}52.188%{opacity:0}100%{opacity:0}}
+@keyframes k2{0%{transform:scale(.2)}1.219%{transform:scale(.2)}5.313%{transform:scale(1)}5.344%{transform:scale(.2)}16.844%{transform:scale(.2)}20.938%{transform:scale(1)}20.969%{transform:scale(.2)}32.469%{transform:scale(.2)}36.562%{transform:scale(1)}36.594%{transform:scale(.2)}48.094%{transform:scale(.2)}52.188%{transform:scale(1)}52.219%{transform:scale(.2)}100%{transform:scale(.2)}}
+@keyframes k3{0%{opacity:0}2.156%{opacity:0}2.188%{opacity:0.85}6.25%{opacity:0}17.781%{opacity:0}17.812%{opacity:0.4}21.875%{opacity:0}33.406%{opacity:0}33.438%{opacity:0.4}37.5%{opacity:0}49.031%{opacity:0}49.062%{opacity:0.4}53.125%{opacity:0}100%{opacity:0}}
+@keyframes k4{0%{transform:scale(.2)}2.156%{transform:scale(.2)}6.25%{transform:scale(1)}6.281%{transform:scale(.2)}17.781%{transform:scale(.2)}21.875%{transform:scale(1)}21.906%{transform:scale(.2)}33.406%{transform:scale(.2)}37.5%{transform:scale(1)}37.531%{transform:scale(.2)}49.031%{transform:scale(.2)}53.125%{transform:scale(1)}53.156%{transform:scale(.2)}100%{transform:scale(.2)}}
+@keyframes k5{0%{opacity:0}4.969%{opacity:0}5%{opacity:0.85}9.063%{opacity:0}20.594%{opacity:0}20.625%{opacity:0.4}24.688%{opacity:0}36.219%{opacity:0}36.25%{opacity:0.4}40.312%{opacity:0}51.844%{opacity:0}51.875%{opacity:0.4}55.938%{opacity:0}67.469%{opacity:0}67.5%{opacity:0.4}71.562%{opacity:0}83.094%{opacity:0}83.125%{opacity:0.4}87.188%{opacity:0}100%{opacity:0}}
+@keyframes k6{0%{transform:scale(.2)}4.969%{transform:scale(.2)}9.063%{transform:scale(1)}9.094%{transform:scale(.2)}20.594%{transform:scale(.2)}24.688%{transform:scale(1)}24.719%{transform:scale(.2)}36.219%{transform:scale(.2)}40.312%{transform:scale(1)}40.344%{transform:scale(.2)}51.844%{transform:scale(.2)}55.938%{transform:scale(1)}55.969%{transform:scale(.2)}67.469%{transform:scale(.2)}71.562%{transform:scale(1)}71.594%{transform:scale(.2)}83.094%{transform:scale(.2)}87.188%{transform:scale(1)}87.219%{transform:scale(.2)}100%{transform:scale(.2)}}
+@keyframes k7{0%{opacity:0}5.906%{opacity:0}5.938%{opacity:0.85}10%{opacity:0}21.531%{opacity:0}21.562%{opacity:0.4}25.625%{opacity:0}37.156%{opacity:0}37.188%{opacity:0.4}41.25%{opacity:0}52.781%{opacity:0}52.813%{opacity:0.4}56.875%{opacity:0}68.406%{opacity:0}68.438%{opacity:0.4}72.5%{opacity:0}84.031%{opacity:0}84.062%{opacity:0.4}88.125%{opacity:0}100%{opacity:0}}
+@keyframes k8{0%{transform:scale(.2)}5.906%{transform:scale(.2)}10%{transform:scale(1)}10.031%{transform:scale(.2)}21.531%{transform:scale(.2)}25.625%{transform:scale(1)}25.656%{transform:scale(.2)}37.156%{transform:scale(.2)}41.25%{transform:scale(1)}41.281%{transform:scale(.2)}52.781%{transform:scale(.2)}56.875%{transform:scale(1)}56.906%{transform:scale(.2)}68.406%{transform:scale(.2)}72.5%{transform:scale(1)}72.531%{transform:scale(.2)}84.031%{transform:scale(.2)}88.125%{transform:scale(1)}88.156%{transform:scale(.2)}100%{transform:scale(.2)}}
+@keyframes k9{0%{opacity:0}8.719%{opacity:0}8.75%{opacity:0.85}12.812%{opacity:0}24.344%{opacity:0}24.375%{opacity:0.4}28.438%{opacity:0}39.969%{opacity:0}40%{opacity:0.4}44.063%{opacity:0}55.594%{opacity:0}55.625%{opacity:0.4}59.688%{opacity:0}71.219%{opacity:0}71.25%{opacity:0.4}75.312%{opacity:0}86.844%{opacity:0}86.875%{opacity:0.4}90.938%{opacity:0}100%{opacity:0}}
+@keyframes k10{0%{transform:scale(.2)}8.719%{transform:scale(.2)}12.812%{transform:scale(1)}12.844%{transform:scale(.2)}24.344%{transform:scale(.2)}28.438%{transform:scale(1)}28.469%{transform:scale(.2)}39.969%{transform:scale(.2)}44.063%{transform:scale(1)}44.094%{transform:scale(.2)}55.594%{transform:scale(.2)}59.688%{transform:scale(1)}59.719%{transform:scale(.2)}71.219%{transform:scale(.2)}75.312%{transform:scale(1)}75.344%{transform:scale(.2)}86.844%{transform:scale(.2)}90.938%{transform:scale(1)}90.969%{transform:scale(.2)}100%{transform:scale(.2)}}
+@keyframes k11{0%{opacity:0}9.656%{opacity:0}9.687%{opacity:0.85}13.75%{opacity:0}25.281%{opacity:0}25.312%{opacity:0.4}29.375%{opacity:0}40.906%{opacity:0}40.938%{opacity:0.4}45%{opacity:0}56.531%{opacity:0}56.563%{opacity:0.4}60.625%{opacity:0}72.156%{opacity:0}72.188%{opacity:0.4}76.25%{opacity:0}87.781%{opacity:0}87.812%{opacity:0.4}91.875%{opacity:0}100%{opacity:0}}
+@keyframes k12{0%{transform:scale(.2)}9.656%{transform:scale(.2)}13.75%{transform:scale(1)}13.781%{transform:scale(.2)}25.281%{transform:scale(.2)}29.375%{transform:scale(1)}29.406%{transform:scale(.2)}40.906%{transform:scale(.2)}45%{transform:scale(1)}45.031%{transform:scale(.2)}56.531%{transform:scale(.2)}60.625%{transform:scale(1)}60.656%{transform:scale(.2)}72.156%{transform:scale(.2)}76.25%{transform:scale(1)}76.281%{transform:scale(.2)}87.781%{transform:scale(.2)}91.875%{transform:scale(1)}91.906%{transform:scale(.2)}100%{transform:scale(.2)}}
+@keyframes k13{0%{opacity:0}15.622%{opacity:0}16.406%{opacity:1}28.122%{opacity:1}28.906%{opacity:0}100%{opacity:0}}
+@keyframes k14{0%{opacity:0}28.122%{opacity:0}28.906%{opacity:1}43.747%{opacity:1}44.531%{opacity:0}100%{opacity:0}}
+@keyframes k15{0%{transform:translate(222px,188px)}100%{transform:translate(362px,134px)}}
+@keyframes k16{0%{transform:translate(257px,174.5px)}75%{transform:translate(362px,134px)}75.062%{transform:translate(222px,188px)}100%{transform:translate(257px,174.5px)}}
+@keyframes k17{0%{transform:translate(292px,161px)}50%{transform:translate(362px,134px)}50.062%{transform:translate(222px,188px)}100%{transform:translate(292px,161px)}}
+@keyframes k18{0%{transform:translate(327px,147.5px)}25%{transform:translate(362px,134px)}25.062%{transform:translate(222px,188px)}100%{transform:translate(327px,147.5px)}}
+@keyframes k19{0%{opacity:0}43.747%{opacity:0}44.531%{opacity:1}59.372%{opacity:1}60.156%{opacity:0}100%{opacity:0}}
+@keyframes k20{0%{opacity:0}43.747%{opacity:0}44.531%{opacity:1}59.372%{opacity:1}60.156%{opacity:0}100%{opacity:0}}
+@keyframes k21{0%{transform:translate(222px,278px)}100%{transform:translate(662px,278px)}}
+@keyframes k22{0%{transform:translate(332px,278px)}75%{transform:translate(662px,278px)}75.062%{transform:translate(222px,278px)}100%{transform:translate(332px,278px)}}
+@keyframes k23{0%{transform:translate(442px,278px)}50%{transform:translate(662px,278px)}50.062%{transform:translate(222px,278px)}100%{transform:translate(442px,278px)}}
+@keyframes k24{0%{transform:translate(552px,278px)}25%{transform:translate(662px,278px)}25.062%{transform:translate(222px,278px)}100%{transform:translate(552px,278px)}}
+@keyframes k25{0%{opacity:0}46.872%{opacity:0}46.875%{opacity:1}49.372%{opacity:1}49.375%{opacity:0}100%{opacity:0}}
+@keyframes k26{0%{transform:translate(662px,252px)}46.875%{transform:translate(662px,252px)}47.188%{transform:translate(644.402px,252px)}47.5%{transform:translate(575.362px,252px)}47.812%{transform:translate(454.363px,252px)}48.125%{transform:translate(348.167px,252px)}48.438%{transform:translate(282.352px,252px)}48.75%{transform:translate(245.346px,252px)}49.062%{transform:translate(227.184px,252px)}49.375%{transform:translate(222px,252px)}100%{transform:translate(222px,252px)}}
+@keyframes k27{0%{opacity:0}53.122%{opacity:0}53.125%{opacity:1}55.622%{opacity:1}55.625%{opacity:0}100%{opacity:0}}
+@keyframes k28{0%{transform:translate(662px,252px)}53.125%{transform:translate(662px,252px)}53.438%{transform:translate(644.402px,252px)}53.75%{transform:translate(575.362px,252px)}54.062%{transform:translate(454.363px,252px)}54.375%{transform:translate(348.167px,252px)}54.688%{transform:translate(282.352px,252px)}55%{transform:translate(245.346px,252px)}55.312%{transform:translate(227.184px,252px)}55.625%{transform:translate(222px,252px)}100%{transform:translate(222px,252px)}}
+@keyframes k29{0%{opacity:1}95%{opacity:1}96.875%{opacity:0.3}100%{opacity:0.3}}
+@keyframes k30{0%{opacity:0}28.122%{opacity:0}28.75%{opacity:1}43.747%{opacity:1}44.375%{opacity:0}100%{opacity:0}}
+@keyframes k31{0%{opacity:0}94.997%{opacity:0}95.625%{opacity:1}100%{opacity:1}}
+@keyframes k32{0%{transform:scale(0.307,1)}1.247%{transform:scale(0.333,1)}1.25%{transform:scale(0,1)}16.563%{transform:scale(0.327,1)}16.872%{transform:scale(0.333,1)}16.875%{transform:scale(0,1)}32.188%{transform:scale(0.327,1)}32.497%{transform:scale(0.333,1)}32.5%{transform:scale(0,1)}34.375%{transform:scale(0.04,1)}47.812%{transform:scale(0.327,1)}48.122%{transform:scale(0.333,1)}48.125%{transform:scale(0,1)}63.438%{transform:scale(0.327,1)}95%{transform:scale(1,1)}100%{transform:scale(1,1)}}
+@keyframes k33{0%{fill:#5f656d}63.75%{fill:#5f656d}64.062%{fill:#6cb6e0}100%{fill:#6cb6e0}}
+@keyframes k34{0%{fill:#5f656d}70%{fill:#5f656d}70.312%{fill:#6cb6e0}100%{fill:#6cb6e0}}
+@keyframes k35{0%{fill:#5f656d}95%{fill:#5f656d}95.312%{fill:#ec6a55}100%{fill:#ec6a55}}
+@keyframes k36{0%{opacity:0}69.997%{opacity:0}70%{opacity:1}72.497%{opacity:1}72.5%{opacity:0}100%{opacity:0}}
+@keyframes k37{0%{transform:translate(362px,140px)}70%{transform:translate(362px,140px)}70.312%{transform:translate(356.401px,142.16px)}70.625%{transform:translate(334.434px,150.633px)}70.938%{transform:translate(295.934px,165.483px)}71.25%{transform:translate(262.144px,178.516px)}71.562%{transform:translate(241.203px,186.593px)}71.875%{transform:translate(229.428px,191.135px)}72.188%{transform:translate(223.649px,193.364px)}72.5%{transform:translate(222px,194px)}100%{transform:translate(222px,194px)}}
+@keyframes k38{0%{opacity:0}78.122%{opacity:0}78.125%{opacity:1}80.622%{opacity:1}80.625%{opacity:0}100%{opacity:0}}
+@keyframes k39{0%{transform:translate(362px,140px)}78.125%{transform:translate(362px,140px)}78.438%{transform:translate(356.401px,142.16px)}78.75%{transform:translate(334.434px,150.633px)}79.062%{transform:translate(295.934px,165.483px)}79.375%{transform:translate(262.144px,178.516px)}79.688%{transform:translate(241.203px,186.593px)}80%{transform:translate(229.428px,191.135px)}80.312%{transform:translate(223.649px,193.364px)}80.625%{transform:translate(222px,194px)}100%{transform:translate(222px,194px)}}
+@keyframes k40{0%{opacity:0}86.247%{opacity:0}86.25%{opacity:1}88.747%{opacity:1}88.75%{opacity:0}100%{opacity:0}}
+@keyframes k41{0%{transform:translate(362px,140px)}86.25%{transform:translate(362px,140px)}86.563%{transform:translate(356.401px,142.16px)}86.875%{transform:translate(334.434px,150.633px)}87.188%{transform:translate(295.934px,165.483px)}87.5%{transform:translate(262.144px,178.516px)}87.812%{transform:translate(241.203px,186.593px)}88.125%{transform:translate(229.428px,191.135px)}88.438%{transform:translate(223.649px,193.364px)}88.75%{transform:translate(222px,194px)}100%{transform:translate(222px,194px)}}
+@keyframes k42{0%{opacity:0}0.781%{opacity:1}14.844%{opacity:1}15.625%{opacity:0}100%{opacity:0}}
+@keyframes k43{0%{opacity:0}15.625%{opacity:0}16.406%{opacity:1}27.344%{opacity:1}28.125%{opacity:0}100%{opacity:0}}
+@keyframes k44{0%{opacity:0}28.125%{opacity:0}28.906%{opacity:1}42.969%{opacity:1}43.75%{opacity:0}100%{opacity:0}}
+@keyframes k45{0%{opacity:0}43.75%{opacity:0}44.531%{opacity:1}58.594%{opacity:1}59.375%{opacity:0}100%{opacity:0}}
+@keyframes k46{0%{opacity:0}59.375%{opacity:0}60.156%{opacity:1}99.219%{opacity:1}100%{opacity:0}}
+@keyframes k47{0%{fill:#30353c}15.625%{fill:#30353c}16.562%{fill:#f5a623}99.062%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k48{0%{fill:#30353c}28.125%{fill:#30353c}29.063%{fill:#f5a623}99.062%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k49{0%{fill:#30353c}43.75%{fill:#30353c}44.688%{fill:#f5a623}99.062%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k50{0%{fill:#30353c}59.375%{fill:#30353c}60.312%{fill:#f5a623}99.062%{fill:#f5a623}100%{fill:#30353c}}</style>
+<defs><marker id="h6cb6e0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#6cb6e0"/></marker><marker id="hf5a623" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#f5a623"/></marker></defs>
+<rect width="832" height="520" rx="18" fill="#1b1e22"/>
+<g class="a1">
+<g transform="translate(150,210)"><circle r="150" fill="none" stroke="#6cb6e0" stroke-width="2" vector-effect="non-scaling-stroke" class="a2"/></g>
+<g transform="translate(150,210)"><circle r="150" fill="none" stroke="#6cb6e0" stroke-width="2" vector-effect="non-scaling-stroke" class="a3"/></g>
+<g transform="translate(416,104)"><circle r="150" fill="none" stroke="#6cb6e0" stroke-width="2" vector-effect="non-scaling-stroke" class="a4"/></g>
+<g transform="translate(416,104)"><circle r="150" fill="none" stroke="#6cb6e0" stroke-width="2" vector-effect="non-scaling-stroke" class="a5"/></g>
+<g transform="translate(690,216)"><circle r="150" fill="none" stroke="#6cb6e0" stroke-width="2" vector-effect="non-scaling-stroke" class="a6"/></g>
+<g transform="translate(690,216)"><circle r="150" fill="none" stroke="#6cb6e0" stroke-width="2" vector-effect="non-scaling-stroke" class="a7"/></g>
+<g class="a8">
+<path d="M362,140L222,194" fill="none" stroke="#6cb6e0" stroke-width="2.5" marker-end="url(#h6cb6e0)" marker-start="url(#h6cb6e0)"/>
+<text x="262" y="136" font-size="16" fill="#6cb6e0" text-anchor="middle" class="m">GET /api/info</text></g>
+<g class="a9">
+<path d="M222,188L362,134" fill="none" stroke="#f5a623" stroke-width="2.5" marker-end="url(#hf5a623)"/>
+<g class=""><circle r="4.5" fill="#f5a623" class="a10"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a11"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a12"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a13"/></g>
+<text x="262" y="136" font-size="16" fill="#f5a623" text-anchor="middle" class="m">GET /api/file</text></g>
+<g class="a14">
+<path d="M662,252L222,252" fill="none" stroke="#6cb6e0" stroke-width="2.5" marker-end="url(#h6cb6e0)"/>
+<text x="440" y="240" font-size="16" fill="#6cb6e0" text-anchor="middle" class="m">POST /api/control</text></g>
+<g class="a15">
+<path d="M222,278L662,278" fill="none" stroke="#6cb6e0" stroke-width="2.5" marker-end="url(#h6cb6e0)"/>
+<g class=""><circle r="4.5" fill="#6cb6e0" class="a16"/></g>
+<g class=""><circle r="4.5" fill="#6cb6e0" class="a17"/></g>
+<g class=""><circle r="4.5" fill="#6cb6e0" class="a18"/></g>
+<g class=""><circle r="4.5" fill="#6cb6e0" class="a19"/></g>
+<text x="440" y="304" font-size="16" fill="#6cb6e0" text-anchor="middle" class="m">GET /api/events</text></g>
+<g class="a20"><circle r="7" fill="#ececec" class="a21"/></g>
+<g class="a22"><circle r="7" fill="#ececec" class="a23"/></g>
+<g class="a24"><rect x="80" y="166" width="140" height="86" rx="8" fill="#0b0c0d" stroke="#454c55" stroke-width="2"/><path d="M126,254h48l8,12h-64z" fill="#3a4048"/></g>
+<g class="a24"><rect x="90" y="176" width="120" height="66" rx="3" fill="#111315"/><rect x="98" y="184" width="50" height="50" rx="3" fill="#262a30"/><rect x="154" y="200" width="48" height="14" rx="3" fill="#f5a623"/></g>
+<rect x="368" y="74" width="96" height="62.4" rx="5" fill="#111315" stroke="#454c55" stroke-width="2"/><path d="M356,138.4h120 l-7,8h-106z" fill="#3a4048"/><rect x="670" y="176" width="46" height="82.8" rx="7" fill="#111315" stroke="#454c55" stroke-width="2"/><rect x="686.1" y="181" width="13.8" height="2.5" rx="1" fill="#454c55"/>
+<text x="150" y="294" font-size="18" fill="#ececec" font-weight="700" text-anchor="middle">Kitchen</text><text x="416" y="172" font-size="18" fill="#ececec" font-weight="700" text-anchor="middle">Laptop</text><text x="693" y="290" font-size="18" fill="#ececec" font-weight="700" text-anchor="middle">Phone</text>
+<g class="a25"><rect x="484" y="89" width="200" height="30" rx="15" fill="#111315" stroke="#f5a623" stroke-width="1.5"/><text x="584" y="109.5" font-size="16" fill="#f5a623" font-weight="600" text-anchor="middle">plays Kitchen’s song</text></g>
+<g class="a26"><rect x="107.2" y="193" width="85.6" height="30" rx="15" fill="#111315" stroke="#ec6a55" stroke-width="1.5"/><text x="150" y="213.5" font-size="16" fill="#ec6a55" font-weight="600" text-anchor="middle">offline</text></g>
+<rect x="20" y="316" width="792" height="92" rx="10" fill="#111315"/><rect x="60" y="362" width="712" height="6" rx="3" fill="#262a30"/>
+<g transform="translate(60,362)"><rect width="667" height="6" rx="3" fill="#6cb6e0" class="a27"/></g>
+<circle cx="60" cy="365" r="7" class="a28"/>
+<text x="60" y="346" font-size="16" fill="#ececec" font-weight="700" text-anchor="middle">0 s</text><text x="52" y="393" font-size="16" fill="#a2a8b0">Kitchen’s beacon</text>
+<circle cx="282.5" cy="365" r="7" class="a29"/>
+<text x="282.5" y="346" font-size="16" fill="#ececec" font-weight="700" text-anchor="middle">5 s</text><text x="282.5" y="393" font-size="16" fill="#a2a8b0" text-anchor="middle">next one due</text>
+<circle cx="371.5" cy="365" r="7" class="a30"/>
+<text x="371.5" y="346" font-size="16" fill="#ececec" font-weight="700" text-anchor="middle">7 s</text><text x="363.5" y="393" font-size="16" fill="#a2a8b0">late: asked directly</text>
+<circle cx="727.5" cy="365" r="7" class="a31"/>
+<text x="727.5" y="346" font-size="16" fill="#ececec" font-weight="700" text-anchor="middle">15 s</text><text x="727.5" y="393" font-size="16" fill="#a2a8b0" text-anchor="middle">offline</text>
+<g class="a32"><circle r="7" fill="#6cb6e0" class="a33"/></g>
+<g class="a34"><circle r="7" fill="#6cb6e0" class="a35"/></g>
+<g class="a36"><circle r="7" fill="#6cb6e0" class="a37"/></g>
+</g>
+<g class="a38"><text x="24" y="448" font-size="21" fill="#ececec" font-weight="700">Every player calls every 5 s</text><text x="24" y="476" font-size="18" fill="#a2a8b0">To the multicast group 239.255.47.100, port 47100.</text></g>
+<g class="a39"><text x="24" y="448" font-size="21" fill="#ececec" font-weight="700">Found: its port is asked</text><text x="24" y="476" font-size="18" fill="#a2a8b0">A beacon passes firewalls that stop HTTP. Then its library is copied.</text></g>
+<g class="a40"><text x="24" y="448" font-size="21" fill="#ececec" font-weight="700">Listening</text><text x="24" y="476" font-size="18" fill="#a2a8b0">Laptop plays a song of Kitchen. It is read over the network as it plays.</text></g>
+<g class="a41"><text x="24" y="448" font-size="21" fill="#ececec" font-weight="700">Steering</text><text x="24" y="476" font-size="18" fill="#a2a8b0">Phone sends commands to Kitchen, and hears of every change there.</text></g>
+<g class="a42"><text x="24" y="448" font-size="21" fill="#ececec" font-weight="700">Kitchen is switched off without a word</text><text x="24" y="476" font-size="18" fill="#a2a8b0">Wi-Fi loses beacons. So a late player is asked before it is given up.</text></g>
+<rect x="708" y="437" width="16" height="5" rx="2.5" class="a43"/>
+<rect x="729" y="437" width="16" height="5" rx="2.5" class="a44"/>
+<rect x="750" y="437" width="16" height="5" rx="2.5" class="a45"/>
+<rect x="771" y="437" width="16" height="5" rx="2.5" class="a46"/>
+<rect x="792" y="437" width="16" height="5" rx="2.5" class="a47"/>
+</svg>

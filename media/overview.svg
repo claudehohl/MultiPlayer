@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 684" width="1000" height="684" role="img" aria-label="The parts of MultiPlayer. Sources are scanned into SQLite, and the interface shows the library from there. The player decides what plays: the song is read ahead, decoded and mixed by the engine, and goes to the speaker. Over the home network, players share music, commands, plans and updates.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{transform:translate(186px,279px)}.a2{transform:translate(212px,314px)}.a3{transform:translate(212px,375px)}.a4{transform:translate(394px,408px)}.a5{transform:translate(417px,408px)}.a6{transform:translate(594px,408px)}.a7{transform:translate(617px,408px)}.a8{transform:translate(814px,408px)}.a9{transform:translate(843px,408px)}.a10{transform:translate(772px,104px)}.a11{transform:translate(186px,147px)}.a12{transform:translate(325px,116px)}.a13{transform:translate(410px,215px)}.a14{transform:translate(712px,86px)}.a15{transform:translate(520px,594px)}.a16{transform:translate(642px,624px)}.a17{transform:translate(794px,624px)}.a18{transform:translate(922px,600px)}.a19{transform:translate(718px,624px)}.a20{transform:translate(730px,530px)}.a21{transform:scale(1)}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 3s linear infinite}.a2{animation:k1 3s linear infinite}.a3{animation:k2 3s linear infinite}.a4{animation:k3 1s linear infinite}.a5{animation:k4 1s linear infinite}.a6{animation:k5 1s linear infinite}.a7{animation:k6 1s linear infinite}.a8{animation:k7 1s linear infinite}.a9{animation:k8 1s linear infinite}.a10{animation:k9 3s linear infinite}.a11{animation:k10 2s linear infinite}.a12{animation:k11 1.5s linear infinite}.a13{animation:k12 2s linear infinite}.a14{animation:k13 2s linear infinite}.a15{animation:k14 4s linear infinite}.a16{animation:k15 4s linear infinite}.a17{animation:k16 4s linear infinite}.a18{animation:k17 6s linear infinite}.a19{animation:k18 6s linear infinite}.a20{animation:k19 2s linear infinite}.a21{animation:k20 12s linear infinite}}@keyframes k0{0%{transform:translate(186px,279px)}14.208%{transform:translate(212px,279px)}84.699%{transform:translate(212px,408px)}100%{transform:translate(240px,408px)}}
+@keyframes k1{0%{transform:translate(212px,314px)}51.366%{transform:translate(212px,408px)}66.667%{transform:translate(240px,408px)}66.7%{transform:translate(186px,279px)}80.874%{transform:translate(212px,279px)}100%{transform:translate(212px,314px)}}
+@keyframes k2{0%{transform:translate(212px,375px)}18.033%{transform:translate(212px,408px)}33.333%{transform:translate(240px,408px)}33.367%{transform:translate(186px,279px)}47.541%{transform:translate(212px,279px)}100%{transform:translate(212px,375px)}}
+@keyframes k3{0%{transform:translate(394px,408px)}100%{transform:translate(440px,408px)}}
+@keyframes k4{0%{transform:translate(417px,408px)}50%{transform:translate(440px,408px)}50.1%{transform:translate(394px,408px)}100%{transform:translate(417px,408px)}}
+@keyframes k5{0%{transform:translate(594px,408px)}100%{transform:translate(640px,408px)}}
+@keyframes k6{0%{transform:translate(617px,408px)}50%{transform:translate(640px,408px)}50.1%{transform:translate(594px,408px)}100%{transform:translate(617px,408px)}}
+@keyframes k7{0%{transform:translate(814px,408px)}100%{transform:translate(872px,408px)}}
+@keyframes k8{0%{transform:translate(843px,408px)}50%{transform:translate(872px,408px)}50.1%{transform:translate(814px,408px)}100%{transform:translate(843px,408px)}}
+@keyframes k9{0%{transform:translate(772px,104px)}10.638%{transform:translate(742px,104px)}100%{transform:translate(742px,356px)}}
+@keyframes k10{0%{transform:translate(186px,147px)}22.609%{transform:translate(212px,147px)}75.652%{transform:translate(212px,86px)}100%{transform:translate(240px,86px)}}
+@keyframes k11{0%{transform:translate(325px,116px)}100%{transform:translate(325px,162px)}}
+@keyframes k12{0%{transform:translate(410px,215px)}17.323%{transform:translate(432px,215px)}84.252%{transform:translate(432px,130px)}100%{transform:translate(452px,130px)}}
+@keyframes k13{0%{transform:translate(712px,86px)}100%{transform:translate(772px,86px)}}
+@keyframes k14{0%{transform:translate(520px,594px)}6.579%{transform:translate(520px,624px)}94.737%{transform:translate(922px,624px)}100%{transform:translate(922px,600px)}}
+@keyframes k15{0%{transform:translate(642px,624px)}61.404%{transform:translate(922px,624px)}66.667%{transform:translate(922px,600px)}66.692%{transform:translate(520px,594px)}73.246%{transform:translate(520px,624px)}100%{transform:translate(642px,624px)}}
+@keyframes k16{0%{transform:translate(794px,624px)}28.07%{transform:translate(922px,624px)}33.333%{transform:translate(922px,600px)}33.358%{transform:translate(520px,594px)}39.912%{transform:translate(520px,624px)}100%{transform:translate(794px,624px)}}
+@keyframes k17{0%{transform:translate(922px,600px)}5.263%{transform:translate(922px,624px)}93.421%{transform:translate(520px,624px)}100%{transform:translate(520px,594px)}}
+@keyframes k18{0%{transform:translate(718px,624px)}43.421%{transform:translate(520px,624px)}50%{transform:translate(520px,594px)}50.017%{transform:translate(922px,600px)}55.263%{transform:translate(922px,624px)}100%{transform:translate(718px,624px)}}
+@keyframes k19{0%{transform:translate(730px,530px)}100%{transform:translate(730px,462px)}}
+@keyframes k20{0%{transform:scale(1)}1.042%{transform:scale(1.25)}4.167%{transform:scale(1)}8.333%{transform:scale(1)}9.375%{transform:scale(1.25)}12.5%{transform:scale(1)}16.667%{transform:scale(1)}17.708%{transform:scale(1.25)}20.833%{transform:scale(1)}25%{transform:scale(1)}26.042%{transform:scale(1.25)}29.167%{transform:scale(1)}33.333%{transform:scale(1)}34.375%{transform:scale(1.25)}37.5%{transform:scale(1)}41.667%{transform:scale(1)}42.708%{transform:scale(1.25)}45.833%{transform:scale(1)}50%{transform:scale(1)}51.042%{transform:scale(1.25)}54.167%{transform:scale(1)}58.333%{transform:scale(1)}59.375%{transform:scale(1.25)}62.5%{transform:scale(1)}66.667%{transform:scale(1)}67.708%{transform:scale(1.25)}70.833%{transform:scale(1)}75%{transform:scale(1)}76.042%{transform:scale(1.25)}79.167%{transform:scale(1)}83.333%{transform:scale(1)}84.375%{transform:scale(1.25)}87.5%{transform:scale(1)}91.667%{transform:scale(1)}92.708%{transform:scale(1.25)}95.833%{transform:scale(1)}100%{transform:scale(1)}}</style>
+<defs><marker id="h59606a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#59606a"/></marker><marker id="hf5a623" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#f5a623"/></marker><marker id="h6cb6e0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#6cb6e0"/></marker></defs>
+<rect width="1000" height="684" rx="18" fill="#1b1e22"/>
+<path d="M186,81L212,81" fill="none" stroke="#59606a" stroke-width="2"/>
+<path d="M186,147L212,147" fill="none" stroke="#59606a" stroke-width="2"/>
+<path d="M186,213L212,213" fill="none" stroke="#59606a" stroke-width="2"/>
+<path d="M186,279L212,279" fill="none" stroke="#59606a" stroke-width="2"/>
+<path d="M212,81L212,279" fill="none" stroke="#59606a" stroke-width="2"/>
+<path d="M212,278L212,408" fill="none" stroke="#f5a623" stroke-width="2.5"/>
+<path d="M212,86L240,86" fill="none" stroke="#59606a" stroke-width="2" marker-end="url(#h59606a)"/>
+<path d="M325,116L325,162" fill="none" stroke="#59606a" stroke-width="2" marker-end="url(#h59606a)"/>
+<path d="M410,215L432,215L432,130L452,130" fill="none" stroke="#59606a" stroke-width="2" marker-end="url(#h59606a)"/>
+<path d="M712,86L772,86" fill="none" stroke="#59606a" stroke-width="2" marker-end="url(#h59606a)" marker-start="url(#h59606a)"/>
+<path d="M870,116L870,156" fill="none" stroke="#59606a" stroke-width="2" marker-end="url(#h59606a)" marker-start="url(#h59606a)"/>
+<path d="M772,104L742,104L742,356" fill="none" stroke="#f5a623" stroke-width="2.5" marker-end="url(#hf5a623)"/>
+<path d="M212,408L240,408" fill="none" stroke="#f5a623" stroke-width="2.5" marker-end="url(#hf5a623)"/>
+<path d="M400,408L440,408" fill="none" stroke="#f5a623" stroke-width="2.5" marker-end="url(#hf5a623)"/>
+<path d="M600,408L640,408" fill="none" stroke="#f5a623" stroke-width="2.5" marker-end="url(#hf5a623)"/>
+<path d="M820,408L872,408" fill="none" stroke="#f5a623" stroke-width="2.5" marker-end="url(#hf5a623)"/>
+<path d="M730,530L730,462" fill="none" stroke="#6cb6e0" stroke-width="2" marker-end="url(#h6cb6e0)"/>
+<path d="M600,562L640,562" fill="none" stroke="#6cb6e0" stroke-width="2" marker-end="url(#h6cb6e0)" marker-start="url(#h6cb6e0)"/>
+<path d="M440,562L400,562" fill="none" stroke="#6cb6e0" stroke-width="2" marker-end="url(#h6cb6e0)" marker-start="url(#h6cb6e0)"/>
+<path d="M520,594L520,624L922,624L922,600" fill="none" stroke="#6cb6e0" stroke-width="2" marker-end="url(#h6cb6e0)" marker-start="url(#h6cb6e0)"/>
+<g class=""><circle r="4.5" fill="#f5a623" class="a1"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a2"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a3"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a4"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a5"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a6"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a7"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a8"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a9"/></g>
+<g class=""><circle r="4.5" fill="#f5a623" class="a10"/></g>
+<g class=""><circle r="4" fill="#a2a8b0" class="a11"/></g>
+<g class=""><circle r="4" fill="#a2a8b0" class="a12"/></g>
+<g class=""><circle r="4" fill="#a2a8b0" class="a13"/></g>
+<g class=""><circle r="4" fill="#a2a8b0" class="a14"/></g>
+<g class=""><circle r="4" fill="#6cb6e0" class="a15"/></g>
+<g class=""><circle r="4" fill="#6cb6e0" class="a16"/></g>
+<g class=""><circle r="4" fill="#6cb6e0" class="a17"/></g>
+<g class=""><circle r="4" fill="#6cb6e0" class="a18"/></g>
+<g class=""><circle r="4" fill="#6cb6e0" class="a19"/></g>
+<g class=""><circle r="4" fill="#6cb6e0" class="a20"/></g>
+<text x="18" y="36" font-size="19" fill="#ececec" font-weight="700">Sources</text>
+<rect x="18" y="52" width="168" height="58" rx="10" fill="#262a30" stroke="#3a4048" stroke-width="1.5"/><text x="34" y="77" font-size="19" fill="#ececec" font-weight="700">Folder</text><text x="34" y="99" font-size="16" fill="#a2a8b0">file://</text>
+<rect x="18" y="118" width="168" height="58" rx="10" fill="#262a30" stroke="#3a4048" stroke-width="1.5"/><text x="34" y="143" font-size="19" fill="#ececec" font-weight="700">Windows share</text><text x="34" y="165" font-size="16" fill="#a2a8b0">smb://</text>
+<rect x="18" y="184" width="168" height="58" rx="10" fill="#262a30" stroke="#3a4048" stroke-width="1.5"/><text x="34" y="209" font-size="19" fill="#ececec" font-weight="700">Radio station</text><text x="34" y="231" font-size="16" fill="#a2a8b0">https://</text>
+<rect x="18" y="250" width="168" height="58" rx="10" fill="#18262e" stroke="#2f566b" stroke-width="1.5"/><text x="34" y="275" font-size="19" fill="#ececec" font-weight="700">Other player</text><text x="34" y="297" font-size="16" fill="#6cb6e0">multiplayer://</text>
+<rect x="240" y="54" width="170" height="64" rx="10" fill="#262a30" stroke="#3a4048" stroke-width="1.5"/><text x="256" y="82" font-size="19" fill="#ececec" font-weight="700">Scan</text><text x="256" y="104" font-size="16" fill="#a2a8b0">in the background</text>
+<path d="M240,178v96a85,15 0 0 0 170,0v-96" fill="#2b3037" stroke="#3a4048" stroke-width="1.5"/><ellipse cx="325" cy="178" rx="85" ry="15" fill="#3d434b" stroke="#3a4048" stroke-width="1.5"/><text x="325" y="222" font-size="19" fill="#ececec" font-weight="700" text-anchor="middle">SQLite</text><text x="325" y="244" font-size="16" fill="#a2a8b0" text-anchor="middle">library, Walze,</text><text x="325" y="264" font-size="16" fill="#a2a8b0" text-anchor="middle">settings</text>
+<rect x="452" y="40" width="260" height="168" rx="12" fill="#0b0c0d" stroke="#454c55" stroke-width="2"/><rect x="462" y="50" width="240" height="148" rx="4" fill="#111315"/>
+<rect x="470" y="58" width="34" height="6" rx="3" fill="#5f656d"/><rect x="510" y="58" width="34" height="6" rx="3" fill="#f5a623"/><rect x="550" y="58" width="34" height="6" rx="3" fill="#5f656d"/><rect x="610" y="59" width="84" height="5" rx="2" fill="#30353c"/><rect x="610" y="59" width="56" height="5" rx="2" fill="#ececec"/>
+<rect x="470" y="74" width="106" height="20" rx="3" fill="#262a30"/><rect x="477" y="81" width="58" height="6" rx="3" fill="#5f656d"/>
+<rect x="584" y="74" width="110" height="20" rx="3" fill="#16181b"/><rect x="591" y="81" width="54" height="6" rx="3" fill="#3a4048"/>
+<rect x="470" y="98" width="106" height="20" rx="3" fill="#262a30"/><rect x="477" y="105" width="74" height="6" rx="3" fill="#5f656d"/>
+<rect x="584" y="98" width="110" height="20" rx="3" fill="#16181b"/><rect x="591" y="105" width="70" height="6" rx="3" fill="#3a4048"/>
+<rect x="470" y="122" width="106" height="20" rx="3" fill="#262a30"/><rect x="477" y="129" width="50" height="6" rx="3" fill="#5f656d"/>
+<rect x="584" y="122" width="110" height="20" rx="3" fill="#f5a623"/><rect x="591" y="129" width="62" height="6" rx="3" fill="#141008"/>
+<rect x="470" y="146" width="106" height="20" rx="3" fill="#262a30"/><rect x="477" y="153" width="66" height="6" rx="3" fill="#5f656d"/>
+<rect x="584" y="146" width="110" height="20" rx="3" fill="#262a30"/><rect x="591" y="153" width="76" height="6" rx="3" fill="#868d96"/>
+<rect x="470" y="170" width="106" height="20" rx="3" fill="#262a30"/><rect x="477" y="177" width="60" height="6" rx="3" fill="#5f656d"/>
+<rect x="584" y="170" width="110" height="20" rx="3" fill="#262a30"/><rect x="591" y="177" width="50" height="6" rx="3" fill="#868d96"/>
+<text x="582" y="234" font-size="19" fill="#ececec" font-weight="700" text-anchor="middle">Interface (Fyne)</text>
+<text x="582" y="256" font-size="16" fill="#a2a8b0" text-anchor="middle">steers this player</text><text x="582" y="276" font-size="16" fill="#a2a8b0" text-anchor="middle">or another one</text>
+<rect x="772" y="54" width="204" height="64" rx="10" fill="#2a2418" stroke="#5c4316" stroke-width="1.5"/><text x="788" y="82" font-size="19" fill="#ececec" font-weight="700">Player</text><text x="788" y="104" font-size="16" fill="#a2a8b0">decides, loads, saves</text>
+<rect x="772" y="156" width="204" height="122" rx="12" fill="#0c0d0f" stroke="#454c55" stroke-width="2"/>
+<rect x="789" y="165" width="170" height="13" rx="5" fill="#16181b"/>
+<rect x="783" y="181" width="182" height="18" rx="5" fill="#22262b"/>
+<rect x="780" y="202" width="188" height="28" rx="5" fill="#f5a623"/>
+<rect x="783" y="233" width="182" height="18" rx="5" fill="#30353c"/>
+<rect x="789" y="254" width="170" height="13" rx="5" fill="#22262b"/>
+<text x="874" y="222" font-size="17" fill="#141008" font-weight="700" text-anchor="middle">Walze</text>
+<text x="874" y="302" font-size="16" fill="#a2a8b0" text-anchor="middle">played · now · next</text>
+<rect x="240" y="366" width="160" height="84" rx="10" fill="#262a30" stroke="#3a4048" stroke-width="1.5"/><text x="256" y="394" font-size="19" fill="#ececec" font-weight="700">Stream</text><text x="256" y="416" font-size="16" fill="#a2a8b0">30 s ahead,</text><text x="256" y="436" font-size="16" fill="#a2a8b0">256 KB blocks</text>
+<rect x="440" y="366" width="160" height="84" rx="10" fill="#262a30" stroke="#3a4048" stroke-width="1.5"/><text x="456" y="394" font-size="19" fill="#ececec" font-weight="700">Decoder</text><text x="456" y="416" font-size="16" fill="#a2a8b0">beep, FFmpeg,</text><text x="456" y="436" font-size="16" fill="#a2a8b0">libopusfile</text>
+<rect x="640" y="356" width="180" height="104" rx="10" fill="#2a2418" stroke="#5c4316" stroke-width="1.5"/><text x="656" y="394" font-size="19" fill="#ececec" font-weight="700">Engine</text><text x="656" y="416" font-size="16" fill="#a2a8b0">mixes, fades, swaps</text><text x="656" y="436" font-size="16" fill="#a2a8b0">songs, never stops</text>
+<rect x="876" y="348" width="92" height="122" rx="10" fill="#1f2226" stroke="#454c55" stroke-width="2"/><circle cx="922" cy="378" r="14" fill="#30353c" stroke="#454c55" stroke-width="2"/><circle cx="922" cy="428" r="28" fill="#262a30" stroke="#454c55" stroke-width="2"/>
+<g transform="translate(922,428)"><circle r="12" fill="#f5a623" class="a21"/></g>
+<text x="18" y="552" font-size="19" fill="#6cb6e0" font-weight="700">Home network</text><text x="18" y="574" font-size="16" fill="#a2a8b0">every player is a</text><text x="18" y="594" font-size="16" fill="#a2a8b0">source and a remote</text>
+<rect x="240" y="530" width="160" height="64" rx="10" fill="#18262e" stroke="#2f566b" stroke-width="1.5"/><text x="256" y="558" font-size="19" fill="#ececec" font-weight="700">Self-update</text><text x="256" y="580" font-size="16" fill="#6cb6e0">signed programs</text>
+<rect x="440" y="530" width="160" height="64" rx="10" fill="#18262e" stroke="#2f566b" stroke-width="1.5"/><text x="456" y="558" font-size="19" fill="#ececec" font-weight="700">Beacon, HTTP</text><text x="456" y="580" font-size="16" fill="#6cb6e0">port 47100</text>
+<rect x="640" y="530" width="180" height="64" rx="10" fill="#18262e" stroke="#2f566b" stroke-width="1.5"/><text x="656" y="558" font-size="19" fill="#ececec" font-weight="700">Virtual players</text><text x="656" y="580" font-size="16" fill="#6cb6e0">plan, leader, clock</text>
+<rect x="882" y="528" width="80" height="52" rx="5" fill="#18262e" stroke="#454c55" stroke-width="2"/><path d="M872,582h100 l-7,8h-86z" fill="#3a4048"/><text x="922" y="516" font-size="16" fill="#a2a8b0" text-anchor="middle">other players</text>
+<text x="744" y="500" font-size="16" fill="#6cb6e0">plan</text><text x="752" y="328" font-size="16" fill="#f5a623">song</text>
+<circle cx="240" cy="658" r="6" fill="#f5a623"/><text x="254" y="664" font-size="16" fill="#a2a8b0">music</text>
+<circle cx="344" cy="658" r="6" fill="#6cb6e0"/><text x="358" y="664" font-size="16" fill="#a2a8b0">home network</text>
+<circle cx="512" cy="658" r="6" fill="#a2a8b0"/><text x="526" y="664" font-size="16" fill="#a2a8b0">data and commands</text>
+</svg>

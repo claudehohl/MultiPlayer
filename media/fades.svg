@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 460" width="832" height="460" role="img" aria-label="Every switch is a crossfade. A song tapped starts at full volume while the old one fades out under it. After a double tap the interrupted song is kept and fades back in over 4 seconds. At the end of a song the next one begins within the same buffer.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{transform:translate(-207.4px,0px)}.a2{transform:translate(402.6px,0px)}.a3{opacity:0}.a4{opacity:0}.a5{opacity:0}.a6{opacity:1}.a7{opacity:0}.a8{fill:#f5a623}.a9{fill:#f5a623}.a10{fill:#f5a623}.a11{fill:#f5a623}.a12{fill:#30353c}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 20s linear infinite}.a2{animation:k1 20s linear infinite}.a3{animation:k2 20s linear infinite}.a4{animation:k3 20s linear infinite}.a5{animation:k4 20s linear infinite}.a6{animation:k5 20s linear infinite}.a7{animation:k6 20s linear infinite}.a9{animation:k7 20s linear infinite}.a10{animation:k8 20s linear infinite}.a11{animation:k9 20s linear infinite}.a12{animation:k10 20s linear infinite}}@keyframes k0{0%{transform:translate(-610px,0px)}66%{transform:translate(-207.4px,0px)}100%{transform:translate(0px,0px)}}
+@keyframes k1{0%{transform:translate(0px,0px)}66%{transform:translate(402.6px,0px)}100%{transform:translate(610px,0px)}}
+@keyframes k2{0%{opacity:0}1.25%{opacity:1}13.75%{opacity:1}15%{opacity:0}100%{opacity:0}}
+@keyframes k3{0%{opacity:0}15%{opacity:0}16.25%{opacity:1}38.75%{opacity:1}40%{opacity:0}100%{opacity:0}}
+@keyframes k4{0%{opacity:0}40%{opacity:0}41.25%{opacity:1}58.75%{opacity:1}60%{opacity:0}100%{opacity:0}}
+@keyframes k5{0%{opacity:0}60%{opacity:0}61.25%{opacity:1}83.75%{opacity:1}85%{opacity:0}100%{opacity:0}}
+@keyframes k6{0%{opacity:0}85%{opacity:0}86.25%{opacity:1}98.75%{opacity:1}100%{opacity:0}}
+@keyframes k7{0%{fill:#30353c}15%{fill:#30353c}16.5%{fill:#f5a623}98.5%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k8{0%{fill:#30353c}40%{fill:#30353c}41.5%{fill:#f5a623}98.5%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k9{0%{fill:#30353c}60%{fill:#30353c}61.5%{fill:#f5a623}98.5%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k10{0%{fill:#30353c}85%{fill:#30353c}86.5%{fill:#f5a623}98.5%{fill:#f5a623}100%{fill:#30353c}}</style>
+<defs><clipPath id="past"><rect x="196" y="0" width="610" height="400" class="a1"/></clipPath></defs>
+<rect width="832" height="460" rx="18" fill="#1b1e22"/>
+<text x="24" y="54" font-size="19" fill="#ececec" font-weight="700">Low Tide</text><text x="24" y="76" font-size="16" fill="#a2a8b0">plays</text>
+<rect x="196" y="22" width="610" height="66" rx="6" fill="#111315"/>
+<path d="M196,28L287.5,28L290.55,40.173L293.6,50.914L296.65,60.222L299.7,68.099L302.75,74.543L305.8,79.556L308.85,83.136L311.9,85.284L314.95,86L806,86L806,86L196,86z" fill="#f5a623" fill-opacity=".22"/><g clip-path="url(#past)"><path d="M196,28L287.5,28L290.55,40.173L293.6,50.914L296.65,60.222L299.7,68.099L302.75,74.543L305.8,79.556L308.85,83.136L311.9,85.284L314.95,86L806,86L806,86L196,86z" fill="#f5a623"/></g>
+<text x="24" y="132" font-size="19" fill="#ececec" font-weight="700">Desert Radio</text><text x="24" y="154" font-size="16" fill="#a2a8b0">tapped</text>
+<rect x="196" y="100" width="610" height="66" rx="6" fill="#111315"/>
+<path d="M196,164L287.47,164L287.5,106L440,106L443.05,118.173L446.1,128.914L449.15,138.222L452.2,146.099L455.25,152.543L458.3,157.556L461.35,161.136L464.4,163.284L467.45,164L562,164L565.05,163.899L568.1,163.597L571.15,163.094L574.2,162.389L577.25,161.483L580.3,160.375L583.35,159.066L586.4,157.556L589.45,155.844L592.5,153.931L595.55,151.816L598.6,149.5L601.65,146.983L604.7,144.264L607.75,141.344L610.8,138.222L613.85,134.899L616.9,131.375L619.95,127.649L623,123.722L626.05,119.594L629.1,115.264L632.15,110.733L635.2,106L714.469,106L714.5,164L806,164L806,164L196,164z" fill="#f5a623" fill-opacity=".22"/><g clip-path="url(#past)"><path d="M196,164L287.47,164L287.5,106L440,106L443.05,118.173L446.1,128.914L449.15,138.222L452.2,146.099L455.25,152.543L458.3,157.556L461.35,161.136L464.4,163.284L467.45,164L562,164L565.05,163.899L568.1,163.597L571.15,163.094L574.2,162.389L577.25,161.483L580.3,160.375L583.35,159.066L586.4,157.556L589.45,155.844L592.5,153.931L595.55,151.816L598.6,149.5L601.65,146.983L604.7,144.264L607.75,141.344L610.8,138.222L613.85,134.899L616.9,131.375L619.95,127.649L623,123.722L626.05,119.594L629.1,115.264L632.15,110.733L635.2,106L714.469,106L714.5,164L806,164L806,164L196,164z" fill="#f5a623"/></g>
+<text x="24" y="210" font-size="19" fill="#ececec" font-weight="700">Blue Hour</text><text x="24" y="232" font-size="16" fill="#a2a8b0">double tapped</text>
+<rect x="196" y="178" width="610" height="66" rx="6" fill="#111315"/>
+<path d="M196,242L439.969,242L440,184L561.97,184L562,242L806,242L806,242L196,242z" fill="#ffd48a" fill-opacity=".22"/><g clip-path="url(#past)"><path d="M196,242L439.969,242L440,184L561.97,184L562,242L806,242L806,242L196,242z" fill="#ffd48a"/></g>
+<text x="24" y="288" font-size="19" fill="#ececec" font-weight="700">Paper Boats</text><text x="24" y="310" font-size="16" fill="#a2a8b0">loaded ahead</text>
+<rect x="196" y="256" width="610" height="66" rx="6" fill="#111315"/>
+<path d="M196,320L714.469,320L714.5,262L806,262L806,320L196,320z" fill="#6cb6e0" fill-opacity=".22"/><g clip-path="url(#past)"><path d="M196,320L714.469,320L714.5,262L806,262L806,320L196,320z" fill="#6cb6e0"/></g>
+<text x="318.95" y="48" font-size="16" fill="#ececec">0.5 s</text>
+<text x="471.45" y="126" font-size="16" fill="#ececec">0.5 s</text>
+<text x="558" y="126" font-size="16" fill="#ececec" text-anchor="end">4 s</text>
+<text x="501" y="154" font-size="16" fill="#a2a8b0" text-anchor="middle">waits</text>
+<path d="M287.5,16V328" stroke="#5f656d" stroke-dasharray="3 5"/>
+<path d="M440,16V328" stroke="#5f656d" stroke-dasharray="3 5"/>
+<path d="M562,16V328" stroke="#5f656d" stroke-dasharray="3 5"/>
+<path d="M714.5,16V328" stroke="#5f656d" stroke-dasharray="3 5"/>
+<path d="M196,16V328" stroke="#fff" stroke-width="2" class="a2"/>
+<g class="a3"><text x="24" y="390" font-size="21" fill="#ececec" font-weight="700">One endless streamer</text><text x="24" y="418" font-size="18" fill="#a2a8b0">The engine mixes every song that sounds. The sound card never runs dry.</text></g>
+<g class="a4"><text x="24" y="390" font-size="21" fill="#ececec" font-weight="700">Tap: the new song is there at once</text><text x="24" y="418" font-size="18" fill="#a2a8b0">At full volume. The old one fades out under it.</text></g>
+<g class="a5"><text x="24" y="390" font-size="21" fill="#ececec" font-weight="700">Double tap: the old song waits</text><text x="24" y="418" font-size="18" fill="#a2a8b0">It fades out the same way and keeps its place.</text></g>
+<g class="a6"><text x="24" y="390" font-size="21" fill="#ececec" font-weight="700">It comes back over 4 s</text><text x="24" y="418" font-size="18" fill="#a2a8b0">From where it went quiet.</text></g>
+<g class="a7"><text x="24" y="390" font-size="21" fill="#ececec" font-weight="700">The song ends: no gap</text><text x="24" y="418" font-size="18" fill="#a2a8b0">The next one begins within the same buffer.</text></g>
+<rect x="708" y="379" width="16" height="5" rx="2.5" class="a8"/>
+<rect x="729" y="379" width="16" height="5" rx="2.5" class="a9"/>
+<rect x="750" y="379" width="16" height="5" rx="2.5" class="a10"/>
+<rect x="771" y="379" width="16" height="5" rx="2.5" class="a11"/>
+<rect x="792" y="379" width="16" height="5" rx="2.5" class="a12"/>
+</svg>

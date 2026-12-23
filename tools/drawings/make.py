@@ -1,6 +1,7 @@
 # make.py OUT [--at SECONDS] [NAME …] – draw the animated pictures of the
-# README and docs/usage.md (media/*.svg). kit.py holds what they share,
-# guide.py those of the user guide.
+# README, docs/usage.md and docs/architecture.md (media/*.svg). kit.py holds
+# what they share, guide.py those of the user guide, arch.py those of the
+# architecture.
 #
 # GitHub shows an SVG through <img>. There its CSS animations run, but no
 # script does, and nothing outside the file is loaded: no fonts, no pictures.
@@ -22,6 +23,7 @@ import math
 import os
 import sys
 
+import arch
 import guide
 import kit
 from kit import *
@@ -454,7 +456,7 @@ def together():
     return d
 
 
-DRAWINGS = [walze, together, *guide.DRAWINGS]
+DRAWINGS = [walze, together, *guide.DRAWINGS, *arch.DRAWINGS]
 
 
 def main():
