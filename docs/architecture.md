@@ -624,6 +624,10 @@ players find them and add them as sources. `-multicast=false` prevents it.
   every change through `Player.do`); a command with a stale one gets 409.
 - `peer.Remote` implements `ui.Controller` over these two (see
   [steering another player](#steering-another-player)).
+- `peer.Remote` sends its commands one after the other (`drain`). Each on a
+  goroutine of its own, they overtook each other on a slow WLAN. Of the
+  volume and the speed (`spin`) only the last one waiting is sent, and a
+  command that waited more than 5 s (`staleAfter`) is dropped.
 
 ## Virtual players
 

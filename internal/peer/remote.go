@@ -50,19 +50,29 @@ type Remote struct {
 	lost      func()
 	refused   func(string)
 
-	// The volume slider sends at most every volumeEvery; what the finger
-	// set last is kept to show and to send.
-	volume    float64
-	volumeAt  time.Time
-	volumeDue bool
-	// spin is the speed last asked for (Spin); spinBusy says a goroutine
-	// is sending it, one after the other, never two at once.
-	spin     float64
-	spinBusy bool
+	// volume is what the finger set last, at volumeAt: shown until the state
+	// that confirms it arrives.
+	volume   float64
+	volumeAt time.Time
+	// queue holds the commands to send, in the order the buttons were
+	// pressed; sending says a goroutine is at it (drain).
+	queue   []queued
+	sending bool
+}
+
+// queued is a command waiting to be sent.
+type queued struct {
+	c  netapi.Command
+	at time.Time // when the button was pressed
 }
 
 // volumeEvery spaces the volume commands while a finger drags the slider.
 const volumeEvery = 50 * time.Millisecond
+
+// staleAfter is how long a command may wait for the ones before it. A
+// button pressed longer ago than that, on a player that did not answer
+// meanwhile, must not have its effect out of the blue.
+const staleAfter = 5 * time.Second
 
 // retries is how often a lost connection is tried again before the player
 // counts as gone.
@@ -272,7 +282,60 @@ func (r *Remote) Send(c netapi.Command) { r.send(c) }
 
 // send presses a button there. It does not wait: the answer is the next
 // state.
-func (r *Remote) send(c netapi.Command) { go r.sendNow(c) }
+//
+// The commands go out one after the other. Each on a goroutine of its own,
+// they overtook each other on a slow WLAN: the volume a finger had passed
+// long ago arrived last and stayed, and a speed could arrive after the
+// button was let go. Of the volume and the speed only the last one asked for
+// is worth sending.
+func (r *Remote) send(c netapi.Command) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if latestOnly(c.Op) {
+		r.queue = slices.DeleteFunc(r.queue, func(q queued) bool { return q.c.Op == c.Op })
+	}
+	r.queue = append(r.queue, queued{c, time.Now()})
+	if !r.sending {
+		r.sending = true
+		go r.drain()
+	}
+}
+
+// latestOnly says whether a command makes those of its kind before it
+// pointless.
+func latestOnly(op string) bool { return op == "volume" || op == "spin" }
+
+// drain sends the commands queued until there are none.
+func (r *Remote) drain() {
+	var volumeSent time.Time
+	for {
+		r.mu.Lock()
+		if len(r.queue) == 0 {
+			r.sending = false
+			r.mu.Unlock()
+			return
+		}
+		if r.queue[0].c.Op == "volume" {
+			// A finger dragging the slider: wait a little for where it
+			// gets to.
+			if wait := volumeEvery - time.Since(volumeSent); wait > 0 {
+				r.mu.Unlock()
+				time.Sleep(wait)
+				volumeSent = time.Time{}
+				continue
+			}
+			volumeSent = time.Now()
+		}
+		q := r.queue[0]
+		r.queue = r.queue[1:]
+		r.mu.Unlock()
+		if waited := time.Since(q.at); waited > staleAfter {
+			r.n.log.Info("a button pressed for the player steered came too late", "op", q.c.Op, "waited", waited.Round(time.Millisecond))
+			continue
+		}
+		r.sendNow(q.c)
+	}
+}
 
 // sendNow sends a command and waits for the answer.
 func (r *Remote) sendNow(c netapi.Command) {
@@ -373,34 +436,7 @@ func (r *Remote) SeekAt(pos time.Duration, at int64) {
 }
 
 // Spin asks the player steered to spin its song (player.Player.Spin).
-// The speeds go out one after the other, the latest one each time: sent
-// each on its own goroutine, a 0 could overtake the 10x before it, and the
-// player would spin on until its speed ran out.
-func (r *Remote) Spin(speed float64) {
-	r.mu.Lock()
-	r.spin = speed
-	if r.spinBusy {
-		r.mu.Unlock()
-		return
-	}
-	r.spinBusy = true
-	r.mu.Unlock()
-	go func() {
-		sent := -1.0
-		for {
-			r.mu.Lock()
-			v := r.spin
-			if v == sent {
-				r.spinBusy = false
-				r.mu.Unlock()
-				return
-			}
-			r.mu.Unlock()
-			r.sendNow(netapi.Command{Op: "spin", V: v})
-			sent = v
-		}
-	}()
-}
+func (r *Remote) Spin(speed float64) { r.send(netapi.Command{Op: "spin", V: speed}) }
 
 func (r *Remote) PlayNow(id int64) {
 	if k, err := r.n.db.KeyOf(id); err == nil {
@@ -436,28 +472,13 @@ func (r *Remote) Remove(i int) bool {
 	return true
 }
 
-// SetVolume sends the volume, the last one set every volumeEvery at most.
+// SetVolume sends the volume, the last one set every volumeEvery at most
+// (drain).
 func (r *Remote) SetVolume(v float64) {
 	r.mu.Lock()
-	defer r.mu.Unlock()
-	r.volume = v
-	wait := volumeEvery - time.Since(r.volumeAt)
-	if wait <= 0 {
-		r.volumeAt = time.Now()
-		r.send(netapi.Command{Op: "volume", V: v})
-		return
-	}
-	if r.volumeDue {
-		return
-	}
-	r.volumeDue = true
-	time.AfterFunc(wait, func() {
-		r.mu.Lock()
-		r.volumeDue, r.volumeAt = false, time.Now()
-		v := r.volume
-		r.mu.Unlock()
-		r.send(netapi.Command{Op: "volume", V: v})
-	})
+	r.volume, r.volumeAt = v, time.Now()
+	r.mu.Unlock()
+	r.send(netapi.Command{Op: "volume", V: v})
 }
 
 // Volume is the player's volume, or what the finger set a moment ago: the
@@ -465,7 +486,7 @@ func (r *Remote) SetVolume(v float64) {
 func (r *Remote) Volume() float64 {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if time.Since(r.volumeAt) < time.Second || r.volumeDue {
+	if time.Since(r.volumeAt) < time.Second {
 		return r.volume
 	}
 	return r.state.Volume
