@@ -62,6 +62,8 @@ Several players play one Walze in sync.
 <img src="../media/latency.svg" alt="With the test sound every player clicks once a second. The Bluetooth speaker clicks 200 ms late. With its latency set to 200 ms, all click together.">
 
 - A player plays what was chosen on it last: its own song or a virtual player.
+- Pause on any of them pauses all. The screen stays on the virtual player, and
+  play starts it again everywhere.
 - The player that leads goes away: another takes over within about 15 s, and
   the music plays on.
 - A guest leaves with the song that is playing: the song before goes on.

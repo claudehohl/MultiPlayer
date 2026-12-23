@@ -412,6 +412,15 @@ SourceRemoved, the grabbed mouse).
   local player.
 - Connecting takes up to 5 s. The choices are numbered (`UI.steerGen`), and
   a connection that comes about after a newer choice is closed again.
+- The interface shows what was heard here last (`UI.heard`, `UI.follows`).
+  A virtual player that pauses gives the speakers back to the own Walze,
+  but the interface stays on it, so that play starts it again; the grabbed
+  mouse does the same. It moves once something else is heard here: another
+  virtual player, or the own Walze. The arbiter does not tell of the own
+  Walze starting while it has the speakers already, so the UI looks after
+  every change of the local player (`UI.ownHeard`).
+- Another player chosen by hand stays, whatever is heard here. After a
+  restart the interface shows this player.
 
 ### Sizes and threads
 

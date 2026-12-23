@@ -58,10 +58,11 @@ type UI struct {
 	local  *player.Player
 	remote *peer.Remote
 	// steerVP is the virtual player steered through remote, "" when it is
-	// a player; autoVP says it was steered because it took the speakers
-	// (steer.go).
+	// a player. heard is what these speakers played last, playing still or
+	// not: "" for the own Walze, else a virtual player's id. The interface
+	// follows it (steer.go).
 	steerVP string
-	autoVP  bool
+	heard   string
 	// steerGen numbers the choices of a player to steer: a connection that
 	// comes about after another choice is dropped. choosing says the one
 	// pending was made by hand (steer.go).
@@ -178,7 +179,12 @@ func Run(ctx context.Context, d *db.DB, p *player.Player, sc *scan.Scanner, log 
 
 	u.onPlayerChange = func() {
 		if u.changed.CompareAndSwap(false, true) {
-			do(u.playerChanged)
+			do(func() {
+				u.playerChanged()
+				// After it: a change from here on is told anew, so none
+				// is missed.
+				u.ownHeard()
+			})
 		}
 	}
 	p.Listen(u.onPlayerChange)

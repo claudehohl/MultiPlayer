@@ -179,16 +179,11 @@ func (u *UI) virtualsHere() []virtual.Def {
 }
 
 // chooseSteer is a player chosen in the list: steered until chosen
-// otherwise, even if a virtual player takes the speakers.
-func (u *UI) chooseSteer(id string) {
-	u.autoVP = false
-	u.choosing = u.steer(id)
-}
+// otherwise, even if a virtual player takes the speakers. This one and a
+// virtual player give way to whatever else is heard here (follows).
+func (u *UI) chooseSteer(id string) { u.choosing = u.steer(id) }
 
-func (u *UI) chooseVirtual(id string) {
-	u.autoVP = false
-	u.choosing = u.steerVirtual(id)
-}
+func (u *UI) chooseVirtual(id string) { u.choosing = u.steerVirtual(id) }
 
 // connect opens the connection to a player to steer in the background, and
 // steers it (vp: steering) unless another one was chosen meanwhile: a player
@@ -280,36 +275,78 @@ func (u *UI) steered() {
 	u.walze.center(true)
 }
 
-// speakers is what the speakers here play, to be steered by the mouse at
-// the panel: the virtual player that has them, if it is the one shown, or
-// the own Walze.
+// speakers is what the mouse at the panel steers: what the speakers there
+// played last - the virtual player, if it is the one shown, or the own
+// Walze. A paused virtual player counts, or the click after the one that
+// paused it would start the panel's own music.
 func (u *UI) speakers() Controller {
-	if u.vs != nil && u.steerVP != "" && u.vs.Speakers() == u.steerVP {
+	if u.steerVP != "" && u.heard == u.steerVP {
 		return u.player
 	}
 	return u.local
 }
 
-// speakersChanged follows the speakers to what they play: a member that
-// starts playing a virtual player shows it, and shows its own Walze again
-// once it stops - unless someone chose to steer another player there, or is
-// waiting for the connection to one.
+// speakersChanged is told what has the speakers now: a virtual player, or
+// "" for the own Walze. They fall to the own Walze whenever a virtual
+// player pauses, whether the Walze plays or not; only what is heard counts.
 func (u *UI) speakersChanged(vp string) {
-	switch {
-	case u.choosing:
-	case vp != "" && (u.remote == nil || u.autoVP):
-		u.steerVirtual(vp)
-		u.autoVP = true
-	case vp == "" && u.autoVP:
-		u.autoVP = false
-		u.steer("")
+	if vp == "" {
+		u.ownHeard()
+		return
+	}
+	u.nowHeard(vp)
+}
+
+// ownHeard looks whether the own Walze is heard. It is asked after every
+// change of the player as well: the speakers are the own Walze's already
+// when a song on it starts after a virtual player paused, so nothing tells
+// of a change of hands then.
+func (u *UI) ownHeard() {
+	if u.vs == nil || u.vs.Speakers() != "" {
+		return
+	}
+	if _, st, _ := u.local.NowPlaying(); st.Current != 0 && !st.Paused {
+		u.nowHeard("")
 	}
 }
 
+// nowHeard follows the speakers to what they play. The interface shows what
+// was heard here last: it stays on a virtual player that pauses, so that
+// play starts it again, until something else is heard here or someone
+// chooses another player.
+func (u *UI) nowHeard(what string) {
+	follow := u.follows(what)
+	u.heard = what
+	switch {
+	case !follow:
+	case what == "":
+		u.steer("")
+	default:
+		u.steerVirtual(what)
+	}
+}
+
+// follows says whether the interface goes to what is heard here now. It
+// does not while it steers another player, which someone chose, or waits
+// for the connection to one chosen. Nor does it go to the own Walze if that
+// was heard last: the next song on it is no news, and must not undo the
+// choice of a virtual player about to be started.
+func (u *UI) follows(what string) bool {
+	if u.choosing || u.remote != nil && u.steerVP == "" {
+		return false
+	}
+	return what != "" || u.heard != ""
+}
+
 // virtualChanged follows a virtual player being made, changed or removed.
+// One this player left is not its own to steer any more (virtualsHere).
 func (u *UI) virtualChanged() {
 	if u.steerVP != "" {
-		if _, ok := u.vs.Def(u.steerVP); !ok {
+		d, ok := u.vs.Def(u.steerVP)
+		if ok {
+			_, ok = d.Member(u.vs.Self())
+		}
+		if !ok {
 			u.steer("")
 		}
 	}
