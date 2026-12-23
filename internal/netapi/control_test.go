@@ -146,3 +146,20 @@ func TestEvents(t *testing.T) {
 		t.Fatalf("after append %+v", st)
 	}
 }
+
+// A web page open in a browser at home must not press the buttons.
+func TestWebPagesAreRefused(t *testing.T) {
+	_, p, base := steered(t)
+	was := p.Volume()
+	req, _ := http.NewRequest(http.MethodPost, base+"/api/control", strings.NewReader(`{"op":"volume","v":1}`))
+	req.Header.Set("Origin", "http://example.com")
+	req.Header.Set("Content-Type", "text/plain")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusForbidden || p.Volume() != was {
+		t.Errorf("%s, volume %v (was %v)", resp.Status, p.Volume(), was)
+	}
+}

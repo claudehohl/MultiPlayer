@@ -506,6 +506,9 @@ SourceRemoved, the grabbed mouse).
   beacon says which.
 - It refuses requests from outside the private ranges and is otherwise
   open to the home network on purpose: no key, no pairing.
+- It also refuses requests with an `Origin` header. A web page open in a
+  browser at home sends from a home address, and could press the buttons;
+  the browser always sets that header on a POST. No player sends it.
 
 | Endpoint | Purpose |
 |---|---|

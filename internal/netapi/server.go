@@ -126,12 +126,21 @@ func (s *Server) Close() {
 	}
 }
 
-// homeOnly turns away whatever does not come from the home network.
+// homeOnly turns away whatever does not come from the home network, and
+// whatever a web page sends. A page open in a browser at home runs there, so
+// its requests come from a home address; the browser names the page in the
+// header Origin, on every POST and on what goes to another site. No player
+// sends that header.
 func homeOnly(next http.Handler, log *slog.Logger) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !HomeAddress(r.RemoteAddr) {
 			log.Warn("refused a request from outside the home network", "from", r.RemoteAddr)
 			http.Error(w, "only for the home network", http.StatusForbidden)
+			return
+		}
+		if o := r.Header.Get("Origin"); o != "" {
+			log.Warn("refused a request from a web page", "page", o, "from", r.RemoteAddr)
+			http.Error(w, "not for web pages", http.StatusForbidden)
 			return
 		}
 		next.ServeHTTP(w, r)
