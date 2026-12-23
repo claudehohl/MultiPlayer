@@ -5,7 +5,7 @@
 # (tools/linux-sysroot.sh), FFmpeg and opusfile cross-built by deps/build.sh.
 # Run from anywhere; it enters a nix-shell:
 #
-#   tools/build-linux.sh          # amd64: Linux desktops, glibc 2.28 and newer
+#   tools/build-linux.sh          # amd64: Linux desktops, glibc 2.31 and newer
 #   tools/build-linux.sh arm64    # the Raspberry Pi (-tags gles); build-pi.sh
 #
 # Even amd64 goes through Zig and a sysroot rather than nixpkgs' own gcc: a
