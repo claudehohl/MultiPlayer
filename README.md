@@ -8,7 +8,7 @@ Android phones. Players on the same network find each other by themselves:
 each one plays the others' music and steers the others, and several of them
 join into a **virtual player** that plays one queue in sync on all of them.
 
-<img src="media/playing.png" alt="The Playing tab">
+<img src="media/together.svg" alt="The virtual player Party on a laptop, a Raspberry Pi with a touch display and a phone: all three play the same second of the same song, and a tap on one moves all three">
 
 ---
 
