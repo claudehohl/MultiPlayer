@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 592" width="832" height="592" role="img" aria-label="Adding a source: a folder on this device, a Windows share, an internet radio station or another player by its address.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{opacity:1}.a2{transform:scale(0.800,1)}.a3{opacity:1}.a4{fill:#f5a623}.a5{fill:#141008}.a6{fill:#262a30}.a7{fill:#ececec}.a8{fill:#262a30}.a9{fill:#ececec}.a10{fill:#262a30}.a11{fill:#ececec}.a12{opacity:0}.a13{transform:scale(1.4)}.a14{opacity:0}.a14{transform:scale(2.8)}.a15{opacity:0}.a16{opacity:1}.a17{opacity:0}.a18{opacity:0}.a19{opacity:0}.a20{fill:#f5a623}.a21{fill:#f5a623}.a22{fill:#30353c}.a23{fill:#30353c}.a24{fill:#30353c}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 17.4s linear infinite}.a3{animation:k1 17.4s linear infinite}.a4{animation:k2 17.4s linear infinite}.a5{animation:k3 17.4s linear infinite}.a6{animation:k4 17.4s linear infinite}.a7{animation:k5 17.4s linear infinite}.a8{animation:k6 17.4s linear infinite}.a9{animation:k7 17.4s linear infinite}.a10{animation:k8 17.4s linear infinite}.a11{animation:k9 17.4s linear infinite}.a12{animation:k10 17.4s linear infinite}.a13{animation:k11 17.4s linear infinite}.a14{animation:k12 17.4s linear infinite,k13 17.4s linear infinite}.a15{animation:k14 17.4s linear infinite}.a16{animation:k15 17.4s linear infinite}.a17{animation:k16 17.4s linear infinite}.a18{animation:k17 17.4s linear infinite}.a19{animation:k18 17.4s linear infinite}.a21{animation:k19 17.4s linear infinite}.a22{animation:k20 17.4s linear infinite}.a23{animation:k21 17.4s linear infinite}.a24{animation:k22 17.4s linear infinite}}@keyframes k0{0%{opacity:0}1.724%{opacity:1}98.276%{opacity:1}100%{opacity:0}}
+@keyframes k1{0%{opacity:0}13.5%{opacity:0}14.368%{opacity:1}100%{opacity:1}}
+@keyframes k2{0%{fill:#262a30}17.241%{fill:#262a30}18.678%{fill:#f5a623}37.931%{fill:#f5a623}39.368%{fill:#262a30}100%{fill:#262a30}}
+@keyframes k3{0%{fill:#ececec}17.241%{fill:#ececec}18.678%{fill:#141008}37.931%{fill:#141008}39.368%{fill:#ececec}100%{fill:#ececec}}
+@keyframes k4{0%{fill:#262a30}37.931%{fill:#262a30}39.368%{fill:#f5a623}58.621%{fill:#f5a623}60.057%{fill:#262a30}100%{fill:#262a30}}
+@keyframes k5{0%{fill:#ececec}37.931%{fill:#ececec}39.368%{fill:#141008}58.621%{fill:#141008}60.057%{fill:#ececec}100%{fill:#ececec}}
+@keyframes k6{0%{fill:#262a30}58.621%{fill:#262a30}60.057%{fill:#f5a623}79.31%{fill:#f5a623}80.747%{fill:#262a30}100%{fill:#262a30}}
+@keyframes k7{0%{fill:#ececec}58.621%{fill:#ececec}60.057%{fill:#141008}79.31%{fill:#141008}80.747%{fill:#ececec}100%{fill:#ececec}}
+@keyframes k8{0%{fill:#262a30}79.31%{fill:#262a30}80.747%{fill:#f5a623}100%{fill:#f5a623}}
+@keyframes k9{0%{fill:#ececec}79.31%{fill:#ececec}80.747%{fill:#141008}100%{fill:#141008}}
+@keyframes k10{0%{opacity:0}9.195%{opacity:0}11.207%{opacity:0.6}13.506%{opacity:0.6}15.23%{opacity:0}100%{opacity:0}}
+@keyframes k11{0%{transform:scale(1.5)}9.195%{transform:scale(1.5)}12.356%{transform:scale(1)}12.931%{transform:scale(1)}14.943%{transform:scale(1.4)}100%{transform:scale(1.4)}}
+@keyframes k12{0%{opacity:0}12.586%{opacity:0}12.644%{opacity:0.9}16.092%{opacity:0}100%{opacity:0}}
+@keyframes k13{0%{transform:scale(1)}12.644%{transform:scale(1)}16.092%{transform:scale(2.8)}100%{transform:scale(2.8)}}
+@keyframes k14{0%{opacity:0}1.437%{opacity:1}15.805%{opacity:1}17.241%{opacity:0}100%{opacity:0}}
+@keyframes k15{0%{opacity:0}17.241%{opacity:0}18.678%{opacity:1}36.494%{opacity:1}37.931%{opacity:0}100%{opacity:0}}
+@keyframes k16{0%{opacity:0}37.931%{opacity:0}39.368%{opacity:1}57.184%{opacity:1}58.621%{opacity:0}100%{opacity:0}}
+@keyframes k17{0%{opacity:0}58.621%{opacity:0}60.057%{opacity:1}77.874%{opacity:1}79.31%{opacity:0}100%{opacity:0}}
+@keyframes k18{0%{opacity:0}79.31%{opacity:0}80.747%{opacity:1}98.563%{opacity:1}100%{opacity:0}}
+@keyframes k19{0%{fill:#30353c}17.241%{fill:#30353c}18.966%{fill:#f5a623}98.276%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k20{0%{fill:#30353c}37.931%{fill:#30353c}39.655%{fill:#f5a623}98.276%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k21{0%{fill:#30353c}58.621%{fill:#30353c}60.345%{fill:#f5a623}98.276%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k22{0%{fill:#30353c}79.31%{fill:#30353c}81.034%{fill:#f5a623}98.276%{fill:#f5a623}100%{fill:#30353c}}</style>
+<defs><clipPath id="sources"><rect width="800" height="480" rx="8"/></clipPath></defs>
+<rect width="832" height="592" rx="18" fill="#1b1e22"/>
+<g transform="translate(16,16) scale(1)"><g clip-path="url(#sources)"><rect x="-9" y="-9" width="818" height="498" rx="0" fill="#111315"/>
+<g class="a1">
+<rect x="-9" y="-9" width="818" height="61" rx="0" fill="#111315"/><text x="53" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Playing</text><text x="161" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Search</text><text x="271" y="34" font-size="20" fill="#f5a623" font-weight="700" text-anchor="middle">Sources</text><rect x="223" y="49" width="97" height="3" rx="0" fill="#f5a623"/><rect x="326" y="0" width="130" height="52" rx="6" fill="#262a30"/><path transform="translate(339,12) scale(1.167)" d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z" fill="#ececec"/><text x="374" y="33" font-size="20" fill="#ececec">Kitchen</text><rect x="0" y="52" width="800" height="1" rx="0" fill="#2a2e33"/>
+<path transform="translate(489,12) scale(1.167)" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="#ececec"/><rect x="541" y="20" width="229" height="12" rx="6" fill="#262a30"/>
+<g transform="translate(541,26)"><rect y="-6" width="229" height="12" rx="6" fill="#ececec" class="a2"/></g>
+<rect x="4" y="60" width="184" height="54" rx="6" fill="#f5a623"/><path d="M20,87h18m-9,-9v18" stroke="#ececec" stroke-width="2.6"/><text x="48" y="94" font-size="20" fill="#141008">Add Source…</text>
+<rect x="4" y="132" width="786" height="112" rx="8" fill="#1b1e22"/><text x="22" y="171" font-size="20" fill="#ececec" font-weight="700">This player: Kitchen</text><text x="22" y="222" font-size="15" fill="#80868f">Other players see this name. 2 other players online.</text>
+<rect x="652" y="138" width="132" height="53" rx="6" fill="#262a30"/><text x="718" y="171" font-size="20" fill="#ececec" text-anchor="middle">Rename</text>
+<rect x="4" y="264" width="786" height="124" rx="8" fill="#1b1e22"/><text x="22" y="303" font-size="20" fill="#ececec" font-weight="700">smb://nas/Music</text><text x="22" y="354" font-size="15" fill="#80868f">29 songs</text>
+<rect x="652" y="270" width="132" height="53" rx="6" fill="#262a30"/><text x="718" y="303" font-size="20" fill="#ececec" text-anchor="middle">Rescan</text>
+<rect x="652" y="330" width="132" height="53" rx="6" fill="#262a30"/><text x="718" y="363" font-size="20" fill="#ececec" text-anchor="middle">Remove</text>
+<rect x="4" y="408" width="786" height="120" rx="8" fill="#1b1e22"/><text x="22" y="447" font-size="20" fill="#ececec" font-weight="700">Phone</text><text x="22" y="498" font-size="15" fill="#80868f"></text>
+<rect x="652" y="414" width="132" height="53" rx="6" fill="#262a30"/><text x="718" y="447" font-size="20" fill="#ececec" text-anchor="middle">Sync</text>
+<g class="a3">
+<rect x="-9" y="-9" width="818" height="498" rx="0" fill="#111315"/><text x="190" y="47" font-size="28" fill="#ececec" font-weight="700">Add Source</text>
+<rect x="190" y="116" width="420" height="53" rx="6" class="a4"/>
+<path transform="translate(278.9,128) scale(1.167)" d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.100.9 2 2 2h16c1.100 0 2-.9 2-2V8c0-1.100-.9-2-2-2h-8l-2-2z" fill="#ececec"/><text x="314.9" y="149" font-size="20" class="a5">Folder on this device</text>
+<rect x="190" y="176" width="420" height="53" rx="6" class="a6"/>
+<path transform="translate(319.7,188) scale(1.167)" d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z" fill="#ececec"/><text x="355.7" y="209" font-size="20" class="a7">Windows share</text>
+<rect x="190" y="236" width="420" height="53" rx="6" class="a8"/>
+<path transform="translate(314.6,248) scale(1.167)" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="#ececec"/><text x="350.6" y="269" font-size="20" class="a9">Internet radio</text>
+<rect x="190" y="296" width="420" height="53" rx="6" class="a10"/>
+<path transform="translate(299.3,308) scale(1.167)" d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z" fill="#ececec"/><text x="335.3" y="329" font-size="20" class="a11">Player by address</text>
+<rect x="190" y="410" width="420" height="53" rx="6" fill="#262a30"/><text x="400" y="443" font-size="20" fill="#ececec" text-anchor="middle">Cancel</text></g>
+</g></g>
+<g class="" transform="translate(96,87)"><g class="a12"><circle r="17" fill="#fff" stroke="#111315" stroke-width="2" class="a13"/></g></g>
+<g transform="translate(96,87)"><circle r="17" fill="none" stroke="#fff" stroke-width="2" class="a14"/></g>
+</g>
+<g class="a15"><text x="24" y="540" font-size="21" fill="#ececec" font-weight="700">Add Source…</text><text x="24" y="568" font-size="18" fill="#a2a8b0">Every source is read at once, and again at each start.</text></g>
+<g class="a16"><text x="24" y="540" font-size="21" fill="#ececec" font-weight="700">Folder on this device</text><text x="24" y="568" font-size="18" fill="#a2a8b0">With all its subfolders.</text></g>
+<g class="a17"><text x="24" y="540" font-size="21" fill="#ececec" font-weight="700">Windows share</text><text x="24" y="568" font-size="18" fill="#a2a8b0">User name and password stay on this player.</text></g>
+<g class="a18"><text x="24" y="540" font-size="21" fill="#ececec" font-weight="700">Internet radio</text><text x="24" y="568" font-size="18" fill="#a2a8b0">The address of a stream or a playlist. "Test" tries it.</text></g>
+<g class="a19"><text x="24" y="540" font-size="21" fill="#ececec" font-weight="700">Player by address</text><text x="24" y="568" font-size="18" fill="#a2a8b0">Only if the players do not find each other.</text></g>
+<rect x="708" y="529" width="16" height="5" rx="2.5" class="a20"/>
+<rect x="729" y="529" width="16" height="5" rx="2.5" class="a21"/>
+<rect x="750" y="529" width="16" height="5" rx="2.5" class="a22"/>
+<rect x="771" y="529" width="16" height="5" rx="2.5" class="a23"/>
+<rect x="792" y="529" width="16" height="5" rx="2.5" class="a24"/>
+</svg>

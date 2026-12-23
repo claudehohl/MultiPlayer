@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 580" width="832" height="580" role="img" aria-label="A phone steers the player Kitchen: a tap on the player's name, choose Kitchen, press play, and the music comes from the kitchen.">
+<!-- made by tools/drawings/make.py: change it there -->
+<style>text{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.m{font-family:"Noto Sans Mono",ui-monospace,Menlo,Consolas,monospace}.a1{opacity:1}.a2{transform:scale(0.600,1)}.a3{opacity:1}.a4{transform:scale(0.800,1)}.a5{opacity:0}.a6{opacity:1}.a7{opacity:0}.a8{opacity:0}.a9{opacity:1}.a10{opacity:0}.a11{opacity:0}.a12{opacity:0}.a13{opacity:0}.a14{opacity:0}.a15{opacity:0}.a16{transform:scale(0.4091,1)}.a17{transform:translate(230.727px,0px)}.a18{opacity:0}.a19{opacity:1}.a20{transform:scale(0.800,1)}.a21{opacity:0}.a22{opacity:1}.a23{opacity:0}.a24{opacity:0}.a25{opacity:1}.a26{opacity:0}.a27{opacity:0}.a28{opacity:0}.a29{opacity:0}.a30{opacity:0}.a31{opacity:0}.a32{transform:scale(0.4091,1)}.a33{transform:translate(312.545px,0px)}.a34{opacity:1}.a35{opacity:0.9}.a36{opacity:0.1}.a37{opacity:0.1}.a38{opacity:0}.a39{transform:scale(1.4)}.a40{opacity:0}.a40{transform:scale(2.8)}.a41{opacity:0}.a42{transform:scale(1.4)}.a43{opacity:0}.a43{transform:scale(2.8)}.a44{opacity:0}.a45{transform:scale(1.4)}.a46{opacity:0}.a46{transform:scale(2.8)}.a47{opacity:0}.a48{transform:translate(262.216px,78.66px)}.a49{transform:scale(1.5)}.a50{opacity:0}.a50{transform:scale(1)}.a51{opacity:0}.a52{opacity:0}.a53{opacity:1}.a54{opacity:0}.a55{fill:#f5a623}.a56{fill:#f5a623}.a57{fill:#f5a623}.a58{fill:#30353c}@media(prefers-reduced-motion:no-preference){.a1{animation:k0 18s linear infinite}.a3{animation:k1 18s linear infinite}.a4{animation:k2 18s linear infinite}.a5{animation:k3 18s linear infinite}.a6{animation:k4 18s linear infinite}.a7{animation:k5 18s linear infinite}.a8{animation:k6 18s linear infinite}.a9{animation:k7 18s linear infinite}.a10{animation:k8 18s linear infinite}.a11{animation:k9 18s linear infinite}.a12{animation:k10 18s linear infinite}.a13{animation:k11 18s linear infinite}.a14{animation:k12 18s linear infinite}.a15{animation:k13 18s linear infinite}.a16{animation:k14 18s linear infinite}.a17{animation:k15 18s linear infinite}.a18{animation:k16 18s linear infinite}.a19{animation:k17 18s linear infinite}.a20{animation:k18 18s linear infinite}.a21{animation:k19 18s linear infinite}.a22{animation:k20 18s linear infinite}.a23{animation:k21 18s linear infinite}.a24{animation:k22 18s linear infinite}.a25{animation:k23 18s linear infinite}.a26{animation:k24 18s linear infinite}.a27{animation:k25 18s linear infinite}.a28{animation:k26 18s linear infinite}.a29{animation:k27 18s linear infinite}.a30{animation:k28 18s linear infinite}.a31{animation:k29 18s linear infinite}.a32{animation:k30 18s linear infinite}.a33{animation:k31 18s linear infinite}.a34{animation:k32 18s linear infinite}.a35{animation:k33 18s linear infinite}.a36{animation:k34 18s linear infinite}.a37{animation:k35 18s linear infinite}.a38{animation:k36 18s linear infinite}.a39{animation:k37 18s linear infinite}.a40{animation:k38 18s linear infinite,k39 18s linear infinite}.a41{animation:k40 18s linear infinite}.a42{animation:k41 18s linear infinite}.a43{animation:k42 18s linear infinite,k43 18s linear infinite}.a44{animation:k44 18s linear infinite}.a45{animation:k45 18s linear infinite}.a46{animation:k46 18s linear infinite,k47 18s linear infinite}.a47{animation:k48 18s linear infinite}.a48{animation:k49 18s linear infinite}.a49{animation:k50 18s linear infinite}.a50{animation:k51 18s linear infinite,k52 18s linear infinite}.a51{animation:k53 18s linear infinite}.a52{animation:k54 18s linear infinite}.a53{animation:k55 18s linear infinite}.a54{animation:k56 18s linear infinite}.a56{animation:k57 18s linear infinite}.a57{animation:k58 18s linear infinite}.a58{animation:k59 18s linear infinite}}@keyframes k0{0%{opacity:0}1.667%{opacity:1}98.333%{opacity:1}100%{opacity:0}}
+@keyframes k1{0%{opacity:0}31.939%{opacity:0}31.944%{opacity:1}100%{opacity:1}}
+@keyframes k2{0%{transform:scale(0.800,1)}72.222%{transform:scale(0.800,1)}77.778%{transform:scale(0.400,1)}100%{transform:scale(0.400,1)}}
+@keyframes k3{0%{opacity:1}49.994%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes k4{0%{opacity:0}49.994%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes k5{0%{opacity:1}55.55%{opacity:1}55.556%{opacity:0}100%{opacity:0}}
+@keyframes k6{0%{opacity:0}55.55%{opacity:0}55.556%{opacity:1}61.106%{opacity:1}61.111%{opacity:0}100%{opacity:0}}
+@keyframes k7{0%{opacity:0}61.106%{opacity:0}61.111%{opacity:1}66.661%{opacity:1}66.667%{opacity:0}100%{opacity:0}}
+@keyframes k8{0%{opacity:0}66.661%{opacity:0}66.667%{opacity:1}72.217%{opacity:1}72.222%{opacity:0}100%{opacity:0}}
+@keyframes k9{0%{opacity:0}72.217%{opacity:0}72.222%{opacity:1}77.772%{opacity:1}77.778%{opacity:0}100%{opacity:0}}
+@keyframes k10{0%{opacity:0}77.772%{opacity:0}77.778%{opacity:1}83.328%{opacity:1}83.333%{opacity:0}100%{opacity:0}}
+@keyframes k11{0%{opacity:0}83.328%{opacity:0}83.333%{opacity:1}88.883%{opacity:1}88.889%{opacity:0}100%{opacity:0}}
+@keyframes k12{0%{opacity:0}88.883%{opacity:0}88.889%{opacity:1}94.439%{opacity:1}94.444%{opacity:0}100%{opacity:0}}
+@keyframes k13{0%{opacity:0}94.439%{opacity:0}94.444%{opacity:1}100%{opacity:1}}
+@keyframes k14{0%{transform:scale(0.4091,1)}50%{transform:scale(0.4091,1)}100%{transform:scale(0.4602,1)}}
+@keyframes k15{0%{transform:translate(230.727px,0px)}50%{transform:translate(230.727px,0px)}100%{transform:translate(259.568px,0px)}}
+@keyframes k16{0%{opacity:0}14.161%{opacity:0}14.167%{opacity:1}31.939%{opacity:1}31.944%{opacity:0}100%{opacity:0}}
+@keyframes k17{0%{opacity:0}1.667%{opacity:1}98.333%{opacity:1}100%{opacity:0}}
+@keyframes k18{0%{transform:scale(0.800,1)}72.222%{transform:scale(0.800,1)}77.778%{transform:scale(0.400,1)}100%{transform:scale(0.400,1)}}
+@keyframes k19{0%{opacity:1}49.994%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes k20{0%{opacity:0}49.994%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes k21{0%{opacity:1}55.55%{opacity:1}55.556%{opacity:0}100%{opacity:0}}
+@keyframes k22{0%{opacity:0}55.55%{opacity:0}55.556%{opacity:1}61.106%{opacity:1}61.111%{opacity:0}100%{opacity:0}}
+@keyframes k23{0%{opacity:0}61.106%{opacity:0}61.111%{opacity:1}66.661%{opacity:1}66.667%{opacity:0}100%{opacity:0}}
+@keyframes k24{0%{opacity:0}66.661%{opacity:0}66.667%{opacity:1}72.217%{opacity:1}72.222%{opacity:0}100%{opacity:0}}
+@keyframes k25{0%{opacity:0}72.217%{opacity:0}72.222%{opacity:1}77.772%{opacity:1}77.778%{opacity:0}100%{opacity:0}}
+@keyframes k26{0%{opacity:0}77.772%{opacity:0}77.778%{opacity:1}83.328%{opacity:1}83.333%{opacity:0}100%{opacity:0}}
+@keyframes k27{0%{opacity:0}83.328%{opacity:0}83.333%{opacity:1}88.883%{opacity:1}88.889%{opacity:0}100%{opacity:0}}
+@keyframes k28{0%{opacity:0}88.883%{opacity:0}88.889%{opacity:1}94.439%{opacity:1}94.444%{opacity:0}100%{opacity:0}}
+@keyframes k29{0%{opacity:0}94.439%{opacity:0}94.444%{opacity:1}100%{opacity:1}}
+@keyframes k30{0%{transform:scale(0.4091,1)}50%{transform:scale(0.4091,1)}100%{transform:scale(0.4602,1)}}
+@keyframes k31{0%{transform:translate(312.545px,0px)}50%{transform:translate(312.545px,0px)}100%{transform:translate(351.614px,0px)}}
+@keyframes k32{0%{opacity:0}50%{opacity:0}50.556%{opacity:1}72.222%{opacity:1}77.778%{opacity:0.45}98.333%{opacity:0.45}100%{opacity:0}}
+@keyframes k33{0%{opacity:0.1}50%{opacity:0.1}51.111%{opacity:0.1}52%{opacity:0.9}57.222%{opacity:0.1}60%{opacity:0.1}60.889%{opacity:0.9}66.111%{opacity:0.1}68.889%{opacity:0.1}69.778%{opacity:0.9}75%{opacity:0.1}77.778%{opacity:0.1}78.667%{opacity:0.9}83.889%{opacity:0.1}86.667%{opacity:0.1}87.556%{opacity:0.9}92.778%{opacity:0.1}100%{opacity:0.1}}
+@keyframes k34{0%{opacity:0.1}50%{opacity:0.1}52.222%{opacity:0.1}53.111%{opacity:0.9}58.333%{opacity:0.1}61.111%{opacity:0.1}62%{opacity:0.9}67.222%{opacity:0.1}70%{opacity:0.1}70.889%{opacity:0.9}76.111%{opacity:0.1}78.889%{opacity:0.1}79.778%{opacity:0.9}85%{opacity:0.1}87.778%{opacity:0.1}88.667%{opacity:0.9}93.889%{opacity:0.1}100%{opacity:0.1}}
+@keyframes k35{0%{opacity:0.1}50%{opacity:0.1}53.333%{opacity:0.1}54.222%{opacity:0.9}59.444%{opacity:0.1}62.222%{opacity:0.1}63.111%{opacity:0.9}68.333%{opacity:0.1}71.111%{opacity:0.1}72%{opacity:0.9}77.222%{opacity:0.1}80%{opacity:0.1}80.889%{opacity:0.9}86.111%{opacity:0.1}88.889%{opacity:0.1}89.778%{opacity:0.9}95%{opacity:0.1}100%{opacity:0.1}}
+@keyframes k36{0%{opacity:0}10%{opacity:0}11.944%{opacity:0.6}14.167%{opacity:0.6}15.833%{opacity:0}100%{opacity:0}}
+@keyframes k37{0%{transform:scale(1.5)}10%{transform:scale(1.5)}13.056%{transform:scale(1)}13.611%{transform:scale(1)}15.556%{transform:scale(1.4)}100%{transform:scale(1.4)}}
+@keyframes k38{0%{opacity:0}13.278%{opacity:0}13.333%{opacity:0.9}16.667%{opacity:0}100%{opacity:0}}
+@keyframes k39{0%{transform:scale(1)}13.333%{transform:scale(1)}16.667%{transform:scale(2.8)}100%{transform:scale(2.8)}}
+@keyframes k40{0%{opacity:0}27.778%{opacity:0}29.722%{opacity:0.6}31.944%{opacity:0.6}33.611%{opacity:0}100%{opacity:0}}
+@keyframes k41{0%{transform:scale(1.5)}27.778%{transform:scale(1.5)}30.833%{transform:scale(1)}31.389%{transform:scale(1)}33.333%{transform:scale(1.4)}100%{transform:scale(1.4)}}
+@keyframes k42{0%{opacity:0}31.056%{opacity:0}31.111%{opacity:0.9}34.444%{opacity:0}100%{opacity:0}}
+@keyframes k43{0%{transform:scale(1)}31.111%{transform:scale(1)}34.444%{transform:scale(2.8)}100%{transform:scale(2.8)}}
+@keyframes k44{0%{opacity:0}46.667%{opacity:0}48.611%{opacity:0.6}50.833%{opacity:0.6}52.5%{opacity:0}100%{opacity:0}}
+@keyframes k45{0%{transform:scale(1.5)}46.667%{transform:scale(1.5)}49.722%{transform:scale(1)}50.278%{transform:scale(1)}52.222%{transform:scale(1.4)}100%{transform:scale(1.4)}}
+@keyframes k46{0%{opacity:0}49.944%{opacity:0}50%{opacity:0.9}53.333%{opacity:0}100%{opacity:0}}
+@keyframes k47{0%{transform:scale(1)}50%{transform:scale(1)}53.333%{transform:scale(2.8)}100%{transform:scale(2.8)}}
+@keyframes k48{0%{opacity:0}68.889%{opacity:0}70.833%{opacity:0.6}78.611%{opacity:0.6}80.278%{opacity:0}100%{opacity:0}}
+@keyframes k49{0%{transform:translate(262.216px,78.66px)}72.222%{transform:translate(262.216px,78.66px)}72.917%{transform:translate(258.562px,78.66px)}73.611%{transform:translate(244.225px,78.66px)}74.306%{transform:translate(219.099px,78.66px)}75%{transform:translate(197.047px,78.66px)}75.694%{transform:translate(183.38px,78.66px)}76.389%{transform:translate(175.696px,78.66px)}77.083%{transform:translate(171.924px,78.66px)}77.778%{transform:translate(170.848px,78.66px)}100%{transform:translate(170.848px,78.66px)}}
+@keyframes k50{0%{transform:scale(1.5)}68.889%{transform:scale(1.5)}71.944%{transform:scale(1)}78.056%{transform:scale(1)}80%{transform:scale(1.4)}100%{transform:scale(1.4)}}
+@keyframes k51{0%{opacity:0}72.167%{opacity:0}72.222%{opacity:0.9}75.556%{opacity:0}100%{opacity:0}}
+@keyframes k52{0%{transform:scale(1)}72.222%{transform:scale(1)}75.556%{transform:scale(2.8)}100%{transform:scale(2.8)}}
+@keyframes k53{0%{opacity:0}1.389%{opacity:1}20.833%{opacity:1}22.222%{opacity:0}100%{opacity:0}}
+@keyframes k54{0%{opacity:0}22.222%{opacity:0}23.611%{opacity:1}39.722%{opacity:1}41.111%{opacity:0}100%{opacity:0}}
+@keyframes k55{0%{opacity:0}41.111%{opacity:0}42.5%{opacity:1}65.278%{opacity:1}66.667%{opacity:0}100%{opacity:0}}
+@keyframes k56{0%{opacity:0}66.667%{opacity:0}68.056%{opacity:1}98.611%{opacity:1}100%{opacity:0}}
+@keyframes k57{0%{fill:#30353c}22.222%{fill:#30353c}23.889%{fill:#f5a623}98.333%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k58{0%{fill:#30353c}41.111%{fill:#30353c}42.778%{fill:#f5a623}98.333%{fill:#f5a623}100%{fill:#30353c}}
+@keyframes k59{0%{fill:#30353c}66.667%{fill:#30353c}68.333%{fill:#f5a623}98.333%{fill:#f5a623}100%{fill:#30353c}}</style>
+<defs><clipPath id="phone"><rect width="600" height="880" rx="12.766"/></clipPath><clipPath id="kitchen"><rect width="800" height="480" rx="8.163"/></clipPath></defs>
+<rect width="832" height="580" rx="18" fill="#1b1e22"/>
+<rect x="32" y="20" width="298" height="451.6" rx="26" fill="#0b0c0d" stroke="#454c55" stroke-width="2"/><rect x="155" y="29" width="52" height="5" rx="2.5" fill="#30353c"/>
+<g transform="translate(40,42) scale(0.47)"><g clip-path="url(#phone)"><rect x="-9" y="-9" width="618" height="898" rx="0" fill="#111315"/>
+<g class="a1">
+<rect x="-9" y="-9" width="618" height="113" rx="0" fill="#111315"/><text x="53" y="34" font-size="20" fill="#f5a623" font-weight="700" text-anchor="middle">Playing</text><text x="161" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Search</text><text x="271" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Sources</text><rect x="0" y="49" width="106" height="3" rx="0" fill="#f5a623"/><rect x="402" y="0" width="122" height="52" rx="6" fill="#262a30"/><path transform="translate(415,12) scale(1.167)" d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z" fill="#ececec"/><text x="450" y="33" font-size="20" fill="#ececec">Phone</text><rect x="0" y="104" width="600" height="1" rx="0" fill="#2a2e33"/>
+<path transform="translate(32,64) scale(1.167)" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="#ececec"/><rect x="84" y="72" width="486" height="12" rx="6" fill="#262a30"/>
+<g transform="translate(84,78)"><rect y="-6" width="486" height="12" rx="6" fill="#ececec" class="a2"/></g>
+<text x="300" y="250" font-size="26" fill="#80868f" text-anchor="middle">Nothing playing</text><text x="300" y="335" font-size="36" fill="#ececec" font-weight="700" text-anchor="middle">MultiPlayer</text>
+<rect x="3.5" y="530" width="165" height="110" rx="8" fill="#262a30"/><path transform="translate(54,553) scale(2.667)" d="M6 6h2v12H6zm3.5 6l8.5 6V6z" fill="#ececec"/><rect x="184.5" y="530" width="231" height="110" rx="8" fill="#f5a623"/><rect x="431.5" y="530" width="165" height="110" rx="8" fill="#262a30"/><path transform="translate(482,553) scale(2.667)" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" fill="#ececec"/>
+<path transform="translate(264,549) scale(3)" d="M8 5v14l11-7z" fill="#ececec"/><rect x="18" y="842" width="564" height="12" rx="6" fill="#262a30"/>
+<g class="a3">
+<rect x="-9" y="-9" width="618" height="900" rx="0" fill="#111315"/>
+<rect x="-9" y="-9" width="618" height="113" rx="0" fill="#5c4316"/><text x="53" y="34" font-size="20" fill="#f5a623" font-weight="700" text-anchor="middle">Playing</text><text x="161" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Search</text><text x="271" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Sources</text><rect x="0" y="49" width="106" height="3" rx="0" fill="#f5a623"/><rect x="395" y="0" width="136" height="52" rx="6" fill="#f5a623"/><path transform="translate(408,12) scale(1.167)" d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z" fill="#ececec"/><text x="443" y="33" font-size="20" fill="#141008">Kitchen</text><rect x="0" y="104" width="600" height="1" rx="0" fill="#2a2e33"/>
+<path transform="translate(32,64) scale(1.167)" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="#ececec"/><rect x="84" y="72" width="486" height="12" rx="6" fill="#262a30"/>
+<g transform="translate(84,78)"><rect y="-6" width="486" height="12" rx="6" fill="#ececec" class="a4"/></g>
+<text x="300" y="250" font-size="26" fill="#80868f" text-anchor="middle">Sofia Brandt Trio</text><text x="300" y="335" font-size="36" fill="#ececec" font-weight="700" text-anchor="middle">Blue Hour</text>
+<rect x="3.5" y="530" width="165" height="110" rx="8" fill="#262a30"/><path transform="translate(54,553) scale(2.667)" d="M6 6h2v12H6zm3.5 6l8.5 6V6z" fill="#ececec"/><rect x="184.5" y="530" width="231" height="110" rx="8" fill="#f5a623"/><rect x="431.5" y="530" width="165" height="110" rx="8" fill="#262a30"/><path transform="translate(482,553) scale(2.667)" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" fill="#ececec"/>
+<g class="a5"><path transform="translate(264,549) scale(3)" d="M8 5v14l11-7z" fill="#ececec"/></g>
+<g class="a6"><path transform="translate(264,549) scale(3)" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" fill="#ececec"/></g>
+<text x="300" y="425" font-size="30" fill="#ececec" text-anchor="middle" class="a7 m">1:12 / 2:56</text>
+<text x="300" y="425" font-size="30" fill="#ececec" text-anchor="middle" class="a8 m">1:13 / 2:56</text>
+<text x="300" y="425" font-size="30" fill="#ececec" text-anchor="middle" class="a9 m">1:14 / 2:56</text>
+<text x="300" y="425" font-size="30" fill="#ececec" text-anchor="middle" class="a10 m">1:15 / 2:56</text>
+<text x="300" y="425" font-size="30" fill="#ececec" text-anchor="middle" class="a11 m">1:16 / 2:56</text>
+<text x="300" y="425" font-size="30" fill="#ececec" text-anchor="middle" class="a12 m">1:17 / 2:56</text>
+<text x="300" y="425" font-size="30" fill="#ececec" text-anchor="middle" class="a13 m">1:18 / 2:56</text>
+<text x="300" y="425" font-size="30" fill="#ececec" text-anchor="middle" class="a14 m">1:19 / 2:56</text>
+<text x="300" y="425" font-size="30" fill="#ececec" text-anchor="middle" class="a15 m">1:20 / 2:56</text>
+<rect x="18" y="842" width="564" height="12" rx="6" fill="#262a30"/>
+<g transform="translate(18,848)"><rect y="-6" width="564" height="12" rx="3" fill="#f5a623" class="a16"/><circle r="18" fill="#f5a623" class="a17"/></g>
+</g><g class="a18">
+<rect x="-9" y="-9" width="618" height="900" rx="0" fill="#111315"/><text x="40" y="330" font-size="28" fill="#ececec" font-weight="700">Play on</text>
+<rect x="40" y="350" width="520" height="54" rx="6" fill="#f5a623"/><path transform="translate(202.8,363) scale(1.167)" d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z" fill="#ececec"/><text x="238.8" y="384" font-size="20" fill="#141008">Phone (this one)</text>
+<rect x="40" y="412" width="520" height="54" rx="6" fill="#262a30"/><path transform="translate(249.6,425) scale(1.167)" d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z" fill="#ececec"/><text x="285.6" y="446" font-size="20" fill="#ececec">Kitchen</text>
+<rect x="40" y="474" width="520" height="54" rx="6" fill="#262a30"/><path transform="translate(254.8,487) scale(1.167)" d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z" fill="#ececec"/><text x="290.8" y="508" font-size="20" fill="#ececec">Laptop</text>
+<rect x="40" y="600" width="520" height="54" rx="6" fill="#262a30"/><text x="300" y="634" font-size="20" fill="#ececec" text-anchor="middle">Cancel</text>
+</g></g></g></g>
+<text x="181" y="500" font-size="17" fill="#a2a8b0" font-weight="600" text-anchor="middle">Phone</text>
+<path d="M510,358 h196l20,22h-236z" fill="#3a4048"/><rect x="398" y="97" width="418" height="261.2" rx="14" fill="#0b0c0d" stroke="#454c55" stroke-width="2"/>
+<g transform="translate(411,110) scale(0.49)"><g clip-path="url(#kitchen)"><rect x="-9" y="-9" width="818" height="498" rx="0" fill="#111315"/>
+<g class="a19">
+<rect x="-9" y="-9" width="818" height="61" rx="0" fill="#111315"/><text x="53" y="34" font-size="20" fill="#f5a623" font-weight="700" text-anchor="middle">Playing</text><text x="161" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Search</text><text x="271" y="34" font-size="20" fill="#ececec" font-weight="700" text-anchor="middle">Sources</text><rect x="0" y="49" width="106" height="3" rx="0" fill="#f5a623"/><rect x="326" y="0" width="130" height="52" rx="6" fill="#262a30"/><path transform="translate(339,12) scale(1.167)" d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z" fill="#ececec"/><text x="374" y="33" font-size="20" fill="#ececec">Kitchen</text><rect x="0" y="52" width="800" height="1" rx="0" fill="#2a2e33"/>
+<path transform="translate(489,12) scale(1.167)" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="#ececec"/><rect x="541" y="20" width="229" height="12" rx="6" fill="#262a30"/>
+<g transform="translate(541,26)"><rect y="-6" width="229" height="12" rx="6" fill="#ececec" class="a20"/></g>
+<text x="400" y="112" font-size="26" fill="#80868f" text-anchor="middle">Sofia Brandt Trio</text><text x="400" y="182" font-size="36" fill="#ececec" font-weight="700" text-anchor="middle">Blue Hour</text>
+<rect x="44" y="281" width="200" height="110" rx="8" fill="#262a30"/><path transform="translate(112,304) scale(2.667)" d="M6 6h2v12H6zm3.5 6l8.5 6V6z" fill="#ececec"/><rect x="260" y="281" width="280" height="110" rx="8" fill="#f5a623"/><rect x="556" y="281" width="200" height="110" rx="8" fill="#262a30"/><path transform="translate(624,304) scale(2.667)" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" fill="#ececec"/>
+<g class="a21"><path transform="translate(364,300) scale(3)" d="M8 5v14l11-7z" fill="#ececec"/></g>
+<g class="a22"><path transform="translate(364,300) scale(3)" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" fill="#ececec"/></g>
+<text x="400" y="244" font-size="30" fill="#ececec" text-anchor="middle" class="a23 m">1:12 / 2:56</text>
+<text x="400" y="244" font-size="30" fill="#ececec" text-anchor="middle" class="a24 m">1:13 / 2:56</text>
+<text x="400" y="244" font-size="30" fill="#ececec" text-anchor="middle" class="a25 m">1:14 / 2:56</text>
+<text x="400" y="244" font-size="30" fill="#ececec" text-anchor="middle" class="a26 m">1:15 / 2:56</text>
+<text x="400" y="244" font-size="30" fill="#ececec" text-anchor="middle" class="a27 m">1:16 / 2:56</text>
+<text x="400" y="244" font-size="30" fill="#ececec" text-anchor="middle" class="a28 m">1:17 / 2:56</text>
+<text x="400" y="244" font-size="30" fill="#ececec" text-anchor="middle" class="a29 m">1:18 / 2:56</text>
+<text x="400" y="244" font-size="30" fill="#ececec" text-anchor="middle" class="a30 m">1:19 / 2:56</text>
+<text x="400" y="244" font-size="30" fill="#ececec" text-anchor="middle" class="a31 m">1:20 / 2:56</text>
+<rect x="18" y="442" width="764" height="12" rx="6" fill="#262a30"/>
+<g transform="translate(18,448)"><rect y="-6" width="764" height="12" rx="3" fill="#f5a623" class="a32"/><circle r="18" fill="#f5a623" class="a33"/></g>
+</g></g></g>
+<text x="608" y="406" font-size="17" fill="#a2a8b0" font-weight="600" text-anchor="middle">Kitchen</text>
+<g class="a34">
+<g transform="translate(390,228) scale(-1,1)"><path d="M10.08,-9.66A14,14 0 0 1 10.08,9.66" fill="none" stroke="#f5a623" stroke-width="3" stroke-linecap="round" class="a35"/></g>
+<g transform="translate(390,228) scale(-1,1)"><path d="M18.72,-17.94A26,26 0 0 1 18.72,17.94" fill="none" stroke="#f5a623" stroke-width="3" stroke-linecap="round" class="a36"/></g>
+<g transform="translate(390,228) scale(-1,1)"><path d="M27.36,-26.22A38,38 0 0 1 27.36,26.22" fill="none" stroke="#f5a623" stroke-width="3" stroke-linecap="round" class="a37"/></g>
+</g>
+<g class="" transform="translate(257.61,54.22)"><g class="a38"><circle r="17" fill="#fff" stroke="#111315" stroke-width="2" class="a39"/></g></g>
+<g transform="translate(257.61,54.22)"><circle r="17" fill="none" stroke="#fff" stroke-width="2" class="a40"/></g>
+<g class="" transform="translate(181,248.33)"><g class="a41"><circle r="17" fill="#fff" stroke="#111315" stroke-width="2" class="a42"/></g></g>
+<g transform="translate(181,248.33)"><circle r="17" fill="none" stroke="#fff" stroke-width="2" class="a43"/></g>
+<g class="" transform="translate(181,316.95)"><g class="a44"><circle r="17" fill="#fff" stroke="#111315" stroke-width="2" class="a45"/></g></g>
+<g transform="translate(181,316.95)"><circle r="17" fill="none" stroke="#fff" stroke-width="2" class="a46"/></g>
+<g class="a48"><g class="a47"><circle r="17" fill="#fff" stroke="#111315" stroke-width="2" class="a49"/></g></g>
+<g transform="translate(262.216,78.66)"><circle r="17" fill="none" stroke="#fff" stroke-width="2" class="a50"/></g>
+<g class="a51"><text x="24" y="538" font-size="21" fill="#ececec" font-weight="700">Tap the player’s name</text><text x="24" y="566" font-size="18" fill="#a2a8b0">It stands next to the tabs as soon as another player is there.</text></g>
+<g class="a52"><text x="24" y="538" font-size="21" fill="#ececec" font-weight="700">Choose where to play</text><text x="24" y="566" font-size="18" fill="#a2a8b0">The list shows every player at home.</text></g>
+<g class="a53"><text x="24" y="538" font-size="21" fill="#ececec" font-weight="700">Press play</text><text x="24" y="566" font-size="18" fill="#a2a8b0">The music comes from Kitchen. The brown row says: you steer another player.</text></g>
+<g class="a54"><text x="24" y="538" font-size="21" fill="#ececec" font-weight="700">Volume, search, Walze</text><text x="24" y="566" font-size="18" fill="#a2a8b0">Everything acts there now.</text></g>
+<rect x="729" y="527" width="16" height="5" rx="2.5" class="a55"/>
+<rect x="750" y="527" width="16" height="5" rx="2.5" class="a56"/>
+<rect x="771" y="527" width="16" height="5" rx="2.5" class="a57"/>
+<rect x="792" y="527" width="16" height="5" rx="2.5" class="a58"/>
+</svg>
