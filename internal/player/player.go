@@ -726,7 +726,12 @@ func (p *Player) start(id int64, mode audio.Mode) {
 		p.mu.Lock()
 		switch {
 		case gen != p.playGen:
-			// Something else was asked for meanwhile.
+			// Something else was asked for meanwhile. The song is closed: its
+			// stream would keep the file, a share's connection and what it
+			// read ahead for good.
+			if err == nil {
+				s.Close()
+			}
 		case err != nil:
 			p.failed(id, mode, err)
 		default:
@@ -786,6 +791,8 @@ func (p *Player) cue(id int64, at time.Duration) {
 	if p.w.CurrentTrack() == id && p.eng.Status().Current == 0 {
 		p.eng.Cue(s, at)
 		p.afterStart(s, open)
+	} else {
+		s.Close() // another song was chosen while this one loaded
 	}
 	p.mu.Unlock()
 	p.notify()
@@ -823,6 +830,9 @@ func (p *Player) preloadNext() {
 		p.mu.Lock()
 		defer p.mu.Unlock()
 		if gen != p.nextGen || ctx.Err() != nil {
+			if err == nil {
+				s.Close() // no longer the song to follow
+			}
 			return
 		}
 		if err != nil {
