@@ -846,6 +846,17 @@ func (p *Player) preloadNext() {
 	}()
 }
 
+// forgetNext says that no song is preloaded or being preloaded any more: the
+// engine took it, or the song before it ended first. A load still running
+// must not hand its song over later: when that song was the last one on the
+// Walze, and playing by then, it was left in the engine as the song to
+// follow itself, and began a second time. Under lock.
+func (p *Player) forgetNext() {
+	p.nextGen++
+	p.nextID = 0
+	stop(&p.nextStop)
+}
+
 // load opens a song, which then reads its file as it plays. With measure set, a song that has never been
 // measured is measured first - for the song after the current one, where
 // there is time for that.
@@ -1066,7 +1077,7 @@ func (p *Player) handle(ev audio.Event) {
 		p.lone = 0
 		p.w.Finish()
 		p.eng.Stop()
-		p.nextID = 0
+		p.forgetNext()
 		p.saveSoon()
 		return
 	}
@@ -1079,7 +1090,7 @@ func (p *Player) handle(ev audio.Event) {
 	case audio.Advanced:
 		// Played to its end: there is nothing to go back to now.
 		p.prior = nil
-		p.nextID = 0
+		p.forgetNext()
 		p.w.Advance()
 		if p.w.CurrentTrack() != ev.Now {
 			p.start(p.w.CurrentTrack(), audio.Replace)
@@ -1091,7 +1102,7 @@ func (p *Player) handle(ev audio.Event) {
 		// was still loading, or a spontaneous song found its interrupted one
 		// already over.
 		p.prior = nil
-		p.nextID = 0
+		p.forgetNext()
 		if p.w.Advance() {
 			p.start(p.w.CurrentTrack(), audio.Replace)
 		}
@@ -1286,7 +1297,7 @@ func (p *Player) fallBack(id int64, starved bool) {
 		// disk failing) ends like any song that is over.
 		if starved && heard {
 			p.prior = nil
-			p.nextID = 0
+			p.forgetNext()
 			if p.w.Advance() {
 				p.start(p.w.CurrentTrack(), audio.Replace)
 			}
@@ -1313,7 +1324,7 @@ func (p *Player) fallBack(id int64, starved bool) {
 		// Nothing is loaded any more; play tries the song again, and skips
 		// it while its source is marked.
 		p.log.Warn("the song's source failed; nothing to go back to", "track", id, "source", key)
-		p.nextID = 0
+		p.forgetNext()
 	default:
 		p.log.Warn("the song's source cannot keep up; pausing", "track", id, "source", key)
 		p.eng.SetPaused(true)

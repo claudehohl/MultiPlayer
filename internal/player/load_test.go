@@ -55,3 +55,25 @@ func TestSkippedSongsAreClosed(t *testing.T) {
 		return fs.opens.Load() > 2 && fs.opens.Load()-fs.closes.Load() <= 2
 	})
 }
+
+// The last song still loads when the one before it ends: it plays once, and
+// is not left behind itself as the song to follow.
+func TestLateNextSongPlaysOnce(t *testing.T) {
+	r := newFallbackRig(t)
+	slow := &slowFS{memFS: r.fs[r.homeS].(memFS), slow: "b", gate: make(chan struct{})}
+	r.fs[r.homeS] = slow
+	r.Append([]int64{r.home[0], r.home[1]})
+	r.JumpTo(0)
+	r.playing(r.home[0])
+	waitFor(t, "the next song to load", func() bool { return slow.waiting.Load() == 1 })
+	r.play(21 * time.Second)
+	waitFor(t, "the last song to be asked for", func() bool { return slow.waiting.Load() == 2 })
+	close(slow.gate)
+	r.playing(r.home[1])
+	for range 30 {
+		if next := r.eng.Status().Next; next != 0 {
+			t.Fatalf("song %d follows the last song %d", next, r.home[1])
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
