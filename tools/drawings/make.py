@@ -299,11 +299,22 @@ def walze():
 # ones above.
 APPDIM, PETROL, SEP = '#80868f', '#174a55', '#2a2e33'
 
-# The interface's icons, from Fyne's theme (24 x 24).
+# The interface's icons, from Fyne's theme (24 x 24, the gear 20 x 20).
 ICONS = {
     'prev': 'M6 6h2v12H6zm3.5 6l8.5 6V6z',
     'next': 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
     'pause': 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+    'play': 'M8 5v14l11-7z',
+    'gear': 'M15.95 '
+            '10.78c.03-.25.05-.51.05-.78s-.02-.53-.06-.78l1.69-1.32c.15-.12.19-.34.1-.51l-1.6-2.77c-.1-.18-.31-.24-.49-.18l-1.99.8c-.42-.32-.86-.58-1.35-.78L12 '
+            '2.34c-.03-.2-.2-.34-.4-.34H8.4c-.2 0-.36.14-.39.34l-.3 '
+            '2.12c-.49.2-.94.47-1.35.78l-1.99-.8c-.18-.07-.39 0-.49.18l-1.6 2.77c-.1.18-.06.39.1.51l1.69 '
+            '1.32c-.04.25-.07.52-.07.78s.02.53.06.78L2.37 12.1c-.15.12-.19.34-.1.51l1.6 '
+            '2.77c.1.18.31.24.49.18l1.99-.8c.42.32.86.58 1.35.78l.3 2.12c.04.2.2.34.4.34h3.2c.2 0 '
+            '.37-.14.39-.34l.3-2.12c.49-.2.94-.47 1.35-.78l1.99.8c.18.07.39 0 '
+            '.49-.18l1.6-2.77c.1-.18.06-.39-.1-.51l-1.67-1.32zM10 13c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 '
+            '3-1.35 3-3 3z',
+    'computer': 'M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z',
     'volume': 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z'
               'M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
     'note': 'M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z',
@@ -312,31 +323,52 @@ ICONS = {
 
 def icon(name, cx, cy, size, fill=INK):
     return '<path transform="translate(%s,%s) scale(%s)" d="%s" fill="%s"/>' % (
-        num(cx - size / 2), num(cy - size / 2), num(size / 24), ICONS[name], fill)
+        num(cx - size / 2), num(cy - size / 2), num(size / (20 if name == 'gear' else 24)), ICONS[name], fill)
 
 
 def together():
     """The virtual player "Party" on a Pi, a laptop and a phone. All three
-    show the same second of the same song; a tap on one moves them all."""
-    LOOP, LENGTH = 14, 209                   # Desert Radio is 3:29 long
-    # The song's spot from a second of the loop on. The second tap leads back
-    # to where the loop begins, so it has no seam: 2:00 at 11 s is 2:03 at 0.
-    PHONETAP, PITAP = 4, 11
-    runs = [(0, 123), (PHONETAP, 48), (PITAP, 120)]
+    show the same second of the same song, and a tap on one moves them all.
+    Then somebody plays another song on the laptop alone, while the others
+    play on, and later takes it back to the party.
+
+    It goes as in the program (internal/virtual/arbiter.go): choosing in
+    "Play on" only changes what the laptop shows and steers. Its speakers
+    leave the party when its own song is played, and come back with the next
+    press that changes what the party plays - here the jump in the song."""
+    LOOP, LENGTH = 24, 209                   # Desert Radio is 3:29 long
+    PHONETAP = 4                             # all jump
+    OPEN1, OWN, PLAY = 7, 9, 10.5            # "Play on", Laptop, its play button
+    OPEN2, PARTY, BACK = 16, 18, 21          # "Play on", Party, the jump
+    # The song's spot from a second of the loop on. The last jump leads back
+    # to where the loop begins, so it has no seam: 2:00 at 21 s is 2:03 at 0.
+    runs = [(0, 123), (PHONETAP, 48), (BACK, 120)]
+    OWNLENGTH, OWNSPOT = 176, 72             # the laptop's own song, Blue Hour
     d = Drawing('together', 1000, 660, LOOP, 1.5,
                 'The virtual player Party on a laptop, a Raspberry Pi with a touch display and a '
                 'phone: all three play the same second of the same song, and a tap on the '
-                'position bar of one moves all three.')
+                'position bar of one moves all three. The laptop plays a song of its own for a '
+                'while and then joins the party again.')
     d.add('<rect width="1000" height="660" rx="18" fill="%s"/>' % SURF)
+
+    def during(*spans):
+        """A class that shows something only in these spans of the loop."""
+        pts = []
+        for t0, t1 in spans:
+            pts += [(t0, 1)] if t0 == 0 else [(t0 - .001, 0), (t0, 1)]
+            pts += [(t1, 1)] if t1 == LOOP else [(t1 - .001, 1), (t1, 0)]
+        if pts[0][0] > 0:
+            pts = [(0, 0)] + pts
+        return d.animate(opacity=pts)
 
     # One class per second, shared by the three clocks: they cannot differ.
     clock = []
     for t in range(LOOP):
         at, pos = [r for r in runs if r[0] <= t][-1]
-        pos += t - at
-        pts = [(0, 1)] if t == 0 else [(0, 0), (t - .001, 0), (t, 1)]
-        pts += [(t + .999, 1), (t + 1, 0)]
-        clock.append((d.animate(opacity=pts), '%d:%02d / 3:29' % divmod(pos, 60)))
+        clock.append((during((t, t + 1)), '%d:%02d / 3:29' % divmod(pos + t - at, 60)))
+    ownclock = [(during((0, PLAY + 1)), '1:12 / 2:56')]
+    for i in range(1, math.ceil(PARTY - PLAY)):
+        ownclock.append((during((PLAY + i, PLAY + i + 1)), '%d:%02d / 2:56' % divmod(OWNSPOT + i, 60)))
 
     def along(value):
         """Points of a property that follows the song's spot: value(0…1)."""
@@ -346,24 +378,31 @@ def together():
                     (end, value((pos + end - t) / LENGTH))]
         return pts
 
-    def playing(w, h):
+    # Who plays the party, as the interface says it. The laptop is away while
+    # its own song plays.
+    here, away = during((0, PLAY), (BACK, LOOP)), during((PLAY, BACK))
+
+    def playing(w, h, own=False):
         """The Playing tab on a screen of w x h, in the sizes of the kitchen
         panel, laid out as internal/ui does it (tabLayout, playingLayout,
-        transportLayout). A phone has 600 across (zoom 0.6)."""
+        transportLayout). A phone has 600 across (zoom 0.6). own: not the
+        party, but the laptop's own player, paused until PLAY."""
         upright, bar = h > w, 52
         top = 2 * bar if upright else bar
         a = d.add
-        a('<rect width="%d" height="%d" fill="%s"/>' % (w, h, BG))
-        a('<rect width="%d" height="%d" fill="%s"/>' % (w, top, PETROL))
+        # A little past the edge, or what lies beneath shines through there.
+        a('<rect x="-9" y="-9" width="%d" height="%d" fill="%s"/>' % (w + 18, h + 18, BG))
+        a('<rect x="-9" y="-9" width="%d" height="%d" fill="%s"/>' % (w + 18, top + 9, BG if own else PETROL))
         for x, s in ((53, 'Playing'), (161, 'Search'), (271, 'Sources')):
             a(text(x, 34, s, 20, AMBER if x == 53 else INK, 700, 'middle'))
         a('<rect y="49" width="106" height="3" fill="%s"/>' % AMBER)
         # Upright the button stands in the middle of the rest of the row.
-        c = (326 + w) / 2 if upright else 380
-        a('<rect x="%s" width="108" height="52" rx="6" fill="%s"/>' % (num(c - 54), AMBER))
-        a(icon('note', c - 28, 26, 28))
-        a(text(c + 18, 33, 'Party', 20, ONAMBER, 400, 'middle'))
-        vx, vy = (32, 78) if upright else (467, 26)
+        name, sw = ('Laptop', 126) if own else ('Party', 108)
+        c = (326 + w) / 2 if upright else 326 + sw / 2
+        a('<rect x="%s" width="%d" height="52" rx="6" fill="%s"/>' % (num(c - sw / 2), sw, RAISED if own else AMBER))
+        a(icon('computer' if own else 'note', c - sw / 2 + 26, 26, 28))
+        a(text(c - sw / 2 + 46, 33, name, 20, INK if own else ONAMBER))
+        vx, vy = (32, 78) if upright else (326 + sw + 32, 26)
         a(icon('volume', vx + 14, vy, 28))
         v0, v1 = vx + 52, w - 30
         a('<rect x="%d" y="%d" width="%d" height="12" rx="6" fill="%s"/>' % (v0, vy - 6, v1 - v0, RAISED))
@@ -373,17 +412,21 @@ def together():
         # The lines and the buttons, with the room left over shared out. The
         # line of the players gives way where the screen is low (the Pi).
         room = h - top - 1 - 64
-        lines = [('Paloma Reyes', 26, 60), ('Desert Radio', 36, 73), (None, 30, 65)]
-        members = 'Kitchen \u25b6\ufe0e \u00b7 Laptop \u25b6\ufe0e \u00b7 Phone \u25b6\ufe0e'
-        if sum(l[2] for l in lines) + 51 + 110 + 18 <= room:
-            lines.append((members, 20, 51))
+        lines = ([('Sofia Brandt Trio', 26, 60), ('Blue Hour', 36, 73)] if own else
+                 [('Paloma Reyes', 26, 60), ('Desert Radio', 36, 73)]) + [(None, 30, 65)]
+        if not own and sum(l[2] for l in lines) + 51 + 110 + 18 <= room:
+            lines.append(('', 20, 51))
         gap = (room - 110 - sum(l[2] for l in lines)) / 3
         y = top + 1 + gap
         for s, size, lh in lines:
             base = y + lh / 2 + size * .36
             if s is None:
-                for cls, now in clock:
+                for cls, now in ownclock if own else clock:
                     a(text(w / 2, base, now, size, INK, 400, 'middle', cls + ' m'))
+            elif not s:
+                for cls, how in ((here, '\u25b6\ufe0e'), (away, '(elsewhere)')):
+                    a(text(w / 2, base, 'Kitchen \u25b6\ufe0e \u00b7 Laptop %s \u00b7 Phone \u25b6\ufe0e' % how,
+                           size, APPDIM, 400, 'middle', cls))
             else:
                 a(text(w / 2, base, s, size, INK if size == 36 else APPDIM, 700 if size == 36 else 400, 'middle'))
             y += lh
@@ -393,16 +436,49 @@ def together():
         for name, bw, size in (('prev', side, 64), ('pause', side * 1.4, 72), ('next', side, 64)):
             a('<rect x="%s" y="%s" width="%s" height="110" rx="8" fill="%s"/>' % (
                 num(x), num(y), num(bw), AMBER if name == 'pause' else RAISED))
-            a(icon(name, x + bw / 2, y + 55, size))
+            if own and name == 'pause':
+                a('<g class="%s">%s</g>' % (during((0, PLAY)), icon('play', x + bw / 2, y + 55, size)))
+                a('<g class="%s">%s</g>' % (during((PLAY, LOOP)), icon(name, x + bw / 2, y + 55, size)))
+            else:
+                a(icon(name, x + bw / 2, y + 55, size))
             x += bw + 16
+
+        def track(value):
+            if not own:
+                return along(value)
+            return [(PLAY, value(OWNSPOT / OWNLENGTH)), (PARTY, value((OWNSPOT + PARTY - PLAY) / OWNLENGTH))]
 
         by, bw = h - 32, w - 36
         a('<rect x="18" y="%d" width="%d" height="12" rx="6" fill="%s"/>' % (by - 6, bw, RAISED))
         a('<g transform="translate(18,%d)"><rect y="-6" width="%d" height="12" rx="3" fill="%s" class="%s"/>'
           '<circle r="18" fill="%s" class="%s"/></g>' % (
-              by, bw, AMBER, d.animate(transform=along(lambda p: 'scale(%.4f,1)' % p)),
-              AMBER, d.animate(transform=along(lambda p: 'translate(%spx,0px)' % num(p * bw)))))
+              by, bw, AMBER, d.animate(transform=track(lambda p: 'scale(%.4f,1)' % p)),
+              AMBER, d.animate(transform=track(lambda p: 'translate(%spx,0px)' % num(p * bw)))))
         return lambda pos: (18 + bw * pos / LENGTH, by)
+
+    def chooser(w, h, chosen):
+        """"Play on" as it opens on the laptop, over the whole window."""
+        x, y, a = w / 2 - 260, h / 2 - 240, d.add
+        a('<rect x="-9" y="-9" width="%d" height="%d" fill="%s"/>' % (w + 18, h + 18, BG))
+        a(text(x, y + 50, 'Play on', 28, INK, 700))
+        for i, s in enumerate(('Laptop (this one)', 'Kitchen', 'Phone')):
+            on, top = s.startswith(chosen), y + 65 + 60 * i
+            wide = 10.6 * len(s)             # near enough to centre icon and name
+            a('<rect x="%s" y="%s" width="520" height="53" rx="6" fill="%s"/>' % (num(x), num(top), AMBER if on else RAISED))
+            a(icon('computer', x + 260 - wide / 2, top + 26, 28))
+            a(text(x + 280 - wide / 2, top + 34, s, 20, ONAMBER if on else INK))
+        a(text(x + 6, y + 267, 'Virtual players', 15, APPDIM))
+        on = chosen == 'Party'
+        a('<rect x="%s" y="%s" width="460" height="53" rx="6" fill="%s"/>' % (num(x), num(y + 283), AMBER if on else RAISED))
+        a('<rect x="%s" y="%s" width="54" height="53" rx="6" fill="%s"/>' % (num(x + 466), num(y + 283), RAISED))
+        a(icon('gear', x + 493, y + 310, 28))
+        a(icon('note', x + 140, y + 310, 28))
+        a('<circle cx="%s" cy="%s" r="9" fill="#4dd0e1"/><path d="M%s,%sl8,5l-8,5z" fill="#fff"/>' % (
+            num(x + 170), num(y + 310), num(x + 167), num(y + 305)))
+        a(text(x + 185, y + 317, 'Party \u00b7 3 players', 20, ONAMBER if on else INK))
+        for bx, bw, s in ((0, 257, '+  New virtual player'), (263, 257, 'Cancel')):
+            a('<rect x="%s" y="%s" width="%d" height="53" rx="6" fill="%s"/>' % (num(x + bx), num(y + 406), bw, RAISED))
+            a(text(x + bx + bw / 2, y + 440, s, 20, INK, 400, 'middle'))
 
     def finger(at, x, y):
         """A fingertip that comes down at a second, and the ring it leaves."""
@@ -413,6 +489,31 @@ def together():
         d.add('<g transform="translate(%s,%s)"><circle r="13" fill="#fff" class="%s"/>'
               '<circle r="13" fill="none" stroke="#fff" stroke-width="1.5" class="%s"/></g>' % (num(x), num(y), dot, ring))
 
+    def mouse(stops):
+        """The laptop's pointer: (second, x, y) of each click. It comes a
+        moment before the first, glides on to the next and goes away."""
+        at = lambda x, y: 'translate(%spx,%spx)' % (num(x), num(y))
+        t0, x0, y0 = stops[0]
+        move, see = [(t0 - 1, at(x0 + 40, y0 + 50))], []
+        for i, (t, x, y) in enumerate(stops):
+            far = i and t - stops[i - 1][0] > 4      # out of sight in between
+            if i == 0 or far:
+                see += [(t - 1, 0), (t - .7, 1)]
+            if i:
+                move.append((t - (1 if far else .8), at(*stops[i - 1][1:])))
+            for j in range(1, 7):
+                u, (_, px, py) = j / 6, stops[i - 1] if i else (0, x0 + 40, y0 + 50)
+                e = ease(u, .4, 0, .3, 1)
+                move.append((t - .2 - (1 - u) * .6, at(px + (x - px) * e, py + (y - py) * e)))
+            if i == len(stops) - 1 or stops[i + 1][0] - t > 4:
+                see += [(t + .8, 1), (t + 1.1, 0)]
+            ring = d.animate(opacity=[(t - .01, 0), (t, .9), (t + .5, 0)],
+                             transform=[(t, 'scale(.4)'), (t + .5, 'scale(1.6)')])
+            d.add('<g transform="translate(%s,%s)"><circle r="10" fill="none" stroke="#fff" stroke-width="1.5" class="%s"/></g>' % (
+                num(x), num(y), ring))
+        d.add('<path d="M0,0v17l4,-3.600l2.800,6.200l2.800,-1.200l-2.800,-6.100h5.400z" fill="#fff" stroke="#111315" stroke-width="1.2" class="%s"/>' % (
+            d.animate(transform=move, opacity=see)))
+
     # All loudspeakers beat as one: one class per arc, shared by the three.
     beat = []
     for i in range(3):
@@ -421,10 +522,18 @@ def together():
             t = b * 2 + i * .22
             pts += [(t, .12), (t + .18, .85), (t + 1.2, .12)]
         beat.append(d.animate(opacity=pts))
+    # The laptop's own song has another beat, and another colour.
+    ownbeat = []
+    for i in range(3):
+        pts, t = [(PLAY, .12)], PLAY + .1 + i * .16
+        while t < BACK - 1.1:
+            pts += [(t, .12), (t + .14, .85), (t + .9, .12)]
+            t += 1.3
+        ownbeat.append(d.animate(opacity=pts))
 
-    def sound(x, y, way):
+    def sound(x, y, way, color=AMBER, beat=beat):
         d.add('<g transform="translate(%d,%d) scale(%d,1)" fill="none" stroke="%s" stroke-width="3" stroke-linecap="round">%s</g>' % (
-            x, y, way, AMBER, ''.join(
+            x, y, way, color, ''.join(
                 '<path d="M%s,%sA%d,%d 0 0 1 %s,%s" class="%s"/>' % (
                     num(r * .72), num(-r * .69), r, r, num(r * .72), num(r * .69), beat[i])
                 for i, r in enumerate((16, 30, 44)))))
@@ -433,22 +542,32 @@ def together():
         d.defs.append('<clipPath id="%s"><rect width="%d" height="%d" rx="%s"/></clipPath>' % (id, w, h, num(r / scale)))
         d.add('<g transform="translate(%s,%s) scale(%s)"><g clip-path="url(#%s)">' % (num(x), num(y), num(scale), id))
         spot = playing(w, h)
+        if id == 'laptop':
+            for spans, draw in ((((OWN, PARTY),), lambda: playing(w, h, True)),
+                                (((OPEN1, OWN),), lambda: chooser(w, h, 'Party')),
+                                (((OPEN2, PARTY),), lambda: chooser(w, h, 'Laptop'))):
+                d.add('<g class="%s">' % during(*spans))
+                draw()
+                d.add('</g>')
         d.add('</g></g>')
         return lambda pos: (x + spot(pos)[0] * scale, y + spot(pos)[1] * scale)
 
     edge = 'stroke="#454c55" stroke-width="2"'
 
     d.add('<rect x="32" y="28" width="484" height="318" rx="14" fill="#0b0c0d" %s/>' % edge)
-    screen('laptop', 44, 40, 1000, 640, .46, 4)
+    laptop = screen('laptop', 44, 40, 1000, 640, .46, 4)
     d.add('<path d="M6,346h536v6a14,14 0 0 1 -14,14h-508a14,14 0 0 1 -14,-14z" fill="#3a4048"/>'
           '<path d="M224,346h100a8,8 0 0 1 -8,7h-84a8,8 0 0 1 -8,-7z" fill="#262a30"/>')
     d.add(text(34, 396, 'Laptop', 18, DIM, 600))
-    sound(536, 130, 1)
+    for cls, color, b in ((here, AMBER, beat), (away, '#6cb6e0', ownbeat)):
+        d.add('<g class="%s">' % cls)
+        sound(536, 130, 1, color, b)
+        d.add('</g>')
 
     # The Pi's touch display on its stand.
     d.add('<path d="M400,628h212l22,20h-256z" fill="#3a4048"/>')
     d.add('<rect x="284" y="352" width="444" height="278" rx="16" fill="#0b0c0d" %s/>' % edge)
-    pi = screen('pi', 298, 366, 800, 480, .52, 4)
+    screen('pi', 298, 366, 800, 480, .52, 4)
     d.add(text(266, 622, 'Kitchen', 18, DIM, 600, 'end'))
     sound(268, 490, -1)
 
@@ -461,7 +580,9 @@ def together():
     sound(728, 210, -1)
 
     finger(PHONETAP, *phone(48))
-    finger(PITAP, *pi(120))
+    px = lambda x, y: (44 + x * .46, 40 + y * .46)       # on the laptop's screen
+    mouse([(OPEN1, *px(395, 30)), (OWN, *px(560, 175)), (PLAY, *px(520, 430)),
+           (OPEN2, *px(400, 30)), (PARTY, *px(480, 392)), (BACK, *laptop(120))])
     return d
 
 
