@@ -1,8 +1,10 @@
 package virtual
 
 import (
+	"log/slog"
 	"slices"
 	"sync"
+	"time"
 
 	"multiplayer/internal/audio"
 )
@@ -25,8 +27,39 @@ const (
 	heldKey  = "virtual_held"  // "1": the own song played when it was held
 )
 
+// stage is what the arbiter needs of the player it runs in.
+type stage interface {
+	// OwnSounds says whether the own Walze is heard. Hold silences it, and
+	// says whether it was; Release lets it go on.
+	OwnSounds() bool
+	Hold() bool
+	Release()
+	// ClearLane takes the last virtual player's plan off the engine.
+	ClearLane()
+	// Performer is this player's part in a virtual player, false when it is
+	// not a member.
+	Performer(vp string) (performer, bool)
+}
+
+// performer is a member, as the arbiter sees it.
+type performer interface {
+	sounding() bool
+	activate(enter time.Duration)
+	deactivate()
+}
+
+// settings keeps the list over a restart (db.DB).
+type settings interface {
+	Setting(key, def string) string
+	SetSetting(key, value string) error
+	SettingList(key string) []string
+	SetSettingList(key string, values []string) error
+}
+
 type arbiter struct {
-	s *Service
+	st  stage
+	set settings
+	log *slog.Logger
 
 	mu    sync.Mutex
 	order []string
@@ -39,9 +72,9 @@ type arbiter struct {
 	onChange []func(string)
 }
 
-func newArbiter(s *Service) *arbiter {
-	a := &arbiter{s: s}
-	for _, e := range s.db.SettingList(orderKey) {
+func newArbiter(st stage, set settings, log *slog.Logger) *arbiter {
+	a := &arbiter{st: st, set: set, log: log}
+	for _, e := range set.SettingList(orderKey) {
 		if e == "-" {
 			e = own
 		}
@@ -50,7 +83,7 @@ func newArbiter(s *Service) *arbiter {
 	if !slices.Contains(a.order, own) {
 		a.order = append(a.order, own)
 	}
-	a.held = s.db.Setting(heldKey, "") == "1"
+	a.held = set.Setting(heldKey, "") == "1"
 	return a
 }
 
@@ -63,12 +96,12 @@ func (a *arbiter) save() {
 		}
 		list[i] = e
 	}
-	a.s.db.SetSettingList(orderKey, list)
+	a.set.SetSettingList(orderKey, list)
 	h := ""
 	if a.held {
 		h = "1"
 	}
-	a.s.db.SetSetting(heldKey, h)
+	a.set.SetSetting(heldKey, h)
 }
 
 // chose puts an entry at the top of the list.
@@ -92,11 +125,7 @@ func (a *arbiter) forget(vp string) {
 // ownPlaying says whether the own Walze plays, or played when a virtual
 // player took over. Under lock.
 func (a *arbiter) ownPlaying() bool {
-	st := a.s.eng.Status()
-	if st.Current != 0 && !st.Paused {
-		return true
-	}
-	return a.active != own && a.held
+	return a.st.OwnSounds() || a.active != own && a.held
 }
 
 // evaluate gives the speakers to the first entry that plays. chosen says a
@@ -113,7 +142,7 @@ func (a *arbiter) evaluate(chosen bool) {
 			}
 			continue
 		}
-		if m := a.s.member(e); m != nil && m.sounding() {
+		if m, ok := a.st.Performer(e); ok && m.sounding() {
 			pick = e
 			break
 		}
@@ -122,20 +151,20 @@ func (a *arbiter) evaluate(chosen bool) {
 		return
 	}
 	from := a.active
-	a.s.log.Info("the speakers change hands", "from", name(from), "to", name(pick), "chosen", chosen)
+	a.log.Info("the speakers change hands", "from", name(from), "to", name(pick), "chosen", chosen)
 	if from == own {
-		a.held = a.s.player.Hold()
-	} else if m := a.s.member(from); m != nil {
+		a.held = a.st.Hold()
+	} else if m, ok := a.st.Performer(from); ok {
 		m.deactivate()
 	}
 	a.active = pick
 	if pick == own {
-		a.s.eng.ClearLane(audio.FadePause)
+		a.st.ClearLane()
 		if a.held {
-			a.s.player.Release()
+			a.st.Release()
 		}
 		a.held = false
-	} else if m := a.s.member(pick); m != nil {
+	} else if m, ok := a.st.Performer(pick); ok {
 		enter := audio.FadeResume
 		if chosen {
 			enter = 0
@@ -163,4 +192,20 @@ func (a *arbiter) speakers() string {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return a.active
+}
+
+// ---- the player as the arbiter's stage --------------------------------------------
+
+type realStage struct{ s *Service }
+
+func (r realStage) OwnSounds() bool {
+	st := r.s.eng.Status()
+	return st.Current != 0 && !st.Paused
+}
+func (r realStage) Hold() bool { return r.s.player.Hold() }
+func (r realStage) Release()   { r.s.player.Release() }
+func (r realStage) ClearLane() { r.s.eng.ClearLane(audio.FadePause) }
+func (r realStage) Performer(vp string) (performer, bool) {
+	m := r.s.member(vp)
+	return m, m != nil
 }

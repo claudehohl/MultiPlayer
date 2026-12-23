@@ -44,10 +44,26 @@ type smbConn struct {
 
 const (
 	smbDialTimeout = 5 * time.Second
-	// smbMaxIdle is how many connections are kept open between uses: as many
-	// as the scanner has tag readers, so a scan does not dial per file.
+	// smbMaxIdle is how many connections are kept open between uses: more
+	// than a scan's tag readers and the songs open at once need, so neither
+	// dials per file.
 	smbMaxIdle = 16
+	// smbStall is how long the server may take over one call before the
+	// connection counts as dead. A PC that went to sleep leaves it open, and
+	// the system takes a quarter of an hour to give up on it; go-smb2 waits
+	// all that time. Longer than disks that have to spin up first take.
+	smbStall = 15 * time.Second
+	// smbBye is how long taking leave of the server may take.
+	smbBye = 2 * time.Second
 )
+
+// watch runs one call on a connection and closes the connection if it takes
+// longer than limit: go-smb2 then ends the call with an error.
+func watch(c net.Conn, limit time.Duration, call func()) {
+	t := time.AfterFunc(limit, func() { c.Close() })
+	defer t.Stop()
+	call()
+}
 
 func openSMB(loc Location, cred Credentials) (FS, error) {
 	f := &smbFS{loc: loc, cred: cred}
@@ -76,23 +92,27 @@ func (f *smbFS) dial() (*smbConn, error) {
 		user = "guest"
 	}
 	d := &smb2.Dialer{Initiator: &smb2.NTLMInitiator{User: user, Password: f.cred.Password, Domain: domain}}
-	sess, err := d.Dial(conn)
+	c := &smbConn{conn: conn}
+	watch(conn, smbStall, func() {
+		if c.sess, err = d.Dial(conn); err != nil {
+			return
+		}
+		if c.share, err = c.sess.Mount(f.loc.Share); err != nil {
+			c.sess.Logoff()
+		}
+	})
 	if err != nil {
 		conn.Close()
 		return nil, err
 	}
-	share, err := sess.Mount(f.loc.Share)
-	if err != nil {
-		sess.Logoff()
-		conn.Close()
-		return nil, err
-	}
-	return &smbConn{conn: conn, sess: sess, share: share}, nil
+	return c, nil
 }
 
 func (c *smbConn) close() {
-	c.share.Umount()
-	c.sess.Logoff()
+	watch(c.conn, smbBye, func() {
+		c.share.Umount()
+		c.sess.Logoff()
+	})
 	c.conn.Close()
 }
 
@@ -123,15 +143,20 @@ func (f *smbFS) put(c *smbConn) {
 
 // dropIdle closes every idle connection. After one connection failed the
 // others are most likely dead too - the PC slept, the router forgot them -
-// and the retry should not pick one of those up.
+// and the retry should not pick one of those up. Nor should it wait for
+// them: they are closed without taking leave.
 func (f *smbFS) dropIdle() {
+	for _, c := range f.takeIdle() {
+		c.conn.Close()
+	}
+}
+
+func (f *smbFS) takeIdle() []*smbConn {
 	f.mu.Lock()
+	defer f.mu.Unlock()
 	idle := f.idle
 	f.idle = nil
-	f.mu.Unlock()
-	for _, c := range idle {
-		c.close()
-	}
+	return idle
 }
 
 // with runs op on a connection of its own, and once more on a fresh one if
@@ -142,7 +167,7 @@ func (f *smbFS) with(op func(*smb2.Share) error) (*smbConn, error) {
 	for attempt := 0; ; attempt++ {
 		c, err := f.get()
 		if err == nil {
-			err = op(c.share)
+			watch(c.conn, smbStall, func() { err = op(c.share) })
 			if err == nil {
 				return c, nil
 			}
@@ -152,7 +177,7 @@ func (f *smbFS) with(op func(*smb2.Share) error) (*smbConn, error) {
 			if fileErr {
 				f.put(c) // the connection is fine, the name was not
 			} else {
-				c.close()
+				c.conn.Close() // no leave taken: it does not answer
 				f.dropIdle()
 			}
 		}
@@ -219,10 +244,21 @@ type smbFile struct {
 	c  *smbConn
 }
 
-func (s *smbFile) Close() error {
-	err := s.File.Close()
+func (s *smbFile) Read(p []byte) (n int, err error) {
+	watch(s.c.conn, smbStall, func() { n, err = s.File.Read(p) })
+	return n, err
+}
+
+// Seek asks the server for the size when it is from the end.
+func (s *smbFile) Seek(off int64, whence int) (pos int64, err error) {
+	watch(s.c.conn, smbStall, func() { pos, err = s.File.Seek(off, whence) })
+	return pos, err
+}
+
+func (s *smbFile) Close() (err error) {
+	watch(s.c.conn, smbBye, func() { err = s.File.Close() })
 	if err != nil {
-		s.c.close()
+		s.c.conn.Close()
 	} else {
 		s.fs.put(s.c)
 	}
@@ -233,6 +269,8 @@ func (f *smbFS) Close() error {
 	f.mu.Lock()
 	f.closed = true
 	f.mu.Unlock()
-	f.dropIdle()
+	for _, c := range f.takeIdle() {
+		c.close()
+	}
 	return nil
 }

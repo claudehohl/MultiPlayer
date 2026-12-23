@@ -165,3 +165,34 @@ func TestLibraryVersionWaitsForScan(t *testing.T) {
 		t.Fatal("a change with no scan running left the version")
 	}
 }
+
+// SQLite gives the ids of removed songs to new ones: the key kept for an id
+// must not outlive its song.
+func TestKeyOfAReusedID(t *testing.T) {
+	d := open(t)
+	add := func(name string) int64 {
+		src, _ := d.AddSource("file:///"+name, "", "")
+		folder(t, d, src, 0, "", "m", 1, Track{Path: name, Filename: name, Size: 1, MTime: 1})
+		tr, err := d.OwnTrack(src, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tr.ID
+	}
+	old := add("old.mp3")
+	d.KeyOf(old)
+	tr, _ := d.Track(old)
+	if err := d.RemoveSource(tr.SourceID); err != nil {
+		t.Fatal(err)
+	}
+	if k, err := d.KeyOf(old); err == nil {
+		t.Errorf("a removed song still has the key %+v", k)
+	}
+	id := add("new.mp3")
+	if id != old {
+		t.Skipf("the id was not reused (%d, then %d)", old, id)
+	}
+	if k, _ := d.KeyOf(id); !strings.HasSuffix(k.Path, "/new.mp3") {
+		t.Errorf("key %+v, want the new song's", k)
+	}
+}

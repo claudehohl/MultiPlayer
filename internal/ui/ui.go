@@ -62,7 +62,12 @@ type UI struct {
 	// (steer.go).
 	steerVP string
 	autoVP  bool
-	vs      *virtual.Service
+	// steerGen numbers the choices of a player to steer: a connection that
+	// comes about after another choice is dropped. choosing says the one
+	// pending was made by hand (steer.go).
+	steerGen int
+	choosing bool
+	vs       *virtual.Service
 	// onVirtualChange redraws the virtual player being edited, if one is.
 	onVirtualChange func()
 	scanner         *scan.Scanner

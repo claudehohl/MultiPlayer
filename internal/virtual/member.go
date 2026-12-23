@@ -22,6 +22,13 @@ type member struct {
 	cancel context.CancelFunc
 	remote *peer.Remote
 
+	// pushMu is held while a plan is put together and handed to the engine
+	// (push), and to take the speakers away (deactivate). With mu alone,
+	// a plan put together before the speakers changed hands could reach the
+	// engine after them: the virtual player sounded on, beside what had the
+	// speakers now. Taken before mu.
+	pushMu sync.Mutex
+
 	mu sync.Mutex
 	st netapi.State
 	// have is set once a state arrived.
@@ -290,6 +297,8 @@ func (m *member) activate(enter time.Duration) {
 // deactivate takes the speakers away. The engine fades out what it had of
 // the plan; songs loaded and not handed over are closed.
 func (m *member) deactivate() {
+	m.pushMu.Lock()
+	defer m.pushMu.Unlock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.active = false
@@ -299,6 +308,8 @@ func (m *member) deactivate() {
 // push hands the plan to the engine, with the songs that arrived since,
 // and starts loading those still missing.
 func (m *member) push() {
+	m.pushMu.Lock()
+	defer m.pushMu.Unlock()
 	m.mu.Lock()
 	if !m.active || !m.have || m.st.Virtual == nil || !m.clockReady() {
 		m.mu.Unlock()
@@ -448,7 +459,7 @@ func (m *member) reportStarving() {
 	m.mu.Unlock()
 	for _, id := range tell {
 		m.s.log.Warn("cannot read a song of the virtual player fast enough; telling the leader", "virtual", m.vp, "seg", id)
-		m.remote.Send(netapi.Command{Op: "starving", Seg: id, From: m.s.self})
+		m.remote.Send(netapi.Command{Op: netapi.OpStarving, Seg: id, From: m.s.self})
 	}
 }
 

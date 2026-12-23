@@ -105,7 +105,7 @@ func (s *sourcesTab) card(src db.Source) *sourceCard {
 
 	rescan := newButton("Rescan", theme.ViewRefreshIcon(), func() {
 		if cur, err := s.u.db.Source(src.ID); err == nil {
-			s.u.scanner.Start(s.u.ctx, cur)
+			go s.u.scanner.Start(s.u.ctx, cur) // stops a scan that runs first
 		}
 	})
 	remove := newButton("Remove", theme.DeleteIcon(), func() { s.confirmRemove(src) })
@@ -220,14 +220,25 @@ func (s *sourcesTab) confirmRemove(src db.Source) {
 		msg = "Remove the station " + src.Name + "?\nIt leaves the library and the Walze."
 	}
 	s.u.confirm(msg, "Remove", func() {
-		s.u.scanner.Stop(src.ID)
-		if err := s.u.db.RemoveSource(src.ID); err != nil {
-			s.u.log.Warn("cannot remove source", "error", err)
-			return
-		}
-		s.u.local.SourceRemoved(src.ID)
-		s.u.sourcesChanged()
+		s.removing(src.ID)
+		// A share that does not answer keeps the scan, and so this, waiting.
+		go func() {
+			s.u.scanner.Stop(src.ID)
+			if err := s.u.db.RemoveSource(src.ID); err != nil {
+				s.u.log.Warn("cannot remove source", "error", err)
+			} else {
+				s.u.local.SourceRemoved(src.ID)
+			}
+			do(s.u.sourcesChanged)
+		}()
 	})
+}
+
+// removing says on a source's card that it is on its way out.
+func (s *sourcesTab) removing(id int64) {
+	if c := s.cards[id]; c != nil {
+		c.status.SetText("Removing …")
+	}
 }
 
 // add asks what kind of source to add.

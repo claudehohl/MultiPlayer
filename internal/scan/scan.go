@@ -59,14 +59,21 @@ func New(d *db.DB, log *slog.Logger) *Scanner {
 	return &Scanner{db: d, log: log, running: map[int64]*run{}, readers: make(chan struct{}, tagReaders)}
 }
 
-// Start scans a source in the background.
+// Start scans a source in the background. A scan of it that runs is
+// stopped first, which may take a moment (Stop).
 func (s *Scanner) Start(ctx context.Context, src db.Source) {
-	s.Stop(src.ID)
 	ctx, cancel := context.WithCancel(ctx)
 	r := &run{cancel: cancel, done: make(chan struct{})}
-	s.mu.Lock()
-	s.running[src.ID] = r
-	s.mu.Unlock()
+	for {
+		s.mu.Lock()
+		if s.running[src.ID] == nil {
+			s.running[src.ID] = r
+			s.mu.Unlock()
+			break
+		}
+		s.mu.Unlock()
+		s.Stop(src.ID) // and look again: another Start may have been waiting too
+	}
 
 	go func() {
 		defer close(r.done)
@@ -110,7 +117,10 @@ func (s *Scanner) Again(ctx context.Context, src db.Source) {
 	s.Start(ctx, src)
 }
 
-// Stop cancels a running scan of the source and waits for it to finish.
+// Stop cancels a running scan of the source and waits for it to finish. It
+// ends with the files whose tags are being read: usually at once, but a
+// share that does not answer takes its time. Not for the interface's
+// goroutine.
 func (s *Scanner) Stop(id int64) {
 	s.mu.Lock()
 	r := s.running[id]
@@ -309,6 +319,9 @@ func (w *walker) files(b *db.FolderBatch, dir string, entries []source.Entry) er
 		todo = append(todo, db.Track{Path: p, Filename: e.Name, Size: e.Size, MTime: e.ModTime.Unix()})
 	}
 	w.readAllTags(todo, dir)
+	if err := w.ctx.Err(); err != nil {
+		return err // most of them were not read
+	}
 	w.tracks += len(todo)
 	for _, t := range todo {
 		if err := b.Put(t); err != nil {
@@ -355,6 +368,9 @@ func (w *walker) readAllTags(ts []db.Track, dir string) {
 	}
 	base := w.tracks
 	for i := range ts {
+		if w.ctx.Err() != nil {
+			break // a flat folder of thousands would keep Stop waiting
+		}
 		next <- i
 		w.tracks = base + int(read.Load())
 		w.report(true, dir)
@@ -364,15 +380,48 @@ func (w *walker) readAllTags(ts []db.Track, dir string) {
 	w.tracks = base
 }
 
+// unread is the time stored for a song whose file could not be read for its
+// tags: no file has it, so the next scan takes the file for changed and
+// reads it again.
+const unread = -1
+
 // readTags fills in artist, title, album and track number where the file has
 // them. A file without tags, or with broken ones, is still a song.
+//
+// So is one the source did not deliver - a share that dropped out for a
+// moment - but that says nothing about its tags. Stored with its real time
+// it counted as unchanged from then on, and stayed without a title for good.
 func (w *walker) readTags(t *db.Track) {
 	f, err := w.fs.Open(t.Path)
 	if err != nil {
+		// A file this account may not read fails every time; trying it
+		// again would make every scan a change to the library.
+		if !errors.Is(err, os.ErrPermission) && !errors.Is(err, source.ErrBadName) {
+			t.MTime = unread
+		}
 		return
 	}
 	defer f.Close()
-	ReadTags(f, t)
+	r := &watchedReader{ReadSeeker: f}
+	ReadTags(r, t)
+	if r.failed {
+		t.MTime = unread
+	}
+}
+
+// watchedReader notes whether reading failed for another reason than the
+// file's end: the tag readers do not tell that from a file without tags.
+type watchedReader struct {
+	io.ReadSeeker
+	failed bool
+}
+
+func (r *watchedReader) Read(p []byte) (int, error) {
+	n, err := r.ReadSeeker.Read(p)
+	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+		r.failed = true
+	}
+	return n, err
 }
 
 // ReadTags reads the tags of one file into t. It is also how a file opened

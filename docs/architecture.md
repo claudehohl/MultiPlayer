@@ -26,7 +26,6 @@ See also: [building](building.md) for the build scripts and the signing key,
 - [Windows](#windows)
 - [cgo: FFmpeg and Opus](#cgo-ffmpeg-and-opus)
 - [Testing tools](#testing-tools)
-- [Open points](#open-points)
 
 ## Overview
 
@@ -86,7 +85,7 @@ Around this path:
 | `internal/scan` | Background scan per source, mark-and-sweep by generation; copies other players' libraries |
 | `internal/audio` | Decoders, silence analysis, the `Engine`, lanes, spinning, internet radio, sound output |
 | `internal/queue` | The Walze as plain data, with all its rules, tested |
-| `internal/player` | Glue: Walze + engine + loading + saving |
+| `internal/player` | Glue: Walze + engine (`player.go`), loading (`load.go`), saving (`save.go`), sources that cannot keep up (`starve.go`), files from outside the library (`opened.go`) |
 | `internal/ui` | Fyne interface |
 | `internal/screen` | Backlight and input watching on the Pi panel |
 | `internal/mouse` | The grabbed mouse on the Pi |
@@ -262,7 +261,9 @@ router drops idle connections), so every call retries once on a fresh
 connection. Each connection serves one caller at a time, from a small pool:
 go-smb2 does not survive parallel requests on one connection (the server
 answers `STATUS_INVALID_PARAMETER`, and the library can panic on a
-truncated reply).
+truncated reply). A call that takes over 15 s (`smbStall`) gets its connection
+closed: go-smb2 has no limit of its own, and the system takes a quarter of an
+hour to give up on a PC that went to sleep.
 
 ### Reading ahead
 
@@ -276,6 +277,10 @@ song.
   elsewhere: decoders look at the end of a file when they open it and jump
   back and forth near where they read.
 - At least 1 MB ahead, at most 32 MB (for hi-res files).
+- One goroutine reads, so a read that never returns stops the retries too.
+  Every source therefore limits its own waiting: `HTTPFile` hangs up after
+  10 s without a byte (`stallAfter`; a frozen phone keeps its connections
+  open for ever), SMB after `smbStall`.
 - A failed block is tried again after 1 s, with the file opened anew. A
   reader that waits for a block gives up after 10 s: the song ends there,
   and the player goes on with the next one.
@@ -350,7 +355,10 @@ on Android; `-db` overrides it.
 
 ### Scanning
 
-`scan.Scanner` runs at most one scan per source, in the background.
+`scan.Scanner` runs at most one scan per source, in the background. `Stop`
+waits for the files whose tags are being read, so neither it nor `Start` may
+run on the interface's goroutine: a share that does not answer froze the
+screen.
 
 - **Mark and sweep.** A scan marks everything it finds with its own
   generation number (`BeginFolder`, `Touch`, `Put`). `Sweep` then deletes
@@ -369,6 +377,9 @@ on Android; `-db` overrides it.
   4 MB and the last 256 KB of a file. Tag libraries believe the sizes a file
   claims; a broken ID3v2 header claimed 256 MB, and 16 readers at once got
   the player killed on a Pi 3.
+- A file the source did not deliver (a share dropping out for a moment) is
+  stored with the time `unread`, so the next scan reads its tags again.
+  Stored with its real time it stayed without a title for good.
 - A file without tags is still a song, found by its file name. FFmpeg reads
   the tags of the formats `dhowden/tag` does not know.
 - Formats that cannot play yet (`otherAudio`: AIFF, WavPack, DSD, `.alac`)
@@ -399,6 +410,8 @@ SourceRemoved, the grabbed mouse).
   player they were built with.
 - Three failed reconnects call `OnLost`, and the UI falls back to the
   local player.
+- Connecting takes up to 5 s. The choices are numbered (`UI.steerGen`), and
+  a connection that comes about after a newer choice is closed again.
 
 ### Sizes and threads
 
@@ -492,6 +505,9 @@ SourceRemoved, the grabbed mouse).
   beacon says which.
 - It refuses requests from outside the private ranges and is otherwise
   open to the home network on purpose: no key, no pairing.
+- It also refuses requests with an `Origin` header. A web page open in a
+  browser at home sends from a home address, and could press the buttons;
+  the browser always sets that header on a POST. No player sends it.
 
 | Endpoint | Purpose |
 |---|---|
@@ -577,6 +593,10 @@ players find them and add them as sources. `-multicast=false` prevents it.
   keeps them working, and the same pair is the song's network key
   (`db.Key`, `KeyOf`, `Resolve`).
 - Unchanged songs are only touched; silence bounds come along.
+- **A track id is only good until songs are removed**: SQLite gives the ids
+  of removed songs to new ones. Whoever keeps songs by id forgets them then:
+  `db.KeyOf` (keeps the keys), `Player.Reload`, and a virtual player's leader
+  (`forgetRemoved`, by `db.Removals`), which also takes them off its Walze.
 - The ETag is `db.LibraryVersion`: start time + a counter bumped by changes
   to **own** sources only. Copying another's library must not bump it, or
   two players fetch from each other forever. A 304 ends the scan without a
@@ -611,6 +631,10 @@ players find them and add them as sources. `-multicast=false` prevents it.
   every change through `Player.do`); a command with a stale one gets 409.
 - `peer.Remote` implements `ui.Controller` over these two (see
   [steering another player](#steering-another-player)).
+- `peer.Remote` sends its commands one after the other (`drain`). Each on a
+  goroutine of its own, they overtook each other on a slow WLAN. Of the
+  volume and the speed (`spin`) only the last one waiting is sent, and a
+  command that waited more than 5 s (`staleAfter`) is dropped.
 
 ## Virtual players
 
@@ -618,14 +642,17 @@ A virtual player has members (players on the network) and a Walze of its
 own. Every member plays its songs at the same moment.
 
 - One member **leads** (`virtual/leader.go`): it keeps the Walze and turns
-  every button press into a plan: which song is heard from when, in the
-  leader's clock.
+  every button press (`buttons.go`) into a plan (`plan.go`): which song is
+  heard from when, in the leader's clock. `takeover.go` starts a leader
+  where the last one was.
 - The **members** follow the plan (`member.go`). Each measures its clock
   against the leader's (`clock.go`) and hands the plan to its engine as an
   `audio.Lane`, which plays it on the sample.
 - A member in several virtual players plays the one chosen last
   (`arbiter.go`).
-- `Service` (`service.go`) ties it together and speaks HTTP.
+- `Service` (`service.go`) ties it together. It decides who leads
+  (`leading.go`), keeps the definitions (`defs.go`) and speaks HTTP
+  (`http.go`).
 
 ### Definitions
 
@@ -725,6 +752,10 @@ else is online.
   clock (`handover`).
 - `peer.eventClient` waits 5 s at most for an answer: a frozen process's
   port still accepts connections and then never answers.
+- Putting a plan together and handing it to the engine is one step
+  (`member.pushMu`), and so is taking the speakers away. Otherwise a plan
+  from before could reach the engine after `deactivate`, and the virtual
+  player sounded on.
 - A member puts a loaded song where the plan will be (`Song.PrepareLane`,
   0.5 s early) before handing it over, so joining mid-song seeks outside the
   engine's lock.
@@ -945,19 +976,3 @@ The same program runs on Android, built by `fyne package`
   virtual players to the real house.
 - `TestPlayingFitsThePi` checks the Playing tab against 800x480.
 - See also [building: testing several players](building.md#testing-several-players-on-one-machine).
-
-## Open points
-
-| Point | Status |
-|---|---|
-| Kitchen hardware (board, display, audio out) | Designed for 800x480 and the ALSA default device |
-| Formats | MP3, FLAC, Opus, Ogg, WAV, M4A, APE, WMA, MPC play; AIFF, WavPack and DSD are counted per source |
-| SMB | Written, not yet tested against a real share |
-| Internet radio | MP3, AAC and Ogg, tested against local test servers; HLS not supported |
-| Network (other players) | Discovery, copying, playing and steering tested with two instances on one machine and between two Linux PCs. Needs TCP and UDP 47100 open on both. Not yet with the Pi |
-| Phone hotspot | Players find each other in a real one (tried 22.12.2026), and asking the gateway is covered by tests (`gateway_test.go`). Why multicast alone failed there is not measured: ask the phone's `/api/debug/net`. Guests of one hotspot find each other by multicast only. Without internet in the hotspot, a guest phone may prefer its own mobile network and not reach the host |
-| Multicast on Windows | Two players on one Windows machine sharing UDP 47100 not checked |
-| Virtual players | Tested with three instances on one machine, no sound card (`-record`): within 0.1 ms, also with a faked 300 ms / 80 ppm clock and through a leader handover. Not yet on real devices, sound cards, WiFi or Bluetooth. Output latency of PulseAudio, PipeWire and Windows unknown; Android counts its AAudio buffer plus one write, not what the device adds |
-| Android | Plays smoothly through AAudio on an Android 16 phone. A phone stops playing when it freezes in a pocket (a foreground service would keep it going; not done). Songs owned by a frozen phone cannot be read by the others |
-| Self-update on Windows | Tried between two Windows PCs: aside, swapped, `.old` gone after the restart |
-| Analysis speed on a Pi 3 | About 0.3 s per 20 s song on a desktop PC; expect roughly 10x on a Pi 3 |

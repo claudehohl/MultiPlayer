@@ -31,7 +31,15 @@ type HTTPFile struct {
 	pos  int64
 	body io.ReadCloser
 	end  int64 // where body stops, exclusive
+	// hangUp ends the request body belongs to, also while it is being read.
+	hangUp context.CancelFunc
 }
+
+// stallAfter is how long an answer may send nothing before it counts as
+// dead. A phone frozen in a pocket keeps its connections open and never
+// sends again: the read waited for ever, and with it the goroutine of
+// internal/stream that would have tried again. A variable for the tests.
+var stallAfter = 10 * time.Second
 
 // ErrExpired is a server refusing a file it served before: an address that
 // was only valid for a while (YouTube) or a song its owner no longer has.
@@ -39,7 +47,8 @@ var ErrExpired = errors.New("the server no longer hands out this file")
 
 // httpClient waits a few seconds for a server to answer, never for a
 // response to finish: a song is read over minutes. A player that stops
-// answering mid-song is noticed by internal/stream, which tries again.
+// answering mid-song is hung up on after stallAfter, and internal/stream
+// tries again.
 var httpClient = &http.Client{Transport: &http.Transport{
 	DialContext:           (&net.Dialer{Timeout: 5 * time.Second}).DialContext,
 	ResponseHeaderTimeout: 10 * time.Second,
@@ -108,11 +117,14 @@ func (f *HTTPFile) Read(p []byte) (int, error) {
 	if max := f.end - f.pos; int64(len(p)) > max {
 		p = p[:max]
 	}
+	stall := time.AfterFunc(stallAfter, f.hangUp)
 	n, err := f.body.Read(p)
+	if !stall.Stop() && err != nil {
+		err = errors.New("the server stopped sending")
+	}
 	f.pos += int64(n)
 	if f.pos >= f.end || err != nil {
-		f.body.Close()
-		f.body = nil
+		f.drop()
 		if errors.Is(err, io.EOF) && f.pos >= f.end {
 			err = nil // the end of one request, not of the file
 		}
@@ -126,33 +138,53 @@ func (f *HTTPFile) fetch() error {
 	if f.Chunk > 0 && f.pos+f.Chunk < end {
 		end = f.pos + f.Chunk
 	}
-	req, err := f.request(context.Background(), http.MethodGet,
+	ctx, hangUp := context.WithCancel(context.Background())
+	resp, err := f.get(ctx, end)
+	if err != nil {
+		hangUp()
+		return err
+	}
+	f.body, f.end, f.hangUp = resp.Body, end, hangUp
+	return nil
+}
+
+// get asks for the bytes from pos to end.
+func (f *HTTPFile) get(ctx context.Context, end int64) (*http.Response, error) {
+	req, err := f.request(ctx, http.MethodGet,
 		"bytes="+strconv.FormatInt(f.pos, 10)+"-"+strconv.FormatInt(end-1, 10))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	resp, err := f.client.Do(req)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if err := status(resp); err != nil {
 		resp.Body.Close()
-		return err
+		return nil, err
 	}
 	if resp.StatusCode == http.StatusOK && f.pos > 0 {
 		// The server ignored the range and sends the whole file: nothing
 		// here could seek in it.
 		resp.Body.Close()
-		return errors.New("the server cannot send part of a file")
+		return nil, errors.New("the server cannot send part of a file")
 	}
 	if resp.StatusCode == http.StatusPartialContent {
 		if start, ok := rangeStart(resp.Header.Get("Content-Range")); !ok || start != f.pos {
 			resp.Body.Close()
-			return errors.New("the server sent another part of the file than asked for")
+			return nil, errors.New("the server sent another part of the file than asked for")
 		}
 	}
-	f.body, f.end = resp.Body, end
-	return nil
+	return resp, nil
+}
+
+// drop ends the request being read, if there is one.
+func (f *HTTPFile) drop() {
+	if f.body != nil {
+		f.body.Close()
+		f.hangUp()
+		f.body, f.hangUp = nil, nil
+	}
 }
 
 // rangeStart reads where a "bytes 100-199/1000" answer starts.
@@ -179,18 +211,14 @@ func (f *HTTPFile) Seek(offset int64, whence int) (int64, error) {
 	if offset < 0 {
 		return f.pos, errors.New("seek before the start")
 	}
-	if offset != f.pos && f.body != nil {
-		f.body.Close()
-		f.body = nil
+	if offset != f.pos {
+		f.drop()
 	}
 	f.pos = offset
 	return offset, nil
 }
 
 func (f *HTTPFile) Close() error {
-	if f.body != nil {
-		f.body.Close()
-		f.body = nil
-	}
+	f.drop()
 	return nil
 }

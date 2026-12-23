@@ -2,12 +2,15 @@ package source
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -115,5 +118,53 @@ func TestPeerFS(t *testing.T) {
 	u, _ := url.Parse(FileURL("h:1", "3/Rock & Roll/x?.mp3"))
 	if u.Query().Get("s") != "3" || u.Query().Get("p") != "Rock & Roll/x?.mp3" {
 		t.Fatalf("file URL %s", u)
+	}
+}
+
+// A server that stops sending but keeps the connection open - a phone
+// frozen in a pocket - is hung up on, and the file reads on from there with
+// the next request.
+func TestHTTPFileHangsUpOnASilentServer(t *testing.T) {
+	was := stallAfter
+	stallAfter = 100 * time.Millisecond
+	defer func() { stallAfter = was }()
+	data := bytes.Repeat([]byte("0123456789"), 1000)
+	frozen := make(chan struct{})
+	var asked atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && asked.Add(1) == 1 {
+			w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+			w.Write(data[:5000])
+			w.(http.Flusher).Flush()
+			<-frozen
+			return
+		}
+		http.ServeContent(w, r, "x", time.Time{}, bytes.NewReader(data))
+	}))
+	defer srv.Close()
+	defer close(frozen)
+	f, err := OpenHTTP(context.Background(), srv.URL, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	got := make([]byte, 0, len(data))
+	failed := make(chan error, 1)
+	go func() {
+		b, err := io.ReadAll(f)
+		got = append(got, b...)
+		failed <- err
+	}()
+	select {
+	case err := <-failed:
+		if err == nil {
+			t.Fatal("half a file read as if it were whole")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("still waiting for a server that went silent")
+	}
+	rest, err := io.ReadAll(f)
+	if err != nil || !bytes.Equal(append(got, rest...), data) {
+		t.Fatalf("read %d and %d of %d bytes, %v", len(got), len(rest), len(data), err)
 	}
 }

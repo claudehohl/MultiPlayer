@@ -182,16 +182,45 @@ func (u *UI) virtualsHere() []virtual.Def {
 // otherwise, even if a virtual player takes the speakers.
 func (u *UI) chooseSteer(id string) {
 	u.autoVP = false
-	u.steer(id)
+	u.choosing = u.steer(id)
 }
 
 func (u *UI) chooseVirtual(id string) {
 	u.autoVP = false
-	u.steerVirtual(id)
+	u.choosing = u.steerVirtual(id)
 }
 
-// steer makes the interface show and steer a player: id "" is this one.
-func (u *UI) steer(id string) {
+// connect opens the connection to a player to steer in the background, and
+// steers it (vp: steering) unless another one was chosen meanwhile: a player
+// slow to answer took the place of the one chosen after it.
+func (u *UI) connect(what, vp string, open func() (*peer.Remote, error)) {
+	u.selector.setText("Connecting …")
+	gen := u.steerGen
+	go func() {
+		r, err := open()
+		do(func() {
+			if gen != u.steerGen {
+				if err == nil {
+					r.Close()
+				}
+				return
+			}
+			u.choosing = false
+			if err != nil {
+				u.notice("Cannot steer that " + what + ": " + err.Error())
+				u.updateSelector()
+				return
+			}
+			u.steering(r, vp)
+		})
+	}()
+}
+
+// steer makes the interface show and steer a player: id "" is this one. It
+// says whether that waits for a connection.
+func (u *UI) steer(id string) bool {
+	u.steerGen++
+	u.choosing = false
 	if id == "" {
 		if u.remote != nil {
 			u.remote.Close()
@@ -200,42 +229,27 @@ func (u *UI) steer(id string) {
 		u.steerVP = ""
 		u.player = u.local
 		u.steered()
-		return
+		return false
 	}
 	if u.remote != nil && u.steerVP == "" && u.remote.ID() == id {
-		return
+		u.updateSelector() // it may say that it connects to another
+		return false
 	}
-	u.selector.setText("Connecting …")
-	go func() {
-		r, err := u.net.Connect(id)
-		do(func() {
-			if err != nil {
-				u.notice("Cannot steer that player: " + err.Error())
-				u.updateSelector()
-				return
-			}
-			u.steering(r, "")
-		})
-	}()
+	u.connect("player", "", func() (*peer.Remote, error) { return u.net.Connect(id) })
+	return true
 }
 
-// steerVirtual makes the interface show and steer a virtual player.
-func (u *UI) steerVirtual(id string) {
+// steerVirtual makes the interface show and steer a virtual player. It says
+// whether that waits for a connection.
+func (u *UI) steerVirtual(id string) bool {
+	u.steerGen++
+	u.choosing = false
 	if u.steerVP == id {
-		return
+		u.updateSelector()
+		return false
 	}
-	u.selector.setText("Connecting …")
-	go func() {
-		r, err := u.vs.Connect(id)
-		do(func() {
-			if err != nil {
-				u.notice("Cannot steer that virtual player: " + err.Error())
-				u.updateSelector()
-				return
-			}
-			u.steering(r, id)
-		})
-	}()
+	u.connect("virtual player", id, func() (*peer.Remote, error) { return u.vs.Connect(id) })
+	return true
 }
 
 // steering takes r as the player steered. vp is its virtual player's id,
@@ -278,9 +292,11 @@ func (u *UI) speakers() Controller {
 
 // speakersChanged follows the speakers to what they play: a member that
 // starts playing a virtual player shows it, and shows its own Walze again
-// once it stops - unless someone chose to steer another player there.
+// once it stops - unless someone chose to steer another player there, or is
+// waiting for the connection to one.
 func (u *UI) speakersChanged(vp string) {
 	switch {
+	case u.choosing:
 	case vp != "" && (u.remote == nil || u.autoVP):
 		u.steerVirtual(vp)
 		u.autoVP = true

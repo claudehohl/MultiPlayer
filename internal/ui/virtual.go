@@ -50,8 +50,9 @@ type vpEditor struct {
 	// drags that land on it.
 	scroll *flick
 	test   *button
-	// testing says the test click was switched on here.
-	testing bool
+	// testing says the test click was switched on here; switching that the
+	// leader has not answered yet; closed that the page is gone.
+	testing, switching, closed bool
 	// shown are the members the list was built for; status their lines.
 	shown  []string
 	status map[string]*widget.Label
@@ -103,8 +104,9 @@ func (u *UI) editVirtual(id string) {
 }
 
 func (e *vpEditor) close() {
-	if e.testing {
-		e.u.vs.Command(e.id, netapi.Command{Op: "test", On: false})
+	e.closed = true
+	if e.testing && !e.switching {
+		e.testOff()
 	}
 	e.u.onVirtualChange = nil
 	e.pop.Hide()
@@ -355,10 +357,37 @@ func (e *vpEditor) duplicate() {
 
 // toggleTest switches the test click on every member on or off: a click a
 // second, by which the latencies are set by ear.
+//
+// The leader is asked in the background: one that does not answer would hold
+// up the whole interface for 5 s.
 func (e *vpEditor) toggleTest() {
-	e.testing = !e.testing
-	if err := e.u.vs.Command(e.id, netapi.Command{Op: "test", On: e.testing}); err != nil {
-		e.testing = !e.testing
+	if e.switching {
+		return
+	}
+	e.switching = true
+	on := !e.testing
+	go func() {
+		err := e.u.vs.Command(e.id, netapi.Command{Op: netapi.OpTest, On: on})
+		do(func() { e.testSwitched(on, err) })
+	}()
+}
+
+func (e *vpEditor) testOff() {
+	go e.u.vs.Command(e.id, netapi.Command{Op: netapi.OpTest, On: false})
+}
+
+func (e *vpEditor) testSwitched(on bool, err error) {
+	e.switching = false
+	if err == nil {
+		e.testing = on
+	}
+	if e.closed {
+		if e.testing {
+			e.testOff() // the page closed before the click was on
+		}
+		return
+	}
+	if err != nil {
 		e.u.notice("Cannot reach the virtual player: " + err.Error())
 		return
 	}
