@@ -26,7 +26,6 @@ See also: [building](building.md) for the build scripts and the signing key,
 - [Windows](#windows)
 - [cgo: FFmpeg and Opus](#cgo-ffmpeg-and-opus)
 - [Testing tools](#testing-tools)
-- [Open points](#open-points)
 
 ## Overview
 
@@ -977,19 +976,3 @@ The same program runs on Android, built by `fyne package`
   virtual players to the real house.
 - `TestPlayingFitsThePi` checks the Playing tab against 800x480.
 - See also [building: testing several players](building.md#testing-several-players-on-one-machine).
-
-## Open points
-
-| Point | Status |
-|---|---|
-| Kitchen hardware (board, display, audio out) | Designed for 800x480 and the ALSA default device |
-| Formats | MP3, FLAC, Opus, Ogg, WAV, M4A, APE, WMA, MPC play; AIFF, WavPack and DSD are counted per source |
-| SMB | Written, not yet tested against a real share |
-| Internet radio | MP3, AAC and Ogg, tested against local test servers; HLS not supported |
-| Network (other players) | Discovery, copying, playing and steering tested with two instances on one machine and between two Linux PCs. Needs TCP and UDP 47100 open on both. Not yet with the Pi |
-| Phone hotspot | Players find each other in a real one (tried 22.12.2026), and asking the gateway is covered by tests (`gateway_test.go`). Why multicast alone failed there is not measured: ask the phone's `/api/debug/net`. Guests of one hotspot find each other by multicast only. Without internet in the hotspot, a guest phone may prefer its own mobile network and not reach the host |
-| Multicast on Windows | Two players on one Windows machine sharing UDP 47100 not checked |
-| Virtual players | Tested with three instances on one machine, no sound card (`-record`): within 0.1 ms, also with a faked 300 ms / 80 ppm clock and through a leader handover. Not yet on real devices, sound cards, WiFi or Bluetooth. Output latency of PulseAudio, PipeWire and Windows unknown; Android counts its AAudio buffer plus one write, not what the device adds |
-| Android | Plays smoothly through AAudio on an Android 16 phone. A phone stops playing when it freezes in a pocket (a foreground service would keep it going; not done). Songs owned by a frozen phone cannot be read by the others |
-| Self-update on Windows | Tried between two Windows PCs: aside, swapped, `.old` gone after the restart |
-| Analysis speed on a Pi 3 | About 0.3 s per 20 s song on a desktop PC; expect roughly 10x on a Pi 3 |
