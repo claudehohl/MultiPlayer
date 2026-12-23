@@ -78,7 +78,7 @@ func Start(ctx context.Context, d *db.DB, p *player.Player, eng *audio.Engine, n
 			}
 		}
 	}
-	s.arb = newArbiter(s)
+	s.arb = newArbiter(realStage{s}, d, s.log)
 	srv.Handle("GET /api/virtuals", s.serveDefs)
 	srv.Handle("GET /api/virtual/clock", clockHandler)
 	srv.Handle("GET /api/virtual/{id}/events", s.serveEvents)
