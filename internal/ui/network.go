@@ -145,10 +145,13 @@ func (s *sourcesTab) peerCard(src db.Source) *sourceCard {
 	sync.setDisabled(!s.u.net.Online(id))
 	hide := newButton("Hide", theme.VisibilityOffIcon(), func() {
 		s.u.confirm("Hide the music of "+src.Name+"?\nIt leaves the library and the Walze, until you show it again.", "Hide", func() {
-			if err := s.u.net.Hide(id); err != nil {
-				s.u.log.Warn("cannot hide player", "error", err)
-			}
-			s.u.sourcesChanged()
+			s.removing(src.ID)
+			go func() { // waits for a copy of its library that runs
+				if err := s.u.net.Hide(id); err != nil {
+					s.u.log.Warn("cannot hide player", "error", err)
+				}
+				do(s.u.sourcesChanged)
+			}()
 		})
 	})
 	c.root = card(container.NewVBox(name, smallLabel(where), status), sync, hide)

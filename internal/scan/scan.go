@@ -59,14 +59,21 @@ func New(d *db.DB, log *slog.Logger) *Scanner {
 	return &Scanner{db: d, log: log, running: map[int64]*run{}, readers: make(chan struct{}, tagReaders)}
 }
 
-// Start scans a source in the background.
+// Start scans a source in the background. A scan of it that runs is
+// stopped first, which may take a moment (Stop).
 func (s *Scanner) Start(ctx context.Context, src db.Source) {
-	s.Stop(src.ID)
 	ctx, cancel := context.WithCancel(ctx)
 	r := &run{cancel: cancel, done: make(chan struct{})}
-	s.mu.Lock()
-	s.running[src.ID] = r
-	s.mu.Unlock()
+	for {
+		s.mu.Lock()
+		if s.running[src.ID] == nil {
+			s.running[src.ID] = r
+			s.mu.Unlock()
+			break
+		}
+		s.mu.Unlock()
+		s.Stop(src.ID) // and look again: another Start may have been waiting too
+	}
 
 	go func() {
 		defer close(r.done)
@@ -110,7 +117,10 @@ func (s *Scanner) Again(ctx context.Context, src db.Source) {
 	s.Start(ctx, src)
 }
 
-// Stop cancels a running scan of the source and waits for it to finish.
+// Stop cancels a running scan of the source and waits for it to finish. It
+// ends with the files whose tags are being read: usually at once, but a
+// share that does not answer takes its time. Not for the interface's
+// goroutine.
 func (s *Scanner) Stop(id int64) {
 	s.mu.Lock()
 	r := s.running[id]
@@ -309,6 +319,9 @@ func (w *walker) files(b *db.FolderBatch, dir string, entries []source.Entry) er
 		todo = append(todo, db.Track{Path: p, Filename: e.Name, Size: e.Size, MTime: e.ModTime.Unix()})
 	}
 	w.readAllTags(todo, dir)
+	if err := w.ctx.Err(); err != nil {
+		return err // most of them were not read
+	}
 	w.tracks += len(todo)
 	for _, t := range todo {
 		if err := b.Put(t); err != nil {
@@ -355,6 +368,9 @@ func (w *walker) readAllTags(ts []db.Track, dir string) {
 	}
 	base := w.tracks
 	for i := range ts {
+		if w.ctx.Err() != nil {
+			break // a flat folder of thousands would keep Stop waiting
+		}
 		next <- i
 		w.tracks = base + int(read.Load())
 		w.report(true, dir)

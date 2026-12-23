@@ -356,7 +356,10 @@ on Android; `-db` overrides it.
 
 ### Scanning
 
-`scan.Scanner` runs at most one scan per source, in the background.
+`scan.Scanner` runs at most one scan per source, in the background. `Stop`
+waits for the files whose tags are being read, so neither it nor `Start` may
+run on the interface's goroutine: a share that does not answer froze the
+screen.
 
 - **Mark and sweep.** A scan marks everything it finds with its own
   generation number (`BeginFolder`, `Touch`, `Put`). `Sweep` then deletes
@@ -408,6 +411,8 @@ SourceRemoved, the grabbed mouse).
   player they were built with.
 - Three failed reconnects call `OnLost`, and the UI falls back to the
   local player.
+- Connecting takes up to 5 s. The choices are numbered (`UI.steerGen`), and
+  a connection that comes about after a newer choice is closed again.
 
 ### Sizes and threads
 

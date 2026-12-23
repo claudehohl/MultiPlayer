@@ -7,6 +7,8 @@ import (
 	"io"
 	"log/slog"
 	"path/filepath"
+	"strconv"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -91,5 +93,51 @@ func TestTagsReadAgainAfterAFailure(t *testing.T) {
 				t.Errorf("title %q after a scan that found nothing new, want Hello", got)
 			}
 		})
+	}
+}
+
+// bigFS is a flat folder of many songs, each slow to open.
+type bigFS struct {
+	shakyFS
+	opened atomic.Int32
+}
+
+func (f *bigFS) ReadDir(string) ([]source.Entry, error) {
+	out := make([]source.Entry, 1000)
+	for i := range out {
+		out[i] = source.Entry{Name: strconv.Itoa(i) + ".mp3", Size: 2000, ModTime: time.Unix(1000, 0)}
+	}
+	return out, nil
+}
+
+func (f *bigFS) Open(name string) (io.ReadSeekCloser, error) {
+	f.opened.Add(1)
+	time.Sleep(5 * time.Millisecond)
+	return f.shakyFS.Open(name)
+}
+
+// A scan stopped in a big folder ends with the files it is reading, and
+// leaves the folder as it was: not a thousand songs without a title.
+func TestStopInABigFolder(t *testing.T) {
+	d, err := db.Open(filepath.Join(t.TempDir(), "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	id, _ := d.AddSource("smb://nas/music", "", "")
+	src, _ := d.Source(id)
+	s := New(d, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	ctx, cancel := context.WithCancel(context.Background())
+	fs := &bigFS{}
+	w := &walker{s: s, ctx: ctx, fs: fs, src: src, gen: 1, skipped: map[string]int{}}
+	time.AfterFunc(50*time.Millisecond, cancel)
+	if err := w.folder(0, "", "music", 0); !errors.Is(err, context.Canceled) {
+		t.Errorf("the scan ended with %v, want cancelled", err)
+	}
+	if n := fs.opened.Load(); n > 200 {
+		t.Errorf("%d files read after the scan was stopped", n)
+	}
+	if _, err := d.OwnTrack(id, "0.mp3"); err == nil {
+		t.Error("songs of a folder not read to its end were stored")
 	}
 }
