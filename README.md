@@ -4,9 +4,9 @@
 
 MultiPlayer plays your music from local folders and network shares on
 Raspberry Pi, Linux, Windows and Android. Players on the same network find
-each other by themselves: each one plays the others' music and steers the
-others, and several of them join into a **virtual player** that plays one
-queue in sync on all of them.
+each other by themselves. **Every player is a source and a remote:** it shares
+its music with the others and can steer them. Several players can join into a
+**virtual player** that plays one queue in sync on all of them.
 
 <img src="media/together.svg" alt="The virtual player Party on a laptop, a Raspberry Pi with a touch display and a phone: all three play the same second of the same song, and a tap on one moves all three">
 
@@ -50,61 +50,69 @@ queue in sync on all of them.
 
 ## Install
 
-Download from the [latest release](https://github.com/claudehohl/MultiPlayer/releases/latest):
+Download the program from the
+[latest release](https://github.com/claudehohl/MultiPlayer/releases/latest):
 
-- **Raspberry Pi** – `multiplayer-linux-arm64`. See
-  [Raspberry Pi](docs/raspberry-pi.md) for the quick start and the kiosk
-  setup.
-- **Linux desktop** – `multiplayer-linux-amd64`. Needs libGL, libasound and
+- **Raspberry Pi:** `multiplayer-linux-arm64`. For the quick start and the kiosk
+  setup, see [Raspberry Pi](docs/raspberry-pi.md).
+- **Linux desktop:** `multiplayer-linux-amd64`. It needs libGL, libasound and
   libwayland-client.
-- **Windows** – `MultiPlayer.exe`.
-- **Android** – `MultiPlayer.apk`. The app offers new builds from the
-  releases by itself.
+- **Windows:** `MultiPlayer.exe`.
+- **Android:** `MultiPlayer.apk`. The app offers new releases by itself.
 
-Put each program's `.sig` file next to it: the automatic updates need it.
-For players to find each other, open **TCP and UDP 47100** in the firewall.
+Put the `.sig` file of the program next to it. The automatic updates need this
+file.
+
+Open **TCP and UDP 47100** in the firewall. The players need these ports to find
+each other.
 
 ---
 
 ## Using It
 
-Add music on the **Sources** tab, find it on **Search**, drag it onto the
-play queue and watch it on **Playing**. Other players on the network show up
-by themselves. The [user guide](docs/usage.md) explains every tab, virtual
-players and the options; [self-update](docs/self-update.md) explains how new
-versions spread.
+1. Add your music on the **Sources** tab.
+2. Find a song on the **Search** tab.
+3. Drag the song onto the play queue.
+4. Watch it on the **Playing** tab.
+
+Other players on the network appear by themselves.
+
+The [user guide](docs/usage.md) explains every tab, virtual players and the
+options. [Self-update](docs/self-update.md) explains how new versions spread.
 
 ---
 
 ## Building
 
-Go with cgo, Fyne for the interface, FFmpeg and libopusfile linked
-statically. The scripts in `tools/` build every target from Linux with Nix;
-Windows scripts exist too. See [building](docs/building.md).
+MultiPlayer is a Go program that uses cgo. The interface uses Fyne. The build
+links FFmpeg and libopusfile statically. With Nix, the scripts in `tools/` build
+every target on Linux. There are also scripts for Windows. See
+[building](docs/building.md).
 
 ---
 
 ## Technical Notes
 
-- **Network:** players announce themselves with a multicast beacon every 5 s
-  and speak plain HTTP with JSON: library, songs by range request, state as
-  server-sent events, commands. Only private addresses are served.
-- **Virtual players:** one member leads and turns every button press into a
-  plan in its own clock. Members measure that clock NTP-like over UDP and
-  play the plan on the sample, resampling by up to 0.2 % to stay in sync.
-- **One endless stream:** the audio engine is the only thing the sound card
-  plays, and it never runs dry. Song changes, crossfades and the gapless
-  hand-over to the preloaded next song all happen inside it, within one
-  buffer; anything slow happens outside and hands its result in.
-- **Reading ahead:** a song is read from its source about 30 s ahead in
-  256 KB blocks. A share that stalls goes unheard. A source that cannot keep
-  up is noticed before the read-ahead runs out, and the player falls back to
-  the song before.
-- **Self-update:** programs are signed with Ed25519 over version, arch and
-  SHA-256. Every player passes a new one on, to at most two others at a
-  time, so it spreads like a rumour.
+- **Network:** Each player announces itself with a multicast beacon every 5 s.
+  Players use plain HTTP with JSON for the library, the state and commands. They
+  read songs with range requests and get the state as server-sent events. A
+  player serves only private addresses.
+- **Virtual players:** One member leads. It turns every button press into a plan
+  in its own clock. The other members measure this clock over UDP, in a way
+  similar to NTP. They play the plan exact to the sample. To stay in sync, they
+  resample by up to 0.2 %.
+- **One endless stream:** The sound card plays only the audio engine, and the
+  engine never runs dry. Song changes, crossfades and the gapless change to the
+  next song all occur in the engine, within one buffer. Slow work occurs outside
+  the engine, which gets only the result.
+- **Reading ahead:** The player reads a song about 30 s ahead, in blocks of
+  256 KB. If a share stalls for a short time, you do not hear it. If a source is
+  too slow, the player notices this in time. It then goes back to the song before.
+- **Self-update:** An Ed25519 signature covers the version, the arch and the
+  SHA-256 of each program. Every player passes a new program on, to at most two
+  players at a time. Thus the program spreads like a rumour.
 
-More in [architecture](docs/architecture.md).
+For more, see [architecture](docs/architecture.md).
 
 ---
 
