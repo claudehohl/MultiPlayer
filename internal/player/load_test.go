@@ -5,6 +5,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"multiplayer/internal/db"
 )
 
 // slowFS is memFS that counts what is opened and closed, and holds back the
@@ -75,5 +77,29 @@ func TestLateNextSongPlaysOnce(t *testing.T) {
 			t.Fatalf("song %d follows the last song %d", next, r.home[1])
 		}
 		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// A new song that got the id of a removed one is shown by its own name.
+func TestReusedIDShowsTheNewSong(t *testing.T) {
+	r := newFallbackRig(t)
+	old := r.guest[1] // the highest id, which is given out again
+	r.Append([]int64{r.home[0], old})
+	r.Player.Remove(1)
+	if err := r.db.RemoveSource(r.guestS); err != nil {
+		t.Fatal(err)
+	}
+	r.SourceRemoved(r.guestS)
+	src, _ := r.db.AddSource("smb://nas/new", "", "")
+	b, err := r.db.BeginFolder(src, 0, "", "new", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.Put(db.Track{Path: "n1", Filename: "n1.wav"})
+	b.Put(db.Track{Path: "n2", Filename: "n2.wav"})
+	b.Commit()
+	r.Append([]int64{old})
+	if got := r.View().Rows[1].Track.Filename; got != "n2.wav" {
+		t.Errorf("the new song is shown as %q", got)
 	}
 }

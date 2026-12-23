@@ -866,6 +866,7 @@ func (r realLib) Reachable(k db.Key) bool {
 func (r realLib) Unreliable(id int64) bool         { return r.p.Unreliable(id) }
 func (r realLib) MarkUnreliable(id int64)          { r.p.MarkUnreliable(id) }
 func (r realLib) ForgetUnreliable(id int64)        { r.p.ForgetUnreliable(id) }
+func (r realLib) Removals() int64                  { return r.d.Removals() }
 func (r realLib) Resolve(k db.Key) (int64, error)  { return r.d.Resolve(k) }
 func (r realLib) KeyOf(id int64) (db.Key, error)   { return r.d.KeyOf(id) }
 func (r realLib) Track(id int64) (db.Track, error) { return r.d.Track(id) }

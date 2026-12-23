@@ -24,7 +24,13 @@ type fakeLib struct {
 	// failing; songs without a source are never marked.
 	src map[int64]string
 	bad map[string]bool
+	// removed are songs taken out of the library, renamed those whose id
+	// went to another one; removals counts.
+	removed, renamed map[int64]bool
+	removals         int64
 }
+
+func (f *fakeLib) Removals() int64 { return f.removals }
 
 func (f *fakeLib) Unreliable(id int64) bool { s := f.src[id]; return s != "" && f.bad[s] }
 
@@ -54,7 +60,13 @@ func (f *fakeLib) KeyOf(id int64) (db.Key, error) {
 var testBounds = db.Bounds{Duration: 3 * time.Minute, Start: time.Second, End: 170 * time.Second}
 
 func (f *fakeLib) Track(id int64) (db.Track, error) {
+	if f.removed[id] {
+		return db.Track{}, errors.New("not here")
+	}
 	t := db.Track{ID: id, Title: "song " + strconv.FormatInt(id, 10), Filename: "x.mp3", Path: "x.mp3"}
+	if f.renamed[id] {
+		t.Path, t.Title = "new.mp3", "another song"
+	}
 	if id == f.station {
 		t.Path = "http://radio.example/stream"
 	}
@@ -432,5 +444,25 @@ func TestLeaderOneStarvingMemberPlaysOn(t *testing.T) {
 	r.cmd(netapi.Command{Op: "starving", Seg: m.ID, From: "purple"})
 	if !r.paused {
 		t.Errorf("three of five starve, main %+v; want paused", r.main)
+	}
+}
+
+// Songs removed from the library leave the Walze, also when their ids have
+// gone to other songs already; the song heard plays on under its own title.
+func TestLeaderForgetsRemovedSongs(t *testing.T) {
+	r := newLeaderRig(t, 1, 2, 3, 4)
+	r.cmd(netapi.Command{Op: "pause"}) // play
+	r.State("x")                       // every song was looked at
+	lib := r.lib.(*fakeLib)
+	lib.removed = map[int64]bool{1: true, 2: true}
+	lib.renamed = map[int64]bool{3: true}
+	lib.removals++
+	r.advance(time.Second)
+	st := r.State("x")
+	if len(st.Rows) != 2 || st.Rows[0].Title != "song 1" || st.Rows[1].Title != "song 4" {
+		t.Fatalf("rows %+v, want the song heard and song 4", st.Rows)
+	}
+	if r.follow == nil || r.follow.track != 4 {
+		t.Errorf("follow %+v, want song 4", r.follow)
 	}
 }

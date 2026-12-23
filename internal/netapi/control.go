@@ -97,7 +97,6 @@ const coalesce = 100 * time.Millisecond
 type watchers struct {
 	mu   sync.Mutex
 	subs map[chan struct{}]bool
-	keys map[int64]db.Key // ids never change their song, so keys are kept
 }
 
 func (s *Server) control(mux *http.ServeMux) {
@@ -105,7 +104,6 @@ func (s *Server) control(mux *http.ServeMux) {
 		return // a test of the library alone
 	}
 	s.watch.subs = map[chan struct{}]bool{}
-	s.watch.keys = map[int64]db.Key{}
 	s.player.Listen(func() {
 		s.watch.mu.Lock()
 		for ch := range s.watch.subs {
@@ -127,19 +125,7 @@ func (s *Server) key(id int64) db.Key {
 	if id <= 0 {
 		return db.Key{} // a file opened from outside: no other player has it
 	}
-	s.watch.mu.Lock()
-	k, ok := s.watch.keys[id]
-	s.watch.mu.Unlock()
-	if ok {
-		return k
-	}
-	k, err := s.db.KeyOf(id)
-	if err != nil {
-		return db.Key{}
-	}
-	s.watch.mu.Lock()
-	s.watch.keys[id] = k
-	s.watch.mu.Unlock()
+	k, _ := s.db.KeyOf(id) // empty for a song no longer in the library
 	return k
 }
 

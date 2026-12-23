@@ -12,6 +12,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -1045,6 +1046,14 @@ func (p *Player) Reload() {
 				p.w.Remove(i)
 			}
 		}
+		// Only what is still on the Walze stays remembered, and the files
+		// opened from outside. The ids of songs that left the library go to
+		// new ones, which would be shown with the old one's title.
+		on := map[int64]bool{}
+		for _, id := range p.w.Tracks() {
+			on[id] = true
+		}
+		maps.DeleteFunc(p.cache, func(id int64, _ db.Track) bool { return id > 0 && !on[id] })
 		for id, t := range got {
 			p.cache[id] = t
 		}

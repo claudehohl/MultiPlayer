@@ -586,6 +586,10 @@ players find them and add them as sources. `-multicast=false` prevents it.
   keeps them working, and the same pair is the song's network key
   (`db.Key`, `KeyOf`, `Resolve`).
 - Unchanged songs are only touched; silence bounds come along.
+- **A track id is only good until songs are removed**: SQLite gives the ids
+  of removed songs to new ones. Whoever keeps songs by id forgets them then:
+  `db.KeyOf` (keeps the keys), `Player.Reload`, and a virtual player's leader
+  (`forgetRemoved`, by `db.Removals`), which also takes them off its Walze.
 - The ETag is `db.LibraryVersion`: start time + a counter bumped by changes
   to **own** sources only. Copying another's library must not bump it, or
   two players fetch from each other forever. A 304 ends the scan without a

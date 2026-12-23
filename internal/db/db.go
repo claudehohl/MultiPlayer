@@ -24,6 +24,7 @@ import (
 type DB struct {
 	sql    *sql.DB
 	search searchIndex // see search.go
+	keys   keyCache    // see net.go
 
 	// For the network (net.go): this player's id, read once, and what
 	// LibraryVersion is made of.
@@ -257,6 +258,7 @@ func (d *DB) RemoveSource(id int64) error {
 	}
 	// Gone from the search at once, not only at the next rebuild.
 	d.search.drop()
+	d.keys.songsRemoved()
 	return nil
 }
 

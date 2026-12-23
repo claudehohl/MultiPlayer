@@ -338,8 +338,61 @@ type Key struct {
 	Path     string `json:"p"`
 }
 
+// keyCache keeps the keys asked for. A Walze sent to another player needs
+// the key of every row, after every change and for everyone listening: a
+// party of six with 300 songs on its Walze asked the database 1800 times
+// for one step of the volume slider.
+//
+// An id names the same song for as long as the song is in the library. Once
+// songs are removed SQLite gives their ids to new ones, so the keys are
+// thrown away then; whoever else keeps songs by their id looks at Removals.
+type keyCache struct {
+	mu       sync.Mutex
+	keys     map[int64]Key
+	removals int64
+}
+
+func (c *keyCache) songsRemoved() {
+	c.mu.Lock()
+	c.keys = nil
+	c.removals++
+	c.mu.Unlock()
+}
+
+// Removals counts how often songs were removed from the library. Songs
+// remembered by their id are only good while it stays the same.
+func (d *DB) Removals() int64 {
+	d.keys.mu.Lock()
+	defer d.keys.mu.Unlock()
+	return d.keys.removals
+}
+
 // KeyOf is the key of a song in this library.
 func (d *DB) KeyOf(id int64) (Key, error) {
+	c := &d.keys
+	c.mu.Lock()
+	k, ok := c.keys[id]
+	before := c.removals
+	c.mu.Unlock()
+	if ok {
+		return k, nil
+	}
+	k, err := d.readKey(id)
+	if err != nil {
+		return Key{}, err
+	}
+	c.mu.Lock()
+	if c.removals == before { // else it may be the key of a song just removed
+		if c.keys == nil {
+			c.keys = map[int64]Key{}
+		}
+		c.keys[id] = k
+	}
+	c.mu.Unlock()
+	return k, nil
+}
+
+func (d *DB) readKey(id int64) (Key, error) {
 	var url, p string
 	var src int64
 	err := d.sql.QueryRow(`SELECT s.url, t.source_id, t.path FROM tracks t JOIN sources s ON s.id = t.source_id

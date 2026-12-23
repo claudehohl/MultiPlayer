@@ -195,6 +195,7 @@ func (d *DB) Sweep(source, gen int64) (int, error) {
 		return 0, err
 	}
 	if gone {
+		d.keys.songsRemoved()
 		d.search.changed()
 		d.libraryChanged(source)
 	}

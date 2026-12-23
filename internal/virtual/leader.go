@@ -57,6 +57,9 @@ type library interface {
 	// ForgetUnreliable takes the mark off: a song of the source was tapped
 	// on, and plays.
 	ForgetUnreliable(id int64)
+	// Removals counts how often songs left the library: their ids may name
+	// other songs then (db.Removals).
+	Removals() int64
 }
 
 // seg is a stretch of the plan, with the song's id here.
@@ -131,6 +134,8 @@ type leader struct {
 	cache     map[int64]db.Track
 	measuring map[int64]bool
 	failed    map[int64]bool
+	// removals is lib.Removals as of the last look (forgetRemoved).
+	removals int64
 }
 
 func newLeader(ctx context.Context, vp, self string, lib library, log *slog.Logger) *leader {
@@ -140,6 +145,7 @@ func newLeader(ctx context.Context, vp, self string, lib library, log *slog.Logg
 		// Ids unique across leaders and starts: a member keeps playing a
 		// stretch by its id when the leader changes.
 		nextID:    time.Now().UnixMilli() * 1000,
+		removals:  lib.Removals(),
 		cache:     map[int64]db.Track{},
 		measuring: map[int64]bool{}, failed: map[int64]bool{}}
 }
@@ -217,6 +223,35 @@ func (l *leader) startOf(id int64) time.Duration {
 		return b.Start
 	}
 	return 0
+}
+
+// forgetRemoved takes the songs that left the library off the Walze, and
+// forgets what was remembered by their ids: those go to new songs, and the
+// Walze would play one nobody put on it. The song heard plays on. It says
+// whether anything was removed from the library. Under lock.
+func (l *leader) forgetRemoved() bool {
+	n := l.lib.Removals()
+	if n == l.removals {
+		return false
+	}
+	l.removals = n
+	was := l.cache
+	l.cache = map[int64]db.Track{}
+	clear(l.failed)
+	for i := l.w.Len() - 1; i >= 0; i-- {
+		id := l.w.Track(i)
+		if t, ok := l.track(id); ok && t.Path == was[id].Path {
+			continue
+		} else if _, seen := was[id]; ok && !seen {
+			continue // never looked at before, so not known to be another
+		}
+		if !l.w.Remove(i) {
+			l.cache[id] = was[id] // heard now, or interrupted
+		}
+	}
+	l.rev++
+	l.replan()
+	return true
 }
 
 func (l *leader) key(id int64) db.Key {
@@ -463,7 +498,7 @@ func (l *leader) replan() {
 func (l *leader) tick() time.Duration {
 	l.mu.Lock()
 	now := l.now()
-	changed := false
+	changed := l.forgetRemoved()
 	if m := l.main; m != nil && m.Until == 0 && m.End > 0 && now >= m.Origin+m.End {
 		changed = true
 		l.ended()
