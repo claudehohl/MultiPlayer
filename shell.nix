@@ -4,7 +4,8 @@
 # ALSA's. None of that is on the system PATH here, so every build and test runs
 # inside this shell:
 #
-#   nix-shell --run 'go run ./cmd/multiplayer -windowed -db ./dev.db'
+#   export PKG_CONFIG_PATH="$PWD/deps/out/lib/pkgconfig"   # FFmpeg and opus, deps/build.sh
+#   nix-shell --run 'go run ./cmd/multiplayer -db ./dev.db'
 #   nix-shell --run 'go test ./...'
 { pkgs ? import <nixpkgs> { } }:
 
