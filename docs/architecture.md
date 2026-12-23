@@ -738,6 +738,10 @@ else is online.
   clock (`handover`).
 - `peer.eventClient` waits 5 s at most for an answer: a frozen process's
   port still accepts connections and then never answers.
+- Putting a plan together and handing it to the engine is one step
+  (`member.pushMu`), and so is taking the speakers away. Otherwise a plan
+  from before could reach the engine after `deactivate`, and the virtual
+  player sounded on.
 - A member puts a loaded song where the plan will be (`Song.PrepareLane`,
   0.5 s early) before handing it over, so joining mid-song seeks outside the
   engine's lock.
