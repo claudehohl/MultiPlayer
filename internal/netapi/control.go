@@ -62,6 +62,31 @@ type State struct {
 	Virtual *Virtual `json:"virtual,omitempty"`
 }
 
+// What a Command asks for (Command.Op). These are the words on the network:
+// players of other versions know them, so none may change.
+const (
+	OpPause       = "pause" // or play on
+	OpNext        = "next"
+	OpPrev        = "prev"
+	OpSeek        = "seek"       // to Ms
+	OpSeekBy      = "seekBy"     // by Ms
+	OpPlayNow     = "playNow"    // Key
+	OpInsertNext  = "insertNext" // Keys
+	OpAppend      = "append"     // Keys
+	OpMove        = "move"       // row I to To, as of Rev
+	OpRemove      = "remove"     // row I, as of Rev
+	OpJumpTo      = "jumpTo"     // row I, as of Rev
+	OpClearPlayed = "clearPlayed"
+	OpRepeat      = "repeat" // On
+	OpVolume      = "volume" // V
+	// Only a player:
+	OpSpin = "spin" // V
+	// Only a virtual player:
+	OpSeekAt   = "seekAt"   // Ms, At
+	OpTest     = "test"     // On: the test click
+	OpStarving = "starving" // Seg, From
+)
+
 // Command is a button pressed on another player. Which fields count depends
 // on Op.
 type Command struct {
@@ -203,25 +228,25 @@ func (s *Server) Do(c Command) error {
 	}
 	ms := time.Duration(c.Ms) * time.Millisecond
 	switch c.Op {
-	case "pause":
+	case OpPause:
 		p.TogglePause()
-	case "next":
+	case OpNext:
 		p.Next()
-	case "prev":
+	case OpPrev:
 		p.Prev()
-	case "seek":
+	case OpSeek:
 		p.Seek(ms)
-	case "seekBy":
+	case OpSeekBy:
 		p.SeekBy(ms)
-	case "spin":
+	case OpSpin:
 		p.Spin(c.V)
-	case "playNow":
+	case OpPlayNow:
 		id, err := s.db.Resolve(c.Key)
 		if err != nil {
 			return err
 		}
 		p.PlayNow(id)
-	case "insertNext", "append":
+	case OpInsertNext, OpAppend:
 		var ids []int64
 		var last error
 		for _, k := range c.Keys {
@@ -238,31 +263,31 @@ func (s *Server) Do(c Command) error {
 			}
 			return last
 		}
-		if c.Op == "append" {
+		if c.Op == OpAppend {
 			p.Append(ids)
 		} else {
 			p.InsertNext(ids)
 		}
-	case "move":
+	case OpMove:
 		if err := rowOK(); err != nil {
 			return err
 		}
 		p.Move(c.I, c.To)
-	case "remove":
+	case OpRemove:
 		if err := rowOK(); err != nil {
 			return err
 		}
 		p.Remove(c.I)
-	case "jumpTo":
+	case OpJumpTo:
 		if err := rowOK(); err != nil {
 			return err
 		}
 		p.JumpTo(c.I)
-	case "clearPlayed":
+	case OpClearPlayed:
 		p.ClearPlayed()
-	case "repeat":
+	case OpRepeat:
 		p.SetRepeat(c.On)
-	case "volume":
+	case OpVolume:
 		p.SetVolume(min(1, max(0, c.V)))
 	default:
 		return fmt.Errorf("unknown command %q", c.Op)

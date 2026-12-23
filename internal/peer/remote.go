@@ -303,7 +303,7 @@ func (r *Remote) send(c netapi.Command) {
 
 // latestOnly says whether a command makes those of its kind before it
 // pointless.
-func latestOnly(op string) bool { return op == "volume" || op == "spin" }
+func latestOnly(op string) bool { return op == netapi.OpVolume || op == netapi.OpSpin }
 
 // drain sends the commands queued until there are none.
 func (r *Remote) drain() {
@@ -315,7 +315,7 @@ func (r *Remote) drain() {
 			r.mu.Unlock()
 			return
 		}
-		if r.queue[0].c.Op == "volume" {
+		if r.queue[0].c.Op == netapi.OpVolume {
 			// A finger dragging the slider: wait a little for where it
 			// gets to.
 			if wait := volumeEvery - time.Since(volumeSent); wait > 0 {
@@ -421,38 +421,42 @@ func (r *Remote) NowPlaying() (db.Track, audio.Status, bool) {
 	return track(now.Song), st, true
 }
 
-func (r *Remote) TogglePause()           { r.send(netapi.Command{Op: "pause"}) }
-func (r *Remote) Next()                  { r.send(netapi.Command{Op: "next"}) }
-func (r *Remote) Prev()                  { r.send(netapi.Command{Op: "prev"}) }
-func (r *Remote) ClearPlayed()           { r.send(netapi.Command{Op: "clearPlayed"}) }
-func (r *Remote) SetRepeat(on bool)      { r.send(netapi.Command{Op: "repeat", On: on}) }
-func (r *Remote) Seek(d time.Duration)   { r.send(netapi.Command{Op: "seek", Ms: d.Milliseconds()}) }
-func (r *Remote) SeekBy(d time.Duration) { r.send(netapi.Command{Op: "seekBy", Ms: d.Milliseconds()}) }
+func (r *Remote) TogglePause()      { r.send(netapi.Command{Op: netapi.OpPause}) }
+func (r *Remote) Next()             { r.send(netapi.Command{Op: netapi.OpNext}) }
+func (r *Remote) Prev()             { r.send(netapi.Command{Op: netapi.OpPrev}) }
+func (r *Remote) ClearPlayed()      { r.send(netapi.Command{Op: netapi.OpClearPlayed}) }
+func (r *Remote) SetRepeat(on bool) { r.send(netapi.Command{Op: netapi.OpRepeat, On: on}) }
+func (r *Remote) Seek(d time.Duration) {
+	r.send(netapi.Command{Op: netapi.OpSeek, Ms: d.Milliseconds()})
+}
+func (r *Remote) SeekBy(d time.Duration) {
+	r.send(netapi.Command{Op: netapi.OpSeekBy, Ms: d.Milliseconds()})
+}
 
 // SeekAt tells a virtual player's leader where the song this player spun
 // on its own is: at pos at the plan time at (audio.Engine.LaneSpot).
 func (r *Remote) SeekAt(pos time.Duration, at int64) {
-	r.send(netapi.Command{Op: "seekAt", Ms: pos.Milliseconds(), At: at})
+	r.send(netapi.Command{Op: netapi.OpSeekAt, Ms: pos.Milliseconds(), At: at})
 }
 
 // Spin asks the player steered to spin its song (player.Player.Spin).
-func (r *Remote) Spin(speed float64) { r.send(netapi.Command{Op: "spin", V: speed}) }
+func (r *Remote) Spin(speed float64) { r.send(netapi.Command{Op: netapi.OpSpin, V: speed}) }
 
 func (r *Remote) PlayNow(id int64) {
 	if k, err := r.n.db.KeyOf(id); err == nil {
-		r.send(netapi.Command{Op: "playNow", Key: k})
+		r.send(netapi.Command{Op: netapi.OpPlayNow, Key: k})
 	}
 }
 
 func (r *Remote) InsertNext(ids []int64) {
 	if ks := r.keys(ids); len(ks) > 0 {
-		r.send(netapi.Command{Op: "insertNext", Keys: ks})
+		r.send(netapi.Command{Op: netapi.OpInsertNext, Keys: ks})
 	}
 }
 
 func (r *Remote) Append(ids []int64) {
 	if ks := r.keys(ids); len(ks) > 0 {
-		r.send(netapi.Command{Op: "append", Keys: ks})
+		r.send(netapi.Command{Op: netapi.OpAppend, Keys: ks})
 	}
 }
 
@@ -463,12 +467,12 @@ func (r *Remote) rev() int64 {
 }
 
 func (r *Remote) Move(from, to int) {
-	r.send(netapi.Command{Op: "move", Rev: r.rev(), I: from, To: to})
+	r.send(netapi.Command{Op: netapi.OpMove, Rev: r.rev(), I: from, To: to})
 }
-func (r *Remote) JumpTo(i int) { r.send(netapi.Command{Op: "jumpTo", Rev: r.rev(), I: i}) }
+func (r *Remote) JumpTo(i int) { r.send(netapi.Command{Op: netapi.OpJumpTo, Rev: r.rev(), I: i}) }
 
 func (r *Remote) Remove(i int) bool {
-	r.send(netapi.Command{Op: "remove", Rev: r.rev(), I: i})
+	r.send(netapi.Command{Op: netapi.OpRemove, Rev: r.rev(), I: i})
 	return true
 }
 
@@ -478,7 +482,7 @@ func (r *Remote) SetVolume(v float64) {
 	r.mu.Lock()
 	r.volume, r.volumeAt = v, time.Now()
 	r.mu.Unlock()
-	r.send(netapi.Command{Op: "volume", V: v})
+	r.send(netapi.Command{Op: netapi.OpVolume, V: v})
 }
 
 // Volume is the player's volume, or what the finger set a moment ago: the

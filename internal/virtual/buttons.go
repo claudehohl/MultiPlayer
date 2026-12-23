@@ -287,63 +287,63 @@ func (l *leader) Do(c netapi.Command) error {
 			return nil
 		}
 		switch c.Op {
-		case "pause":
+		case netapi.OpPause:
 			l.togglePause()
-		case "next":
+		case netapi.OpNext:
 			l.next(true)
-		case "prev":
+		case netapi.OpPrev:
 			l.prev()
-		case "seek":
+		case netapi.OpSeek:
 			l.seek(ms)
-		case "seekBy":
+		case netapi.OpSeekBy:
 			l.seekBy(ms)
-		case "seekAt":
+		case netapi.OpSeekAt:
 			l.seekAt(ms, c.At)
-		case "playNow":
+		case netapi.OpPlayNow:
 			id, err := l.lib.Resolve(c.Key)
 			if err != nil {
 				return err
 			}
 			return l.playNow(id)
-		case "insertNext", "append":
+		case netapi.OpInsertNext, netapi.OpAppend:
 			list, err := ids()
 			if err != nil {
 				return err
 			}
-			if c.Op == "append" {
+			if c.Op == netapi.OpAppend {
 				l.w.Append(list)
 			} else {
 				l.w.InsertNext(list)
 			}
 			l.replan()
-		case "move":
+		case netapi.OpMove:
 			if err := rowOK(); err != nil {
 				return err
 			}
 			l.w.Move(c.I, c.To)
 			l.replan()
-		case "remove":
+		case netapi.OpRemove:
 			if err := rowOK(); err != nil {
 				return err
 			}
 			l.w.Remove(c.I)
 			l.replan()
-		case "jumpTo":
+		case netapi.OpJumpTo:
 			if err := rowOK(); err != nil {
 				return err
 			}
 			l.jumpTo(c.I)
-		case "clearPlayed":
+		case netapi.OpClearPlayed:
 			l.w.ClearPlayed()
 			l.replan()
-		case "repeat":
+		case netapi.OpRepeat:
 			l.w.SetRepeat(c.On)
 			l.replan()
-		case "volume":
+		case netapi.OpVolume:
 			l.volume = max(0, min(1, c.V))
-		case "test":
+		case netapi.OpTest:
 			l.setTest(c.On)
-		case "starving":
+		case netapi.OpStarving:
 			// A member cannot read the song heard fast enough. Others may
 			// have said so already, and the plan moved on: only the
 			// stretch heard counts.

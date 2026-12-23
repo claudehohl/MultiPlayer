@@ -459,7 +459,7 @@ func (m *member) reportStarving() {
 	m.mu.Unlock()
 	for _, id := range tell {
 		m.s.log.Warn("cannot read a song of the virtual player fast enough; telling the leader", "virtual", m.vp, "seg", id)
-		m.remote.Send(netapi.Command{Op: "starving", Seg: id, From: m.s.self})
+		m.remote.Send(netapi.Command{Op: netapi.OpStarving, Seg: id, From: m.s.self})
 	}
 }
 

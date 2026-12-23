@@ -367,13 +367,13 @@ func (e *vpEditor) toggleTest() {
 	e.switching = true
 	on := !e.testing
 	go func() {
-		err := e.u.vs.Command(e.id, netapi.Command{Op: "test", On: on})
+		err := e.u.vs.Command(e.id, netapi.Command{Op: netapi.OpTest, On: on})
 		do(func() { e.testSwitched(on, err) })
 	}()
 }
 
 func (e *vpEditor) testOff() {
-	go e.u.vs.Command(e.id, netapi.Command{Op: "test", On: false})
+	go e.u.vs.Command(e.id, netapi.Command{Op: netapi.OpTest, On: false})
 }
 
 func (e *vpEditor) testSwitched(on bool, err error) {
