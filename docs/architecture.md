@@ -262,7 +262,9 @@ router drops idle connections), so every call retries once on a fresh
 connection. Each connection serves one caller at a time, from a small pool:
 go-smb2 does not survive parallel requests on one connection (the server
 answers `STATUS_INVALID_PARAMETER`, and the library can panic on a
-truncated reply).
+truncated reply). A call that takes over 15 s (`smbStall`) gets its connection
+closed: go-smb2 has no limit of its own, and the system takes a quarter of an
+hour to give up on a PC that went to sleep.
 
 ### Reading ahead
 
@@ -276,6 +278,10 @@ song.
   elsewhere: decoders look at the end of a file when they open it and jump
   back and forth near where they read.
 - At least 1 MB ahead, at most 32 MB (for hi-res files).
+- One goroutine reads, so a read that never returns stops the retries too.
+  Every source therefore limits its own waiting: `HTTPFile` hangs up after
+  10 s without a byte (`stallAfter`; a frozen phone keeps its connections
+  open for ever), SMB after `smbStall`.
 - A failed block is tried again after 1 s, with the file opened anew. A
   reader that waits for a block gives up after 10 s: the song ends there,
   and the player goes on with the next one.
