@@ -33,10 +33,6 @@ const (
 	leadStart = time.Second            // the first song: also a connection to open
 )
 
-// restartAfter is how far into a song the back button goes to its start
-// rather than to the song before, as on a player.
-const restartAfter = 3 * time.Second
-
 // library is what the leader needs of the player it runs in.
 type library interface {
 	Resolve(db.Key) (int64, error)

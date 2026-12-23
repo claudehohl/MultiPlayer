@@ -137,3 +137,19 @@ func TestFinish(t *testing.T) {
 		t.Fatal("still going after Finish")
 	}
 }
+
+func TestNearest(t *testing.T) {
+	w := New([]int64{7, 1, 7, 2, 7}, 0, false)
+	for _, c := range []struct {
+		id         int64
+		near, want int
+	}{
+		{7, 0, 0}, {7, 2, 2}, {7, 1, 0}, // as near on both sides: the first
+		{7, 9, 4}, // rows were removed since
+		{2, 0, 3}, {3, 0, -1},
+	} {
+		if got := w.Nearest(c.id, c.near); got != c.want {
+			t.Errorf("song %d near row %d: row %d, want %d", c.id, c.near, got, c.want)
+		}
+	}
+}

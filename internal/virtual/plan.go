@@ -180,16 +180,8 @@ func (l *leader) priorRow() int {
 	if pr == nil || l.lib.Unreliable(pr.track) {
 		return -1
 	}
-	best := -1
-	for i := range l.w.Len() {
-		if l.w.Track(i) == pr.track && (best < 0 || abs(i-pr.row) < abs(best-pr.row)) {
-			best = i
-		}
-	}
-	return best
+	return l.w.Nearest(pr.track, pr.row)
 }
-
-func abs(n int) int { return max(n, -n) }
 
 // fallBack leaves the song heard because its source cannot keep up - a
 // member starves on it, or its owner is gone: back to the song it

@@ -22,10 +22,6 @@ import (
 	"multiplayer/internal/source"
 )
 
-// restartAfter is how far into a song the back button goes to its start
-// rather than to the song before.
-const restartAfter = 3 * time.Second
-
 // defaultVolume leaves room upwards on the first start.
 const defaultVolume = 0.8
 
@@ -359,7 +355,7 @@ func (p *Player) Prev() {
 			p.saveSoon()
 			return
 		}
-		if st.Current != 0 && (st.Position > restartAfter || p.w.SpontActive()) {
+		if st.Current != 0 && (st.Position > queue.RestartAfter || p.w.SpontActive()) {
 			p.eng.Restart()
 			return
 		}

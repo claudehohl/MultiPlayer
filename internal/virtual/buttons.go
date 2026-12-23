@@ -7,6 +7,7 @@ import (
 
 	"multiplayer/internal/audio"
 	"multiplayer/internal/netapi"
+	"multiplayer/internal/queue"
 	"multiplayer/internal/source"
 )
 
@@ -100,7 +101,7 @@ func (l *leader) prev() {
 		p = pos(l.main, l.now()) - time.Duration(l.main.Start)
 	}
 	switch {
-	case on && (p > restartAfter || l.w.SpontActive()):
+	case on && (p > queue.RestartAfter || l.w.SpontActive()):
 		l.restart(at)
 	default:
 		l.notePrior()

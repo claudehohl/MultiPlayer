@@ -7,6 +7,12 @@
 // song and greys out what is above.
 package queue
 
+import "time"
+
+// RestartAfter is how far into a song the back button goes to its start
+// rather than to the song before.
+const RestartAfter = 3 * time.Second
+
 // Kind is how a row relates to what is playing.
 type Kind int
 
@@ -78,6 +84,21 @@ func (w *Walze) Playing() int {
 	}
 	return -1
 }
+
+// Nearest is the row of a song nearest to row near, where it was once: the
+// Walze may have changed since, and may hold the song more than once. -1
+// when it is gone.
+func (w *Walze) Nearest(id int64, near int) int {
+	best := -1
+	for i, t := range w.tracks {
+		if t == id && (best < 0 || abs(i-near) < abs(best-near)) {
+			best = i
+		}
+	}
+	return best
+}
+
+func abs(n int) int { return max(n, -n) }
 
 func (w *Walze) Kind(i int) Kind {
 	switch {

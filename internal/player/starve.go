@@ -74,16 +74,8 @@ func (p *Player) priorRow() int {
 			return -1
 		}
 	}
-	best := -1
-	for i := range p.w.Len() {
-		if p.w.Track(i) == pr.track && (best < 0 || abs(i-pr.row) < abs(best-pr.row)) {
-			best = i
-		}
-	}
-	return best
+	return p.w.Nearest(pr.track, pr.row)
 }
-
-func abs(n int) int { return max(n, -n) }
 
 // fallBack leaves a song whose source cannot keep up. starved says it has
 // stopped already (audio.Starved), with nothing in the engine in its place.
