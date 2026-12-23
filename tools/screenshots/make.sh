@@ -1,7 +1,7 @@
 # make.sh WORK – take the README screenshots (media/*.png) again.
 #
 # Starts three test players on virtual X servers – "Kitchen" full screen
-# on :71 at the Pi's 800x480, "Living Room" and "Garden" on :72 – with the
+# on :71 at the Pi's 800x480, "Laptop" and "Phone" on :72 – with the
 # databases of tools/vtest (all three in the virtual player "Party"), taps
 # through the interface with xdotool and writes search.png, virtual.png,
 # party.png, players.png, keyboard.png and radio.png into
@@ -46,8 +46,8 @@ Xvfb :72 -screen 0 1024x768x24 -nolisten unix -listen tcp -ac >xvfb72.log 2>&1 &
 sleep 2
 common="-no-audio -multicast=false -self-update=false"
 DISPLAY=127.0.0.1:71 "$MULTIPLAYER" -db db/A.db -listen :47101 -name Kitchen -fullscreen $common >A.log 2>&1 & echo $! >> pids
-DISPLAY=127.0.0.1:72 "$MULTIPLAYER" -db db/B.db -listen :47102 -name "Living Room" $common >B.log 2>&1 & echo $! >> pids
-DISPLAY=127.0.0.1:72 "$MULTIPLAYER" -db db/C.db -listen :47103 -name Garden $common >C.log 2>&1 & echo $! >> pids
+DISPLAY=127.0.0.1:72 "$MULTIPLAYER" -db db/B.db -listen :47102 -name Laptop $common >B.log 2>&1 & echo $! >> pids
+DISPLAY=127.0.0.1:72 "$MULTIPLAYER" -db db/C.db -listen :47103 -name Phone $common >C.log 2>&1 & echo $! >> pids
 sleep 8   # library scan and the players finding each other
 
 # --- On Kitchen: three songs onto the Walze, play, skip, seek.
