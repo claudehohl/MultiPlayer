@@ -86,7 +86,7 @@ Around this path:
 | `internal/scan` | Background scan per source, mark-and-sweep by generation; copies other players' libraries |
 | `internal/audio` | Decoders, silence analysis, the `Engine`, lanes, spinning, internet radio, sound output |
 | `internal/queue` | The Walze as plain data, with all its rules, tested |
-| `internal/player` | Glue: Walze + engine + loading + saving |
+| `internal/player` | Glue: Walze + engine (`player.go`), loading (`load.go`), saving (`save.go`), sources that cannot keep up (`starve.go`), files from outside the library (`opened.go`) |
 | `internal/ui` | Fyne interface |
 | `internal/screen` | Backlight and input watching on the Pi panel |
 | `internal/mouse` | The grabbed mouse on the Pi |
@@ -643,14 +643,17 @@ A virtual player has members (players on the network) and a Walze of its
 own. Every member plays its songs at the same moment.
 
 - One member **leads** (`virtual/leader.go`): it keeps the Walze and turns
-  every button press into a plan: which song is heard from when, in the
-  leader's clock.
+  every button press (`buttons.go`) into a plan (`plan.go`): which song is
+  heard from when, in the leader's clock. `takeover.go` starts a leader
+  where the last one was.
 - The **members** follow the plan (`member.go`). Each measures its clock
   against the leader's (`clock.go`) and hands the plan to its engine as an
   `audio.Lane`, which plays it on the sample.
 - A member in several virtual players plays the one chosen last
   (`arbiter.go`).
-- `Service` (`service.go`) ties it together and speaks HTTP.
+- `Service` (`service.go`) ties it together. It decides who leads
+  (`leading.go`), keeps the definitions (`defs.go`) and speaks HTTP
+  (`http.go`).
 
 ### Definitions
 
