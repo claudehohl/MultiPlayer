@@ -259,8 +259,8 @@ this one.
   player they were built with.
 - After three failed reconnects the interface falls back to the own player.
 - It follows what is heard here (`UI.heard`). A virtual player that pauses
-  stays on screen until something else is heard. A player chosen by hand
-  stays, whatever is heard here.
+  stays on screen until something else is heard. Another single player chosen
+  by hand stays, whatever is heard here.
 
 Code: `ui/steer.go`, `peer/remote.go`
 
