@@ -406,15 +406,24 @@ func (u *UI) membersLine() string {
 	if u.vs == nil || u.steerVP == "" {
 		return ""
 	}
+	return membersText(u.vs.Members(u.steerVP), u.steerVP)
+}
+
+// membersText names the members of the virtual player vp and what each does.
+// While none plays it, it is paused: a member on its own Walze then is only
+// not playing it, and "elsewhere" would be wrong of all of them. One that
+// plays another virtual player is elsewhere all the same.
+func membersText(ms []virtual.MemberState, vp string) string {
+	sounds := slices.ContainsFunc(ms, func(m virtual.MemberState) bool { return m.Online && m.Plays == vp })
 	var parts []string
-	for _, m := range u.vs.Members(u.steerVP) {
+	for _, m := range ms {
 		s := m.Name
 		switch {
 		case !m.Online:
 			s += " (offline)"
-		case m.Plays == u.steerVP:
+		case m.Plays == vp:
 			s += " ▶"
-		default:
+		case sounds || m.Plays != "":
 			s += " (elsewhere)"
 		}
 		parts = append(parts, s)
