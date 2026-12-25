@@ -1,4 +1,4 @@
-//go:build !android && !windows
+//go:build !android && !windows && !darwin
 
 package main
 
@@ -8,5 +8,6 @@ import (
 )
 
 // logOutput is where the log goes: stderr, which systemd keeps on the Pi.
-// Android and Windows have their own (logout_android.go, logout_windows.go).
+// Android, Windows and macOS have their own (logout_android.go,
+// logout_file.go).
 func logOutput(string) io.Writer { return os.Stderr }

@@ -14,6 +14,10 @@
 # NOTES is a Markdown file for the release page; without it GitHub lists the
 # commits since the last release.
 #
+# The Mac app is not built here: publishing the release starts
+# .github/workflows/macos.yml on GitHub, which adds MultiPlayer-mac.zip to
+# it some 15 minutes later.
+#
 # Needs the GitHub CLI (gh), logged in. The release is made as a draft with
 # all files and published only once they are all there, so the app never
 # sees a release without its MultiPlayer.json or package.

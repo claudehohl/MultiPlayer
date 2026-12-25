@@ -17,12 +17,17 @@ set -eu
 
 PREFIX="$(mkdir -p "${1:?usage: deps/build.sh PREFIX}" && cd "$1" && pwd)"
 WORK="$PREFIX/src"
-JOBS="${JOBS:-$(nproc)}"
+# macOS has no nproc; tools/build-mac.sh runs this script there with the
+# system's BSD tools, so everything below avoids GNU-only flags.
+JOBS="${JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu)}"
 # Cross-compiling (tools/build-linux.ps1 builds for Linux on Windows): the
 # extra FFmpeg configure flags and CMake flags that name the target and its
 # compiler. Empty for a native build. Split into words on purpose.
 FFMPEG_CROSS="${FFMPEG_CROSS:-}"
 CMAKE_CROSS="${CMAKE_CROSS:-}"
+# Extra compiler flags for the files compiled by hand (opusfile), such as
+# the target architecture of a Mac build. Split into words on purpose.
+CC_FLAGS="${CC_FLAGS:-}"
 # configure runs its test programs from TMPDIR; some systems forbid that in
 # /tmp.
 export TMPDIR="$WORK/tmp"
@@ -44,7 +49,12 @@ export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig"
 fetch() {
 	file="$WORK/$(basename "$1")"
 	[ -f "$file" ] || curl -fsSL -o "$file" "$1"
-	echo "$2  $file" | sha256sum -c --quiet -
+	# macOS has shasum instead of sha256sum.
+	if command -v sha256sum >/dev/null 2>&1; then
+		echo "$2  $file" | sha256sum -c --quiet -
+	else
+		echo "$2  $file" | shasum -a 256 -c - >/dev/null
+	fi
 	tar -C "$WORK" -xf "$file"
 }
 
@@ -111,7 +121,8 @@ opus() {
 		# compiled by hand, without the HTTP part.
 		d="$WORK/$OPUSFILE"
 		for f in info internal opusfile stream; do
-			"${CC:-cc}" -O2 -fPIC -I"$d/include" -I"$PREFIX/include" -I"$PREFIX/include/opus" \
+			# shellcheck disable=SC2086
+			"${CC:-cc}" $CC_FLAGS -O2 -fPIC -I"$d/include" -I"$PREFIX/include" -I"$PREFIX/include/opus" \
 				-c "$d/src/$f.c" -o "$d/src/$f.o"
 		done
 		"${AR:-ar}" rcs "$PREFIX/lib/libopusfile.a" "$d"/src/*.o
@@ -142,9 +153,14 @@ wait $O || { echo "opus failed, see $WORK/opus.log" >&2; fail=1; }
 # with its spaces escaped: FFmpeg writes them relative, CMake writes them
 # out in full and unescaped, which makes pkg-config (and cgo) split the path
 # in two.
-esc=$(printf '%s' "$PREFIX" | sed 's/ /\\\\ /g')
+# Through a new file rather than sed -i, which BSD sed (macOS) reads
+# differently. One backslash before each space.
+esc=$(printf '%s' "$PREFIX" | sed 's/ /\\ /g')
 for pc in "$PREFIX"/lib/pkgconfig/*.pc; do
-	sed -i -e "/^prefix=/d" -e "s|$PREFIX|\${prefix}|g" -e "s|\.\./\.\.|\${prefix}|g" "$pc"
-	sed -i "1i prefix=$esc" "$pc"
+	{
+		printf 'prefix=%s\n' "$esc"
+		sed -e "/^prefix=/d" -e "s|$PREFIX|\${prefix}|g" -e "s|\.\./\.\.|\${prefix}|g" "$pc"
+	} >"$pc.new"
+	mv "$pc.new" "$pc"
 done
 echo "libraries ready in $PREFIX"

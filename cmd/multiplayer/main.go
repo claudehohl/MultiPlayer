@@ -298,8 +298,8 @@ func writeHeapProfiles(path string, log *slog.Logger) {
 	}
 }
 
-// serveLog lets another machine read the end of multiplayer.log (Windows,
-// logout_windows.go) at /api/debug/log: a PC without ssh has no other way
+// serveLog lets another machine read the end of multiplayer.log (Windows
+// and macOS, logout_file.go) at /api/debug/log: a PC without ssh has no other way
 // to hand it over. Elsewhere the log goes to stderr and there is no file.
 func serveLog(srv *netapi.Server, dbPath string) {
 	path := filepath.Join(filepath.Dir(dbPath), "multiplayer.log")

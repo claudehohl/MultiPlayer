@@ -8,6 +8,7 @@ program for its own kind of machine:
 - `windows-amd64`: Windows PCs
 
 Android does not take part. The app gets its updates from GitHub releases.
+Macs do not take part either. You must replace the Mac app by hand.
 
 The players do not need the internet for this, and they do not poll. You put
 a new program on **one** machine by hand. The other players hear of it from

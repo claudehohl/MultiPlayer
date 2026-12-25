@@ -14,7 +14,7 @@ See also: [building](building.md), [self-update](self-update.md) for users, and
 [Scanning](#scanning-and-the-database) · [Interface](#the-interface) ·
 [Network](#the-network) · [Virtual players](#virtual-players) ·
 [Self-update](#self-update-internals) · [Android](#android) ·
-[Windows](#windows) · [cgo](#cgo-ffmpeg-and-opus) ·
+[Windows](#windows) · [macOS](#macos) · [cgo](#cgo-ffmpeg-and-opus) ·
 [Testing](#testing-tools)
 
 ## Overview
@@ -231,10 +231,11 @@ never wait for the scanner.
   and `virtual_state`.
 - On Linux, the file is in `~/.local/share/multiplayer` (`$XDG_DATA_HOME`).
 - On Windows, it is in `%APPDATA%\multiplayer`.
+- On macOS, it is in `~/Library/Application Support/multiplayer`.
 - On Android, it is in the storage of the app.
 - `-db` sets another path.
 
-Code: `db/db.go`
+Code: `db/db.go`, `cmd/multiplayer/dbpath.go`
 
 ### Scanning
 
@@ -586,7 +587,40 @@ Code: `update/update.go`, `audio/output_android.go`, the `*_android.go` in
   stacks.
 - Windows has no backlight that the player can switch. Thus the display stays on.
 
-Code: `cmd/multiplayer/logout_windows.go`
+Code: `cmd/multiplayer/logout_file.go`
+
+## macOS
+
+`tools/build-mac.sh` builds the app on a Mac. `.github/workflows/macos.yml`
+builds it on a Mac of GitHub and adds it to each published release (see
+[building](building.md#macos-app)). **Nobody has tested the app on a Mac yet.**
+
+The code has no parts only for macOS. It uses the variants for "other"
+platforms (`output_other.go`, `mouse_other.go`, `lock_unix.go`).
+
+- **One universal program** is in `MultiPlayer.app`. The script builds FFmpeg,
+  opus and the program for arm64 and for amd64 separately, with the clang of
+  Apple (`-arch`). FFmpeg has no assembly. Then `lipo` joins the two programs.
+  The app needs macOS 12 or later, because Go 1.26 needs it.
+- **The database and the log are in `~/Library/Application Support/multiplayer`,
+  never in the bundle.** If the program writes into the bundle, the signature of
+  the bundle becomes incorrect. Also, `/Applications` is often not writable.
+- **The log goes to `multiplayer.log`, as on Windows.** An app that you start
+  from the Finder has no terminal. Thus stderr goes nowhere.
+- **There is no self-update.** `-self-update` is off on macOS by default, and the
+  build links no signing key into the program. If the program in the bundle
+  changes, the signature of the bundle becomes incorrect. Apple Silicon does not
+  start a program with an incorrect signature. An update for the Mac must
+  replace the full bundle and sign it again.
+- **The app has only an ad-hoc signature. Apple did not notarize it.** Thus
+  Gatekeeper refuses the first start of a downloaded copy.
+  [Building](building.md#macos-app) tells how to let it run.
+- **`Info.plist` contains `NSLocalNetworkUsageDescription`.** Since macOS 15, a
+  program must ask before it connects to the local network. The discovery and
+  the HTTP between the players need this connection.
+
+Code: `tools/build-mac.sh`, `cmd/multiplayer/dbpath.go`,
+`cmd/multiplayer/logout_file.go`
 
 ## cgo: FFmpeg and Opus
 

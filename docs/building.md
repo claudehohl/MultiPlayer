@@ -10,8 +10,10 @@ program needs cgo for two reasons:
 The build links these two libraries statically. Thus the program runs on any
 Linux without more libraries.
 
-You can build every target on one Linux machine. The scripts for Linux use
-Nix. You can also build the Windows and Linux programs on Windows.
+You can build every target except macOS on one Linux machine. The scripts for
+Linux use Nix. You can also build the Windows and Linux programs on Windows. You
+must build the Mac app on a Mac. If you do not have a Mac, GitHub can build it
+(see [macOS app](#macos-app)).
 
 | Target | On Linux (Nix) | On Windows | Result |
 |---|---|---|---|
@@ -20,6 +22,7 @@ Nix. You can also build the Windows and Linux programs on Windows.
 | Raspberry Pi (arm64) | `tools/build-pi.sh` | `tools\build-linux.ps1 -Arch arm64` | `dist/multiplayer-linux-arm64` |
 | Windows | `tools/build-exe.sh` | `tools\build-exe.ps1` | `dist/MultiPlayer.exe` |
 | Android (arm64) | `tools/build-android.sh` | – | `dist/MultiPlayer.apk` |
+| macOS (Intel and Apple Silicon) | – (on a Mac: `tools/build-mac.sh`) | – | `dist/MultiPlayer-mac.zip` |
 
 Each target needs its own FFmpeg and libopusfile. The first build of these
 libraries takes a few minutes. Later builds use them again from these folders:
@@ -28,6 +31,7 @@ libraries takes a few minutes. Later builds use them again from these folders:
   `deps/out-android`. Git ignores these folders.
 - On Windows: `multiplayer-build`, `multiplayer-linux` and
   `multiplayer-linux-arm64` in `%LOCALAPPDATA%`.
+- On macOS: `deps/mac-arm64` and `deps/mac-amd64`. Git ignores these folders.
 
 The scripts build the libraries if they are missing. Only
 `tools/install-dev.sh` does not do this (see the next section).
@@ -153,6 +157,48 @@ If you change the build scripts, know these pitfalls:
 - libtool fails if the project path contains a space. Thus `deps/build.sh` uses
   CMake and not autotools.
 
+## macOS app
+
+**Note:** Nobody has tested the Mac app on a Mac yet.
+
+`tools/build-mac.sh` builds `dist/MultiPlayer-mac.zip`. The zip contains
+`MultiPlayer.app`.
+
+- The program is universal. One file runs on Intel Macs and on Apple Silicon
+  Macs.
+- It needs macOS 12 or later.
+- The script runs on a Mac of each kind. It needs the Xcode Command Line Tools,
+  Go, cmake and pkg-config.
+- You cannot build the Mac app on Linux. Fyne needs the SDK of Apple, and you
+  can use this SDK only on Apple hardware.
+
+If you do not have a Mac, GitHub builds the app
+(`.github/workflows/macos.yml`). The workflow starts in two ways:
+
+- **Automatically, for each published release.** It builds the tag of the
+  release. Then it adds `MultiPlayer-mac.zip` to the release. This occurs
+  approximately 15 minutes after `tools/release.sh` stops.
+- **By hand.** On github.com, go to Actions → macOS → Run workflow. Or use
+  `gh workflow run macos.yml`. The workflow file must be on `main` on GitHub.
+  The workflow builds `main` and adds the zip to no release.
+
+In each case, the zip is also in the artifacts of the run for 30 days. GitHub
+puts it into a zip of its own.
+
+The app has only an ad-hoc signature. It has no Apple Developer ID, and Apple
+did not notarize it. Thus macOS refuses the first start of a downloaded copy.
+To let the app run, do one of these steps:
+
+- Open the app one time. Then go to System Settings → Privacy & Security and
+  click "Open Anyway".
+- In a terminal, run `xattr -dr com.apple.quarantine MultiPlayer.app`.
+
+To see the log during a test, start the app from a terminal:
+`MultiPlayer.app/Contents/MacOS/multiplayer`. The log also goes to
+`~/Library/Application Support/multiplayer/multiplayer.log`, next to the
+database. The app has no signing key for updates and no self-update (see
+[architecture](architecture.md#macos)).
+
 ## Android
 
 `tools/build-android.sh` builds `dist/MultiPlayer.apk`. The script does these
@@ -191,7 +237,8 @@ bin/sign-update -pub        # its public half
 1. `-key FILE`
 2. `$MP_UPDATE_KEY`
 3. `multiplayer/update.key` in the user's config folder. This folder is
-   `~/.config` on Linux and `%APPDATA%` on Windows.
+   `~/.config` on Linux, `%APPDATA%` on Windows and
+   `~/Library/Application Support` on macOS.
 
 The build scripts for Linux, the Pi and Windows use the key twice:
 
@@ -210,6 +257,10 @@ does not build them. The release contains these files:
 - the APK
 - the Pi, Linux and Windows programs with their `.sig` files
 - `MultiPlayer.json`, which the Android app reads to offer an update
+
+The release does not contain the Mac app. When the release is published,
+GitHub builds the Mac app and adds `MultiPlayer-mac.zip` to the release. This
+occurs approximately 15 minutes later (see [macOS app](#macos-app)).
 
 The script needs `gh`. Log in to GitHub with `gh` before you start.
 

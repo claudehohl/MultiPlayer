@@ -1,0 +1,70 @@
+# Builds MultiPlayer.app (one universal program for Intel and Apple Silicon)
+# on one of GitHub's Macs, for those without a Mac of their own. It does
+# what tools/build-mac.sh does on any Mac.
+#
+# Started in two ways:
+#  - by itself when a release is published (tools/release.sh publishes the
+#    draft once its files are in): it builds that release's tag and adds
+#    MultiPlayer-mac.zip to the release, some 15 minutes after the other
+#    files. The zip needs no .sig: the Mac app does not update itself.
+#    Publishing a draft counts as "published"; making the draft does not.
+#  - by hand, for trying: on github.com under Actions -> macOS -> Run
+#    workflow, or with `gh workflow run macos.yml`. Builds main and adds
+#    the zip to no release.
+# Either way the zip is also kept 30 days under the run's artifacts (GitHub
+# wraps it in a zip of its own), so a failed upload loses nothing.
+name: macOS
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+# write: gh release upload adds the zip to the release.
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # Apple Silicon. Its clang builds the Intel half as well.
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      # On a release this checks out the release's tag.
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      # cmake comes with the runner; pkg-config may not.
+      - name: Tools
+        run: command -v pkg-config >/dev/null || brew install pkgconf
+
+      # FFmpeg and opus for both architectures take most of the time: kept
+      # between runs until deps/build.sh or tools/build-mac.sh changes.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            deps/mac-arm64
+            deps/mac-amd64
+          key: mac-deps-${{ hashFiles('deps/build.sh', 'tools/build-mac.sh') }}
+
+      - name: Build
+        run: tools/build-mac.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MultiPlayer-mac
+          path: dist/MultiPlayer-mac.zip
+          retention-days: 30
+
+      # --clobber: running the job again for the same release replaces the
+      # zip instead of failing. The tag comes in through the environment,
+      # never pasted into the script.
+      - name: Add to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/MultiPlayer-mac.zip --clobber
