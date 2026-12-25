@@ -8,15 +8,26 @@
 #    MultiPlayer-mac.zip to the release, some 15 minutes after the other
 #    files. The zip needs no .sig: the Mac app does not update itself.
 #    Publishing a draft counts as "published"; making the draft does not.
-#  - by hand, for trying: on github.com under Actions -> macOS -> Run
-#    workflow, or with `gh workflow run macos.yml`. Builds main and adds
-#    the zip to no release.
+#  - by hand: on github.com under Actions -> macOS -> Run workflow, or with
+#    `gh workflow run macos.yml`. Builds the branch chosen there (main by
+#    default). With the input `release` empty, the zip goes to no release.
+#    With the tag of a published release in it (`-f release=v1.0.2`), the
+#    zip is added to that release. This is for releases published before
+#    this workflow existed: their publishing started nothing, and their
+#    tags have no tools/build-mac.sh, so the workflow builds the branch and
+#    only uploads to the release. The zip then holds a newer program than
+#    the release's other files.
 # Either way the zip is also kept 30 days under the run's artifacts (GitHub
 # wraps it in a zip of its own), so a failed upload loses nothing.
 name: macOS
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Tag of a published release to add the zip to (empty: add it to no release)"
+        required: false
+        default: ""
   release:
     types: [published]
 
@@ -30,7 +41,8 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 45
     steps:
-      # On a release this checks out the release's tag.
+      # On a release this checks out the release's tag; by hand, the branch
+      # chosen in the form, never the tag in `release` (see the top).
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
@@ -61,10 +73,10 @@ jobs:
 
       # --clobber: running the job again for the same release replaces the
       # zip instead of failing. The tag comes in through the environment,
-      # never pasted into the script.
+      # never pasted into the script: the input `release` is free text.
       - name: Add to the release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.release != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.release }}
         run: gh release upload "$TAG" dist/MultiPlayer-mac.zip --clobber

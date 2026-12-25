@@ -180,7 +180,14 @@ If you do not have a Mac, GitHub builds the app
   approximately 15 minutes after `tools/release.sh` stops.
 - **By hand.** On github.com, go to Actions → macOS → Run workflow. Or use
   `gh workflow run macos.yml`. The workflow file must be on `main` on GitHub.
-  The workflow builds `main` and adds the zip to no release.
+  The workflow builds the branch that you select.
+  - If the field `release` is empty, the workflow adds the zip to no release.
+  - If you write the tag of a published release into the field `release`, the
+    workflow adds the zip to this release. Use this for a release that was
+    published before the workflow existed, for example
+    `gh workflow run macos.yml -f release=v1.0.2`. The workflow does not build
+    the tag. It builds the selected branch, because old tags do not contain
+    `tools/build-mac.sh`.
 
 In each case, the zip is also in the artifacts of the run for 30 days. GitHub
 puts it into a zip of its own.
