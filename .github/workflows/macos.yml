@@ -43,7 +43,28 @@ jobs:
     steps:
       # On a release this checks out the release's tag; by hand, the branch
       # chosen in the form, never the tag in `release` (see the top).
-      - uses: actions/checkout@v4
+      # github.sha is that commit in both cases.
+      #
+      # Not actions/checkout: this repository uses SHA-256 object ids (64 hex
+      # digits). actions/checkout makes its repository with a plain
+      # `git init`, which is SHA-1, and such a repository takes a 64-digit id
+      # for a ref name: the first run on 25.12.2026 failed with "couldn't
+      # find remote ref 35e27a04...". `git init --object-format=sha256` fixes
+      # that. The token goes in as a header, as actions/checkout does it, so
+      # a private copy of the repository works as well; the values come in
+      # through the environment, never pasted into the script.
+      - name: Checkout
+        env:
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+          SHA: ${{ github.sha }}
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+            fetch -q --depth=1 "$REPO" "$SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
 
       - uses: actions/setup-go@v5
         with:
