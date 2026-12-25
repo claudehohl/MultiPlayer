@@ -95,9 +95,13 @@ jobs:
       # --clobber: running the job again for the same release replaces the
       # zip instead of failing. The tag comes in through the environment,
       # never pasted into the script: the input `release` is free text.
+      # GH_REPO: gh takes the repository from the git remote, and the
+      # checkout above adds none; without it the upload failed on
+      # 25.12.2026 after a good build.
       - name: Add to the release
         if: github.event_name == 'release' || inputs.release != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name || inputs.release }}
         run: gh release upload "$TAG" dist/MultiPlayer-mac.zip --clobber
