@@ -3,7 +3,8 @@
 [Playing](#playing) · [Search and the Walze](#search-and-the-walze) ·
 [Sources](#sources) · [Other players](#other-players) ·
 [Virtual players](#virtual-players) · [Mouse on the Pi](#mouse-on-the-pi) ·
-[Desktop](#desktop) · [Android](#android) · [Options](#options)
+[Desktop](#desktop) · [macOS](#macos) · [Android](#android) ·
+[Options](#options)
 
 ## Playing
 
@@ -79,11 +80,27 @@ With `-grab-mouse`, a mouse controls the player. The screen shows no pointer.
 
 ## Desktop
 
-- `deploy/desktop/install.sh` adds "Open with → MultiPlayer". Build the program
-  first (see [building](building.md)).
+- On Linux, `deploy/desktop/install.sh` adds "Open with → MultiPlayer". Build the
+  program first (see [building](building.md)).
 - To add songs or folders to the end of the Walze, drop them onto the window.
 - On the Playing tab, right-click for the next song. Use the wheel to set the
   volume.
+
+## macOS
+
+- Download `MultiPlayer-mac.zip` from the
+  [latest release](https://github.com/claudehohl/MultiPlayer/releases/latest).
+  Unzip it. Move `MultiPlayer.app` to the Applications folder.
+- Apple did not notarize the app. Thus macOS blocks the first start. Do one of
+  these steps:
+  - Go to System Settings → Privacy & Security. Click "Open Anyway".
+  - In a terminal, run `xattr -dr com.apple.quarantine MultiPlayer.app`.
+- When the app asks to find devices on the local network, allow it. Without this
+  permission, the app does not find the other players.
+- The app does not update itself. To update it, replace `MultiPlayer.app` by
+  hand.
+- To see the log, start `MultiPlayer.app/Contents/MacOS/multiplayer` in a
+  terminal.
 
 ## Android
 
@@ -108,4 +125,6 @@ With `-grab-mouse`, a mouse controls the player. The screen shows no pointer.
 | `-version` | Prints the version |
 
 The database is `~/.local/share/multiplayer/multiplayer.db`. On Windows, it is
-`%APPDATA%\multiplayer\multiplayer.db`, and the log is next to it.
+`%APPDATA%\multiplayer\multiplayer.db`. On macOS, it is
+`~/Library/Application Support/multiplayer/multiplayer.db`. On Windows and
+macOS, the log is next to it.

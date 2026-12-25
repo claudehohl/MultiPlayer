@@ -159,8 +159,6 @@ If you change the build scripts, know these pitfalls:
 
 ## macOS app
 
-**Note:** Nobody has tested the Mac app on a Mac yet.
-
 `tools/build-mac.sh` builds `dist/MultiPlayer-mac.zip`. The zip contains
 `MultiPlayer.app`.
 
@@ -334,7 +332,8 @@ To freeze a test player, use `kill -STOP`. To thaw it, use `kill -CONT`.
 ## Debugging a running player
 
 - `GET /api/debug/log` gives the last 2 MB of the log. It works only on
-  Windows, where there is no console.
+  Windows and macOS. There, the log goes to a file, because the program has no
+  console.
 - `GET /api/debug/stacks` gives the stack of every goroutine.
 - `GET /api/debug/net` shows what the discovery sees and does.
 - `GET /api/virtual/{id}/member` shows the state of a player in a virtual

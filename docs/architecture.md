@@ -20,7 +20,7 @@ See also: [building](building.md), [self-update](self-update.md) for users, and
 ## Overview
 
 MultiPlayer is one Go program with a Fyne interface. It is the same program on a
-Raspberry Pi, on Linux and Windows desktops and on Android.
+Raspberry Pi, on Linux, Windows and macOS desktops and on Android.
 
 <img src="../media/overview.svg" alt="A scan in the background reads the sources into SQLite. The interface shows the library from there. The player uses the Walze to decide what plays. A song goes from its source through the stream, 30 seconds ahead, the decoder and the engine to the speaker. Players share music, commands, the plans of virtual players and updates over the home network, by beacon and HTTP on port 47100.">
 
@@ -363,7 +363,7 @@ pairing. The server refuses these requests:
 | `GET /api/virtual/{id}/member` | How this member stands, for debugging |
 | `GET /api/update`, `/api/update.sig` | The program offered as an update, and its signature |
 | `GET /api/debug/net` | What the discovery sees |
-| `GET /api/debug/stacks`, `/api/debug/log` | Every goroutine's stack; the end of the log (Windows) |
+| `GET /api/debug/stacks`, `/api/debug/log` | Every goroutine's stack; the end of the log (Windows and macOS) |
 
 Code: `netapi/server.go`, `netapi/control.go`
 
@@ -518,8 +518,8 @@ Code: `virtual/arbiter.go`
 
 ## Self-update internals
 
-The self-update is on by default on Linux and Windows. There is no server and no
-polling. The beacon says which signed program a player has.
+The self-update is on by default on Linux and Windows. It is off on macOS (see
+[macOS](#macos)). There is no server and no polling. The beacon says which signed program a player has.
 
 <img src="../media/update.svg" alt="You put a new signed build on one Pi by hand. The beacon offers it. The next Pi fetches it, checks the signature and starts it once. It passes the build on before it installs it. After 5 minutes of quiet, it installs the build on trial. If the build crashes three times, the fourth start puts the old one back.">
 
@@ -593,7 +593,7 @@ Code: `cmd/multiplayer/logout_file.go`
 
 `tools/build-mac.sh` builds the app on a Mac. `.github/workflows/macos.yml`
 builds it on a Mac of GitHub and adds it to each published release (see
-[building](building.md#macos-app)). **Nobody has tested the app on a Mac yet.**
+[building](building.md#macos-app)).
 
 The code has no parts only for macOS. It uses the variants for "other"
 platforms (`output_other.go`, `mouse_other.go`, `lock_unix.go`).

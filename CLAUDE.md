@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 MultiPlayer is a music player for a touch screen. The main target is a
-Raspberry Pi in a kitchen, where it replaces Kodi. It also runs on Linux and
-Windows desktops and on Android. It uses Go and Fyne, with one binary per
+Raspberry Pi in a kitchen, where it replaces Kodi. It also runs on Linux,
+Windows and macOS desktops and on Android. It uses Go and Fyne, with one binary per
 platform.
 
 ## Where things are explained

@@ -3,7 +3,7 @@
 ### Play music across every device in your home – in sync
 
 MultiPlayer plays your music from local folders and network shares on
-Raspberry Pi, Linux, Windows and Android. Players on the same network find
+Raspberry Pi, Linux, Windows, macOS and Android. Players on the same network find
 each other by themselves. **Every player is a source and a remote:** it shares
 its music with the others and can steer them. Several players can join into a
 **virtual player** that plays one queue in sync on all of them.
@@ -18,7 +18,7 @@ its music with the others and can steer them. Several players can join into a
   and can be steered from any other.
 - **Virtual players** – combine several players into one player and play the
   same song in sync.
-- **Runs everywhere** – Raspberry Pi, Linux, Windows and Android.
+- **Runs everywhere** – Raspberry Pi, Linux, Windows, macOS and Android.
 - **Many sources and formats** – local folders and network shares; MP3, FLAC,
   WAV, Opus, Ogg, M4A, APE, WMA and MPC.
 - **Internet radio** – MP3, AAC and Ogg streams, with the titles the station
@@ -58,10 +58,15 @@ Download the program from the
 - **Linux desktop:** `multiplayer-linux-amd64`. It needs libGL, libasound and
   libwayland-client.
 - **Windows:** `MultiPlayer.exe`.
+- **macOS:** `MultiPlayer-mac.zip`. It contains `MultiPlayer.app` for Intel and
+  Apple Silicon Macs, macOS 12 or later. Apple did not notarize the app. Thus
+  macOS blocks the first start. To let it run, go to System Settings → Privacy &
+  Security and click "Open Anyway". When the app asks for the local network,
+  allow it. The Mac app does not update itself.
 - **Android:** `MultiPlayer.apk`. The app offers new releases by itself.
 
 Put the `.sig` file of the program next to it. The automatic updates need this
-file.
+file. The APK and the Mac app have no `.sig` file.
 
 Open **TCP and UDP 47100** in the firewall. The players need these ports to find
 each other.
@@ -86,7 +91,8 @@ options. [Self-update](docs/self-update.md) explains how new versions spread.
 
 MultiPlayer is a Go program that uses cgo. The interface uses Fyne. The build
 links FFmpeg and libopusfile statically. With Nix, the scripts in `tools/` build
-every target on Linux. There are also scripts for Windows. See
+every target except macOS on Linux. There are also scripts for Windows. The Mac
+app is built on a Mac, or by GitHub for each release. See
 [building](docs/building.md).
 
 ---
