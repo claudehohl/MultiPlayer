@@ -24,4 +24,4 @@ drag() {
 # Places on the 800x480 screen.
 TAB_PLAYING="52 27"; TAB_SEARCH="160 27"; TAB_SOURCES="270 27"
 TARGET="390 27"          # the button naming the player played on ("Play on")
-PLAY="400 335"; NEXT="655 335"
+PLAY="400 407"; NEXT="655 407"

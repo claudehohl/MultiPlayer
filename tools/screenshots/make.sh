@@ -55,7 +55,7 @@ click $TAB_SEARCH
 drag 330 270 650 380; drag 330 336 650 400; drag 330 400 650 410
 click $TAB_PLAYING
 click $PLAY; click $NEXT
-click 330 448                     # into the position bar
+click 330 302                     # into the position bar
 
 click $TAB_SEARCH
 click 330 270; click 330 204      # the album Harbour Lights
@@ -74,9 +74,8 @@ drag 330 402 650 380; drag 330 336 650 400
 click $TAB_PLAYING
 click $PLAY; sleep 4
 # The bar runs from x=18 to 782. Desert Radio is 3:29 long, and about 4 s
-# pass between the tap and the picture: 442 shows 2:00, with the knob in
-# the middle of the pause button instead of on its edge.
-click 442 448; sleep 3
+# pass between the tap and the picture: 442 shows 2:00.
+click 442 302; sleep 3
 shot party
 
 # --- "Play on" with Party chosen, so Party is the yellow one.

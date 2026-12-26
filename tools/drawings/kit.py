@@ -1,5 +1,6 @@
 # kit.py - what the drawings share: colours, the interface's icons, and a
 # Drawing that turns movements into CSS keyframes. See make.py.
+import random
 from xml.sax.saxutils import escape
 
 BG, SURF, RAISED = '#111315', '#1b1e22', '#262a30'
@@ -110,7 +111,55 @@ def captions(d, x, y, items, fade=.25):
 
 # The panel's own colours (internal/ui/theme.go), where they differ from the
 # ones above.
-APPDIM, PETROL, SEP = '#80868f', '#174a55', '#2a2e33'
+APPDIM, PETROL, SEP, WAVE = '#80868f', '#174a55', '#2a2e33', '#5a6069'
+
+
+def loudness(song, n):
+    """A made-up waveform of n columns, 0..1. The song's name seeds it: the
+    same song looks the same in every drawing and in every run. Parts of
+    different loudness, with beats on top, quiet at both ends."""
+    r = random.Random(song)
+    parts = [r.uniform(.45, .85) for _ in range(9)]
+    out = []
+    for i in range(n):
+        u = i / (n - 1)
+        k = u * (len(parts) - 1)
+        j = min(int(k), len(parts) - 2)
+        v = parts[j] + (parts[j + 1] - parts[j]) * (k - j) + r.uniform(-.2, .15)
+        out.append(max(.05, min(1, v * min(1, .25 + u * 14, .1 + (1 - u) * 14))))
+    return out
+
+
+def seekbar(d, x, y, w, track, song=None, plain=None, wave=None):
+    """The bar of the Playing tab (internal/ui/bar.go), y its middle. track
+    is (second, 0..1). With a song it is the song's waveform, without one the
+    plain bar with its knob. plain and wave are classes that say when each is
+    seen, for a drawing that shows one turn into the other.
+
+    The waveform is a grey and an amber strip behind a sheet in the colour of
+    the background, with a hole for each column. So only one rectangle moves,
+    and not a hundred columns."""
+    grow = d.animate(transform=[(t, 'scale(%.4f,1)' % v) for t, v in track])
+    if plain or not song:
+        d.add('<g transform="translate(%s,%s)"%s><rect y="-6" width="%s" height="12" rx="6" fill="%s"/>'
+              '<rect y="-6" width="%s" height="12" rx="3" fill="%s" class="%s"/><circle r="18" fill="%s" class="%s"/></g>' % (
+                  num(x), num(y), ' class="%s"' % plain if plain else '', num(w), RAISED, num(w), AMBER, grow,
+                  AMBER, d.animate(transform=[(t, 'translate(%spx,0px)' % num(v * w)) for t, v in track])))
+    if not song:
+        return
+    # layoutWave: columns of 4 with gaps of 2, 70 % of each above the line.
+    n = int((w + 2) / 6)
+    step, full, line = (w + 2) / n, 56, -28 + 56 * .7
+    holes = ''
+    for i, v in enumerate(loudness(song, n)):
+        h = max(3, full * v)
+        holes += 'M%s,%sh%sv%sh-%sz' % (num(round(step * i, 1)), num(round(line - h * .7, 1)), num(round(step - 2, 1)),
+                                       num(round(h, 1)), num(round(step - 2, 1)))
+    d.add('<g transform="translate(%s,%s)"%s><rect y="-29" width="%s" height="58" fill="%s"/>'
+          '<rect y="-29" width="%s" height="58" fill="%s" class="%s"/>'
+          '<path d="M-2,-31h%sv62h-%sz%s" fill="%s" fill-rule="evenodd"/></g>' % (
+              num(x), num(y), ' class="%s"' % wave if wave else '', num(w), WAVE, num(w), AMBER, grow,
+              num(w + 4), num(w + 4), holes, BG))
 
 # The interface's icons, from Fyne's theme (24 x 24, the gear 20 x 20).
 ICONS = {

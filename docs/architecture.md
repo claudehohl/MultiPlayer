@@ -113,6 +113,9 @@ Code: `audio/silence.go`
 
 The bar of the Playing tab shows the waveform of the song. It has 400 points
 (`audio.WavePoints`). Each point is the loudness (RMS) of its part of the file.
+The bar is directly below the time and above the buttons. The gap between the bar
+and the buttons has the same size in every window (`transportGap`). Do not make it
+smaller. If it is too small, a finger that misses a button moves the song.
 
 - **Only the owner of a song makes its waveform.** Other players ask the owner
   (`GET /api/wave`). Thus a song does not go over the WLAN one more time.
@@ -320,6 +323,10 @@ Code: `ui/zoom*.go`, `ui/do.go`, `cmd/multiplayer/crash.go`
   thickness. Use `listPitch()`.
 - `DoubleTappable` delays `Tapped` by 300 ms. Thus folder rows and song rows are
   different types.
+- The driver gives a drag to the `Draggable` that is below the pointer when the
+  pointer moves. It does not matter where the button went down. Thus a widget must
+  remember that the press was on it (`bar.press`). Without this, the song jumped
+  when the pointer moved across the bar with the button down.
 - The driver gives a drag to the innermost `Draggable`. Thus library rows must
   forward vertical drags to their list. On a row of the Walze, you can drag only
   the grip.

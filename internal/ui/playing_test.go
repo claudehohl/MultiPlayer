@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
 )
@@ -50,9 +51,26 @@ func TestPlayingFitsThePi(t *testing.T) {
 	if !p.title.Visible() || !p.clock.Visible() {
 		t.Errorf("title shown %v, time shown %v; want both", p.title.Visible(), p.clock.Visible())
 	}
+	below := func() {
+		t.Helper()
+		buttons := p.column.Objects[len(p.column.Objects)-1]
+		if y := p.clock.Position().Y + p.clock.Size().Height; p.seek.Position().Y != y {
+			t.Errorf("the bar is at %v, the time ends at %v", p.seek.Position().Y, y)
+		}
+		// The same in every window. Less, and a finger that misses a button
+		// makes the song jump.
+		if gap := buttons.Position().Y - p.seek.Position().Y - p.seek.Size().Height; gap < transportGap-1 || gap > transportGap+1 {
+			t.Errorf("%v between the bar and the buttons, want %v", gap, transportGap)
+		}
+		if end := buttons.Position().Y + buttons.Size().Height; end > p.column.Size().Height {
+			t.Errorf("the buttons end at %v of %v", end, p.column.Size().Height)
+		}
+	}
+	below()
 	// With room for everything, everything is shown.
 	p.root.Resize(fyne.NewSize(800, 1000))
 	p.column.Refresh()
+	below()
 	for _, l := range []*widget.Label{p.artist, p.title, p.clock, p.members} {
 		if !l.Visible() {
 			t.Errorf("%q hidden with room for it", l.Text)
@@ -154,6 +172,8 @@ func TestBarWave(t *testing.T) {
 	if loud < 50 || loud > 64 || b.cols[0].Size().Height > 5 {
 		t.Errorf("loud column %v, silent one %v", loud, b.cols[0].Size().Height)
 	}
+	b.TouchDown(nil)
+	b.TouchUp(nil)
 	b.Tapped(&fyne.PointEvent{Position: fyne.NewPos(400, 10)})
 	if got != 0.5 {
 		t.Errorf("a tap in the middle seeks to %v", got)
@@ -176,4 +196,66 @@ func TestBarWave(t *testing.T) {
 	if n, _ := shown(); n != 0 || !b.track.Visible() || !b.knob.Visible() {
 		t.Errorf("%d columns shown without a waveform", n)
 	}
+}
+
+// Fyne hands a drag to the bar as soon as the pointer is over it, wherever the
+// button went down. Only a press on the bar itself may move it.
+func TestBarWantsThePress(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	got := -1.0
+	b := newBar(false, 64, func(f float64) { got = f })
+	test.WidgetRenderer(b)
+	b.Resize(fyne.NewSize(800, 64))
+	b.set(0.1, true)
+	drag := func() { b.Dragged(&fyne.DragEvent{PointEvent: fyne.PointEvent{Position: fyne.NewPos(400, 10)}}) }
+	left := &desktop.MouseEvent{Button: desktop.MouseButtonPrimary}
+	still := func(what string) {
+		t.Helper()
+		if got != -1 || b.value != 0.1 {
+			t.Fatalf("%s moved the bar to %v and called %v", what, b.value, got)
+		}
+	}
+
+	drag()
+	b.MouseUp(left)
+	b.DragEnd()
+	still("a press elsewhere, moved across the bar,")
+	b.MouseUp(left)
+	b.Tapped(&fyne.PointEvent{Position: fyne.NewPos(400, 10)})
+	still("a press elsewhere, lifted on the bar,")
+	b.MouseDown(&desktop.MouseEvent{Button: desktop.MouseButtonTertiary})
+	drag()
+	b.DragEnd()
+	still("the middle button")
+	b.TouchDown(nil)
+	b.TouchCancel(nil)
+	drag()
+	b.DragEnd()
+	still("a finger that left the bar before it dragged")
+
+	// The bar's own press, mouse and finger. The finger may leave the bar,
+	// and the phone tells of no TouchUp after a drag.
+	b.MouseDown(left)
+	drag()
+	b.MouseUp(left)
+	b.DragEnd()
+	if got != 0.5 {
+		t.Errorf("a drag with the mouse seeks to %v", got)
+	}
+	got = -1
+	b.TouchDown(nil)
+	drag()
+	b.TouchCancel(nil)
+	drag()
+	b.DragEnd()
+	if got != 0.5 {
+		t.Errorf("a drag with a finger seeks to %v", got)
+	}
+	// Nothing of it is left for the next press.
+	b.set(0.1, true)
+	got = -1
+	drag()
+	b.DragEnd()
+	still("a press elsewhere, after a drag on the bar,")
 }

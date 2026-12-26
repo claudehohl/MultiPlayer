@@ -207,6 +207,7 @@ def together():
     leave the party when its own song is played, and come back with the next
     press that changes what the party plays - here the jump in the song."""
     LOOP, LENGTH = 24, 209                   # Desert Radio is 3:29 long
+    WAVED = 2                                # the waveform is made
     PHONETAP = 4                             # all jump
     OPEN1, OWN, PLAY = 7, 9, 10.5            # "Play on", Laptop, its play button
     OPEN2, PARTY, BACK = 16, 18, 21          # "Play on", Party, the jump
@@ -214,7 +215,7 @@ def together():
     # to where the loop begins, so it has no seam: 2:00 at 21 s is 2:03 at 0.
     runs = [(0, 123), (PHONETAP, 48), (BACK, 120)]
     OWNLENGTH, OWNSPOT = 176, 72             # the laptop's own song, Blue Hour
-    d = Drawing('together', 1000, 660, LOOP, 1.5,
+    d = Drawing('together', 1000, 660, LOOP, 3,
                 'The virtual player Party on a laptop, a Raspberry Pi with a touch display and a '
                 'phone: all three play the same second of the same song, and a tap on the '
                 'position bar of one moves all three. The laptop plays a song of its own for a '
@@ -251,6 +252,10 @@ def together():
     # Who plays the party, as the interface says it. The laptop is away while
     # its own song plays.
     here, away = during((0, PLAY), (BACK, LOOP)), during((PLAY, BACK))
+    # The party's song is played for the first time: the plain bar, until its
+    # waveform is made. The loop ends with the plain bar again.
+    waved = [(WAVED, 0), (WAVED + .6, 1), (LOOP - .6, 1), (LOOP, 0)]
+    wave, plain = d.animate(opacity=waved), d.animate(opacity=[(t, 1 - v) for t, v in waved])
 
     def playing(w, h, own=False):
         """The Playing tab on a screen of w x h, in the sizes of the kitchen
@@ -279,15 +284,15 @@ def together():
         a('<rect x="%d" y="%d" width="%s" height="12" rx="6" fill="%s"/>' % (v0, vy - 6, num((v1 - v0) * .8), INK))
         a('<rect y="%d" width="%d" height="1" fill="%s"/>' % (top, w, SEP))
 
-        # The lines and the buttons, with the room left over shared out. The
+        # The lines and the buttons, with the room left over above and below. The
         # line of the players gives way where the screen is low (the Pi).
         room = h - top - 1 - 64
         lines = ([('Sofia Brandt Trio', 26, 60), ('Blue Hour', 36, 73)] if own else
                  [('Paloma Reyes', 26, 60), ('Desert Radio', 36, 73)]) + [(None, 30, 65)]
         if not own and sum(l[2] for l in lines) + 51 + 110 + 18 <= room:
-            lines.append(('', 20, 51))
-        gap = (room - 110 - sum(l[2] for l in lines)) / 3
-        y = top + 1 + gap
+            lines.insert(2, ('', 20, 51))    # above the time, which stays with the bar
+        gap = 18                                 # transportGap
+        y = top + 1 + (room - 110 - gap - sum(l[2] for l in lines)) / 2
         for s, size, lh in lines:
             base = y + lh / 2 + size * .36
             if s is None:
@@ -300,30 +305,30 @@ def together():
             else:
                 a(text(w / 2, base, s, size, INK if size == 36 else APPDIM, 700 if size == 36 else 400, 'middle'))
             y += lh
-        y += gap
+        by, bw = y + 32, w - 36                  # the bar, close under the time
+        y += 64 + gap
         side = min(200, (w - 64) / 3.4)
         x = (w - 3.4 * side - 32) / 2
-        for name, bw, size in (('prev', side, 64), ('pause', side * 1.4, 72), ('next', side, 64)):
+        for name, wide, size in (('prev', side, 64), ('pause', side * 1.4, 72), ('next', side, 64)):
             a('<rect x="%s" y="%s" width="%s" height="110" rx="8" fill="%s"/>' % (
-                num(x), num(y), num(bw), AMBER if name == 'pause' else RAISED))
+                num(x), num(y), num(wide), AMBER if name == 'pause' else RAISED))
             if own and name == 'pause':
-                a('<g class="%s">%s</g>' % (during((0, PLAY)), icon('play', x + bw / 2, y + 55, size)))
-                a('<g class="%s">%s</g>' % (during((PLAY, LOOP)), icon(name, x + bw / 2, y + 55, size)))
+                a('<g class="%s">%s</g>' % (during((0, PLAY)), icon('play', x + wide / 2, y + 55, size)))
+                a('<g class="%s">%s</g>' % (during((PLAY, LOOP)), icon(name, x + wide / 2, y + 55, size)))
             else:
-                a(icon(name, x + bw / 2, y + 55, size))
-            x += bw + 16
+                a(icon(name, x + wide / 2, y + 55, size))
+            x += wide + 16
 
         def track(value):
             if not own:
                 return along(value)
             return [(PLAY, value(OWNSPOT / OWNLENGTH)), (PARTY, value((OWNSPOT + PARTY - PLAY) / OWNLENGTH))]
 
-        by, bw = h - 32, w - 36
-        a('<rect x="18" y="%d" width="%d" height="12" rx="6" fill="%s"/>' % (by - 6, bw, RAISED))
-        a('<g transform="translate(18,%d)"><rect y="-6" width="%d" height="12" rx="3" fill="%s" class="%s"/>'
-          '<circle r="18" fill="%s" class="%s"/></g>' % (
-              by, bw, AMBER, d.animate(transform=track(lambda p: 'scale(%.4f,1)' % p)),
-              AMBER, d.animate(transform=track(lambda p: 'translate(%spx,0px)' % num(p * bw)))))
+        # The laptop's own song has been played before: its waveform is there.
+        if own:
+            seekbar(d, 18, by, bw, track(lambda p: p), 'Blue Hour')
+        else:
+            seekbar(d, 18, by, bw, track(lambda p: p), 'Desert Radio', plain, wave)
         return lambda pos: (18 + bw * pos / LENGTH, by)
 
     def chooser(w, h, chosen):
@@ -451,7 +456,7 @@ def together():
 
     finger(PHONETAP, *phone(48))
     px = lambda x, y: (44 + x * .46, 40 + y * .46)       # on the laptop's screen
-    mouse([(OPEN1, *px(395, 30)), (OWN, *px(560, 175)), (PLAY, *px(520, 430)),
+    mouse([(OPEN1, *px(395, 30)), (OWN, *px(560, 175)), (PLAY, *px(520, 490)),
            (OPEN2, *px(400, 30)), (PARTY, *px(480, 392)), (BACK, *laptop(120))])
     return d
 

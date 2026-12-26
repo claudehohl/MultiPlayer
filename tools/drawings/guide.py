@@ -116,14 +116,6 @@ def button(x, y, w, h, name, size, on=False):
     return rect(x, y, w, h, AMBER if on else RAISED, 8) + icon(name, x + w / 2, y + h / 2, size)
 
 
-def bar(d, x, y, w, track):
-    """The position bar; track is (second, 0..1)."""
-    d.add(rect(x, y - 6, w, 12, RAISED))
-    d.add('<g transform="translate(%s,%s)"><rect y="-6" width="%s" height="12" rx="3" fill="%s" class="%s"/><circle r="18" fill="%s" class="%s"/></g>' % (
-        num(x), num(y), num(w), AMBER, d.animate(transform=[(t, 'scale(%.4f,1)' % v) for t, v in track]),
-        AMBER, d.animate(transform=[(t, at(v * w, 0)) for t, v in track])))
-
-
 def clock(d, x, y, size, pos, length, spans):
     """The time played, one text per second shown. pos(t) is the song's
     second at t, spans the parts of the loop it is shown in."""
@@ -146,7 +138,7 @@ def clock(d, x, y, size, pos, length, spans):
 # ---------------------------------------------------------------- Playing
 
 def playing():
-    TAP, PREV, HOLD, FAST, OFF, NEXT, VOL, LOOP = 2, 7, 11.4, 12.4, 15.4, 19, 23, 27
+    WAVED, TAP, PREV, HOLD, FAST, OFF, NEXT, VOL, LOOP = .9, 2, 7, 11.4, 12.4, 15.4, 19, 23, 27
     d = board('playing', LOOP, 3, 'The Playing tab: a tap on the position bar jumps, previous goes back to the '
               'start of the song, next held down spins it faster, a tap on next plays the next song, and the '
               'slider at the top sets the volume.')
@@ -174,32 +166,38 @@ def playing():
     volume(d, 541, 770, 26, [(0, .8), (VOL, .8), (VOL + .9, .35), (VOL + 1.3, .35), (VOL + 2.2, .8)])
     one, two = during(d, (0, NEXT)), during(d, (NEXT, LOOP))
     for cls, artist, title in ((one, 'Paloma Reyes', 'Desert Radio'), (two, 'Marla Venn', 'Paper Boats')):
-        group(d, cls, text(400, 112, artist, 26, APPDIM, 400, 'middle'), text(400, 182, title, 36, INK, 700, 'middle'))
-    clock(d, 400, 244, 30, pos, A, [(0, NEXT)])
-    clock(d, 400, 244, 30, pos, B, [(NEXT, LOOP)])
-    d.add(button(44, 281, 200, 110, 'prev', 64) + button(260, 281, 280, 110, 'pause', 72, True)
-          + button(556, 281, 200, 110, 'next', 64))
+        group(d, cls, text(400, 114, artist, 26, APPDIM, 400, 'middle'), text(400, 184, title, 36, INK, 700, 'middle'))
+    clock(d, 400, 246, 30, pos, A, [(0, NEXT)])
+    clock(d, 400, 246, 30, pos, B, [(NEXT, LOOP)])
+    d.add(button(44, 352, 200, 110, 'prev', 64) + button(260, 352, 280, 110, 'pause', 72, True)
+          + button(556, 352, 200, 110, 'next', 64))
     # A press shows on the button.
     for x, t0, t1 in ((44, PREV, PREV + .3), (556, HOLD, OFF), (556, NEXT, NEXT + .3)):
-        group(d, during(d, (t0, t1)), rect(x, 281, 200, 110, '#fff', 8, ' fill-opacity=".2"'))
+        group(d, during(d, (t0, t1)), rect(x, 352, 200, 110, '#fff', 8, ' fill-opacity=".2"'))
     ts = [0, TAP, TAP + .12, PREV, PREV + .12, HOLD] + [HOLD + .4 * i for i in range(1, 10)] + [OFF, NEXT, NEXT + .12, LOOP]
     track = [(t, pos(t - .02 if t in (TAP, PREV, NEXT) else t) / (A if t <= NEXT else B)) for t in ts]
-    bar(d, 18, 448, 764, track)
+    # The waveform of a song played for the first time comes a moment later.
+    # That of the next song is made ahead, so it is there at once.
+    seekbar(d, 18, 302, 764, track, 'Desert Radio', d.animate(opacity=[(WAVED, 1), (WAVED + .5, 0)]),
+            d.animate(opacity=[(WAVED, 0), (WAVED + .5, 1), (NEXT - .001, 1), (NEXT, 0)]))
+    d.add('<g class="%s">' % two)
+    seekbar(d, 18, 302, 764, track, 'Paper Boats')
+    d.add('</g>')
     d.add('</g></g>')
 
-    touch(d, [(TAP, 18 + 764 * 120 / A, 448)])
-    touch(d, [(PREV, 144, 336)])
-    path = [(HOLD, 656, 350), (FAST, 656, 350), (FAST + 1.6, 778, 350), (OFF, 778, 350)]
+    touch(d, [(TAP, 18 + 764 * 120 / A, 302)])
+    touch(d, [(PREV, 144, 407)])
+    path = [(HOLD, 656, 421), (FAST, 656, 421), (FAST + 1.6, 778, 421), (OFF, 778, 421)]
     touch(d, path)
     # How fast it spins, over the finger. The interface does not show it.
-    group(d, during(d, (HOLD + .3, OFF)), '<g class="%s">' % d.animate(transform=glide([(t, min(x, 746), 262) for t, x, _ in path])),
+    group(d, during(d, (HOLD + .3, OFF)), '<g class="%s">' % d.animate(transform=glide([(t, min(x, 746), 333) for t, x, _ in path])),
           rect(-38, -22, 76, 40, INK, 20), '</g>')
     marks = [(HOLD + .3, FAST + .3, '2\u00d7'), (FAST + .3, FAST + .8, '3\u00d7'), (FAST + .8, FAST + 1.2, '5\u00d7'),
              (FAST + 1.2, FAST + 1.55, '7\u00d7'), (FAST + 1.55, OFF, '10\u00d7')]
-    move = d.animate(transform=glide([(t, min(x, 746), 262) for t, x, _ in path]))
+    move = d.animate(transform=glide([(t, min(x, 746), 333) for t, x, _ in path]))
     d.add('<g class="%s">%s</g>' % (move, ''.join(
         text(0, 7, s, 22, BG, 700, 'middle', during(d, (t0, t1))) for t0, t1, s in marks)))
-    touch(d, [(NEXT, 656, 336)])
+    touch(d, [(NEXT, 656, 407)])
     touch(d, [(VOL, 541 + 229 * .8, 26), (VOL + .9, 541 + 229 * .35, 26), (VOL + 1.3, 541 + 229 * .35, 26), (VOL + 2.2, 541 + 229 * .8, 26)])
     d.add('</g>')
     steps(d, 540, [
@@ -419,10 +417,10 @@ def steer():
     track = [(0, 72 / LENGTH), (PLAY, 72 / LENGTH), (LOOP, pos(LOOP) / LENGTH)]
 
     def face(w, h, ys, name, wide, mode, side, upright, empty=False):
-        """A Playing tab; ys: the baselines, the buttons and the bar."""
+        """A Playing tab; ys: the baselines, the bar and the buttons."""
         d.add(tabs(w, 0, name, wide, mode, upright=upright))
         volume(d, 84 if upright else 541, w - 30, 78 if upright else 26, vol if not empty else [(0, .6)])
-        artist, title, time, by, py = ys
+        artist, title, time, py, by = ys
         d.add(text(w / 2, artist, 'Nothing playing' if empty else 'Sofia Brandt Trio', 26, APPDIM, 400, 'middle')
               + text(w / 2, title, 'MultiPlayer' if empty else 'Blue Hour', 36, INK, 700, 'middle'))
         x = (w - 3.4 * side - 32) / 2
@@ -435,14 +433,14 @@ def steer():
             group(d, during(d, (0, PLAY)), icon('play', c, by + 55, 72))
             group(d, during(d, (PLAY, LOOP)), icon('pause', c, by + 55, 72))
             clock(d, w / 2, time, 30, pos, LENGTH, [(0, LOOP)])
-            bar(d, 18, py, w - 36, track)
+            seekbar(d, 18, py, w - 36, track, 'Blue Hour')
 
     # The phone, 600 across at the app's zoom of 0.6 for phones.
     P, px, py = .47, 40, 42
     d.add(rect(px - 8, py - 22, 600 * P + 16, 880 * P + 38, '#0b0c0d', 26, ' ' + edge) + rect(px + 300 * P - 26, py - 13, 52, 5, LINE, 2.5))
     screen(d, 'phone', px, py, 600, 880, P, 6)
     seam(d)
-    up = (250, 335, 425, 530, 848)
+    up = (337, 407, 474, 528, 578)
     face(600, 880, up, 'Phone', 122, None, 165, True, True)
     d.add('<g class="%s">' % during(d, (PICK + .15, LOOP)))
     d.add(rect(-9, -9, 618, 900, BG, 0))
@@ -462,7 +460,7 @@ def steer():
     d.add('<path d="M510,%d h196l20,22h-236z" fill="#3a4048"/>' % (ky + 480 * K + 13) + rect(kx - 13, ky - 13, 800 * K + 26, 480 * K + 26, '#0b0c0d', 14, ' ' + edge))
     screen(d, 'kitchen', kx, ky, 800, 480, K, 4)
     seam(d)
-    face(800, 480, (112, 182, 244, 281, 448), 'Kitchen', 130, None, 200, False)
+    face(800, 480, (114, 184, 246, 302, 352), 'Kitchen', 130, None, 200, False)
     d.add('</g></g></g>')
     d.add(text(608, 406, 'Kitchen', 17, DIM, 600, 'middle'))
     # It sounds in the kitchen, softer with the volume down.
@@ -479,7 +477,7 @@ def steer():
     on = lambda x, y: (px + x * P, py + y * P)
     touch(d, [(OPEN, *on(463, 26))])
     touch(d, [(PICK, *on(300, 439))])
-    touch(d, [(PLAY, *on(300, 585))])
+    touch(d, [(PLAY, *on(300, 633))])
     x0, x1 = 84, 570
     touch(d, [(VOL, *on(x0 + (x1 - x0) * .8, 78)), (VOL + 1, *on(x0 + (x1 - x0) * .4, 78))])
     steps(d, 538, [

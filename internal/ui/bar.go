@@ -8,6 +8,8 @@ import (
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/driver/desktop"
+	"fyne.io/fyne/v2/driver/mobile"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -28,6 +30,9 @@ type bar struct {
 	onChange func(float64)
 	dragging bool
 	noKnob   bool
+	// held says that the press now going on came down on this bar, tapped
+	// that the one just lifted did (see press).
+	held, tapped bool
 	// display makes the bar something to look at only: filled, no knob, deaf
 	// to fingers. The radio's buffer, where there is nothing to jump to.
 	display bool
@@ -201,8 +206,41 @@ func (b *bar) at(x float32) float64 {
 	return float64(fyne.Max(0, fyne.Min(1, (x-barKnob)/w)))
 }
 
+// press and lift tell a press on the bar from one that only passes over it.
+// Fyne's drivers hand a drag to whatever Draggable is under the pointer when
+// it moves, not to the one it came down on. So a mouse button pressed on an
+// empty spot and moved across the bar dragged it, and the song jumped. Only a
+// press that began here may move the bar; a drag that did may leave it again.
+//
+// The desktop driver (the Pi too) tells of a press with MouseDown, the mobile
+// one with TouchDown.
+func (b *bar) press() {
+	b.held, b.tapped = true, false
+	if b.scroll != nil {
+		b.scroll.catch() // the press lands here, not on the page (flick.catch)
+	}
+}
+
+// lift comes before Tapped and before DragEnd.
+func (b *bar) lift() { b.held, b.tapped = false, b.held }
+
+func (b *bar) MouseDown(ev *desktop.MouseEvent) {
+	if ev.Button == desktop.MouseButtonPrimary {
+		b.press()
+	}
+}
+func (b *bar) MouseUp(*desktop.MouseEvent)  { b.lift() }
+func (b *bar) TouchDown(*mobile.TouchEvent) { b.press() }
+func (b *bar) TouchUp(*mobile.TouchEvent)   { b.lift() }
+
+// TouchCancel comes when the finger leaves the bar. A drag already going on
+// goes on (Dragged).
+func (b *bar) TouchCancel(*mobile.TouchEvent) { b.held, b.tapped = false, false }
+
 func (b *bar) Tapped(ev *fyne.PointEvent) {
-	if !b.enabled || b.display {
+	ours := b.held || b.tapped
+	b.held, b.tapped = false, false
+	if !ours || !b.enabled || b.display {
 		return
 	}
 	if b.scroll != nil && b.scroll.scrolling() {
@@ -232,6 +270,9 @@ func (b *bar) Dragged(ev *fyne.DragEvent) {
 		}
 		return
 	}
+	if !b.held && !b.dragging {
+		return // pressed somewhere else (press)
+	}
 	b.touched()
 	b.dragging = true
 	b.value = b.at(ev.Position.X)
@@ -245,6 +286,7 @@ func (b *bar) Dragged(ev *fyne.DragEvent) {
 }
 
 func (b *bar) DragEnd() {
+	b.held, b.tapped = false, false // a phone tells of no TouchUp after a drag
 	if !b.dragging {
 		if b.locked && b.scroll != nil {
 			b.scroll.DragEnd()

@@ -17,8 +17,8 @@ import (
 )
 
 // playingTab shows the song playing in letters that can be read from across
-// the kitchen, the three buttons that matter, and where in the song it is -
-// or, for a radio station, how much of it is buffered.
+// the kitchen, where in the song it is - or, for a radio station, how much of
+// it is buffered - and the three buttons that matter.
 type playingTab struct {
 	u      *UI
 	artist *widget.Label
@@ -36,7 +36,7 @@ type playingTab struct {
 	// spinSpeed is the speed the next button spins at, 0 when it does not
 	// (spin.go); the time shows it.
 	spinSpeed float64
-	// column holds the lines and the buttons (playingLayout).
+	// column holds the lines, the bar and the buttons (playingLayout).
 	column *fyne.Container
 	root   fyne.CanvasObject
 }
@@ -113,11 +113,10 @@ func (u *UI) buildPlaying() *playingTab {
 		u.player.Seek(time.Duration(f * float64(p.length)))
 	})
 
-	p.column = container.New(&playingLayout{p: p}, p.artist, p.title, p.clock, p.members, buttons)
-	content := container.NewBorder(nil, p.seek, nil, nil, p.column)
-	p.root = content
+	p.column = container.New(&playingLayout{p: p, buttons: buttons}, p.artist, p.title, p.members, p.clock, p.seek, buttons)
+	p.root = p.column
 	if !u.grabMouse {
-		p.root = container.NewStack(newMouseArea(u), content)
+		p.root = container.NewStack(newMouseArea(u), p.column)
 	}
 	return p
 }
@@ -225,26 +224,50 @@ func setLabel(l *widget.Label, s string) {
 	}
 }
 
-// playingLayout stacks the lines over the buttons, with the room left over
-// shared out above, between and below as before. Lines that do not fit are
-// left out, the least needed first: the players of a virtual one, the
-// artist, the time; the title stays. The Pi's screen is 480 high, and the
-// window cannot be smaller than what its content asks for: with all four
-// lines the page asked 447 and the window 500, and X cut the tab row off
-// at the top (14.12.2026). An empty members line takes no room at all.
-type playingLayout struct{ p *playingTab }
+// playingLayout stacks the lines, the bar and the buttons. The bar is close
+// under the time: both say where in the song it is, and the waveform is a
+// picture of the song named above it. The players of a virtual one are above
+// the time, so that they do not come between the two. The buttons are lowest,
+// where a thumb reaches them on a phone.
+//
+// The gap between the bar and the buttons is the same in every window: what a
+// finger can hit on the Pi's small panel, it can hit anywhere, and a mouse
+// even more so. In a big window the bar and the buttons would drift apart
+// otherwise. It must not be much smaller, though: a finger that misses a
+// button there hits the bar, and the song jumps. The room left over is above
+// and below, in equal parts.
+//
+// Lines that do not fit are left out, the least needed first: the players of a
+// virtual one, the artist, the time; the title stays. The Pi's screen is 480
+// high, and the window cannot be smaller than what its content asks for: with
+// all four lines the page asked 447 and the window 500, and X cut the tab row
+// off at the top (14.12.2026). An empty members line takes no room at all.
+type playingLayout struct {
+	p       *playingTab
+	buttons fyne.CanvasObject
+}
 
-func (l *playingLayout) parts() (lines []*widget.Label, drop []*widget.Label, buttons fyne.CanvasObject) {
+// transportGap is the room between the bar and the buttons. On the Pi's 800x480
+// it leaves as much above the lines and below the buttons.
+const transportGap = 21 * zoom
+
+// parts are the lines from top to bottom, and those that may be left out, the
+// least needed first.
+func (l *playingLayout) parts() (lines, drop []*widget.Label) {
 	p := l.p
-	return []*widget.Label{p.artist, p.title, p.clock, p.members},
-		[]*widget.Label{p.members, p.artist, p.clock},
-		p.column.Objects[4]
+	return []*widget.Label{p.artist, p.title, p.members, p.clock},
+		[]*widget.Label{p.members, p.artist, p.clock}
+}
+
+// fixed is the height of what is always shown besides the title, with the
+// least room around it: a padding above, between and below.
+func (l *playingLayout) fixed() float32 {
+	return l.p.seek.MinSize().Height + l.buttons.MinSize().Height + 3*theme.Padding()
 }
 
 // kept says which lines are shown in a height h, and their height together.
 func (l *playingLayout) kept(h float32) (map[*widget.Label]bool, float32) {
-	lines, drop, buttons := l.parts()
-	pad := theme.Padding()
+	lines, drop := l.parts()
 	keep := map[*widget.Label]bool{}
 	for _, x := range lines {
 		keep[x] = x != l.p.members || x.Text != ""
@@ -260,8 +283,7 @@ func (l *playingLayout) kept(h float32) (map[*widget.Label]bool, float32) {
 	}
 	text := sum()
 	for _, x := range drop {
-		// Room at least for a padding above, between and below.
-		if text+buttons.MinSize().Height+3*pad <= h {
+		if text+l.fixed() <= h {
 			break
 		}
 		keep[x] = false
@@ -271,11 +293,12 @@ func (l *playingLayout) kept(h float32) (map[*widget.Label]bool, float32) {
 }
 
 func (l *playingLayout) Layout(_ []fyne.CanvasObject, size fyne.Size) {
-	lines, _, buttons := l.parts()
+	lines, _ := l.parts()
 	keep, text := l.kept(size.Height)
-	bh := buttons.MinSize().Height
-	gap := fyne.Max(0, (size.Height-text-bh)/3)
-	y := gap
+	// Where the room is short, all three gaps shrink alike.
+	room := fyne.Max(0, size.Height-text-l.fixed()+3*theme.Padding())
+	gap := fyne.Min(transportGap, room/3)
+	y := (room - gap) / 2
 	for _, x := range lines {
 		if !keep[x] {
 			if x.Visible() {
@@ -291,16 +314,19 @@ func (l *playingLayout) Layout(_ []fyne.CanvasObject, size fyne.Size) {
 		x.Resize(fyne.NewSize(size.Width, h))
 		y += h
 	}
-	buttons.Move(fyne.NewPos(0, y+gap))
-	buttons.Resize(fyne.NewSize(size.Width, bh))
+	h := l.p.seek.MinSize().Height
+	l.p.seek.Move(fyne.NewPos(0, y))
+	l.p.seek.Resize(fyne.NewSize(size.Width, h))
+	y += h + gap
+	l.buttons.Move(fyne.NewPos(0, y))
+	l.buttons.Resize(fyne.NewSize(size.Width, l.buttons.MinSize().Height))
 }
 
-// MinSize is the title and the buttons: everything else gives way.
+// MinSize is the title, the bar and the buttons: everything else gives way.
 func (l *playingLayout) MinSize([]fyne.CanvasObject) fyne.Size {
-	_, _, buttons := l.parts()
-	b := buttons.MinSize()
 	t := l.p.title.MinSize()
-	return fyne.NewSize(fyne.Max(b.Width, t.Width), t.Height+b.Height+3*theme.Padding())
+	w := fyne.Max(t.Width, fyne.Max(l.p.seek.MinSize().Width, l.buttons.MinSize().Width))
+	return fyne.NewSize(w, t.Height+l.fixed())
 }
 
 // transportLayout puts the three buttons in a row, the middle one a little
