@@ -341,13 +341,26 @@ Code: `ui/zoom*.go`, `ui/do.go`, `cmd/multiplayer/crash.go`
 - The window is never smaller than the `MinSize` of its content. The Pi has
   800x480 pixels. If a page asks for more than 427 in height, the window cuts off
   the tab row. `TestPlayingFitsThePi` checks this.
+- The player keeps the place of its window in the setting `window`, but not with
+  `-fullscreen` and not on a phone. These are the rules:
+  - Fyne can set the position of a window, but it cannot tell it. Thus `frame`
+    reads the GLFW window from a private field of Fyne. `TestFrameFindsGLFW`
+    fails if a new version of Fyne changes this field.
+  - The place counts only after the window is at rest. The place directly after
+    the start is not a change. Without this rule, the window can move a little at
+    each start.
+  - If the screen of the window is not there any more, the window opens in the
+    middle of the main screen.
+- Fyne makes a window only on the main goroutine. A test that calls `NewWindow`
+  of the real driver waits for ever. Thus `TestMain` makes this window.
 - `Show` does not redraw an object that was hidden since the start, because Fyne
   does not know its window yet. Use `showIn`.
 - Fyne makes a pop-up smaller with the window, but not bigger again. Use
   `fullPopUp` for every page.
 - Fyne has no drag from one widget to another. Use `dragLayer` for this.
 
-Code: `ui/flick.go`, `ui/dnd.go`, `ui/tabs.go`, `ui/walze.go`
+Code: `ui/flick.go`, `ui/dnd.go`, `ui/tabs.go`, `ui/walze.go`, `ui/window.go`,
+`ui/window_desktop.go`
 
 ### Keyboard
 

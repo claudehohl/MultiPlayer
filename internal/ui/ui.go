@@ -106,6 +106,9 @@ type UI struct {
 	net    *peer.Network
 	peerOf map[int64]string
 
+	// frame remembers where the window is, nil on a panel or a phone.
+	frame *frame
+
 	// upd offers a newer package, on a phone (update.go).
 	upd updateState
 
@@ -133,10 +136,6 @@ func Run(ctx context.Context, d *db.DB, p *player.Player, sc *scan.Scanner, log 
 	a.SetIcon(appIcon)
 	a.Settings().SetTheme(kitchenTheme{})
 	u.win = a.NewWindow("MultiPlayer")
-	u.win.Resize(fyne.NewSize(800, 480))
-	if opt.Fullscreen {
-		u.win.SetFullScreen(true)
-	}
 
 	u.drag = newDragLayer()
 	u.keyboard = newKeyboard(func() { u.win.Canvas().Unfocus(); u.catchKeys() })
@@ -242,7 +241,8 @@ func Run(ctx context.Context, d *db.DB, p *player.Player, sc *scan.Scanner, log 
 	}
 	u.startUpdates()
 	go u.ticker(ctx)
-	u.win.ShowAndRun()
+	u.openWindow(opt.Fullscreen)
+	a.Run()
 }
 
 // playerChanged redraws what depends on the Walze.
@@ -272,6 +272,7 @@ func (u *UI) ticker(ctx context.Context) {
 			recenter := n%8 == 0
 			do(func() {
 				u.catchKeys()
+				u.frame.tick()
 				if u.blank.dark() {
 					return // nobody can see it; the Pi can rest
 				}

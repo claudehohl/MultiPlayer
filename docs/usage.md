@@ -87,6 +87,8 @@ With `-grab-mouse`, a mouse controls the player. The screen shows no pointer.
   program first (see [building](building.md)).
 - To add songs or folders to the end of the Walze, drop them onto the window.
 - On the Playing tab, use the mouse wheel to set the volume.
+- The window opens at the place and in the size that it had when you closed it.
+  On Wayland, the player can keep only the size.
 
 ## macOS
 
