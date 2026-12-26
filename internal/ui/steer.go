@@ -89,11 +89,15 @@ func (u *UI) updateSelector() {
 			u.tabs.tint(colBackground)
 		}
 	}
-	if !steering && !others {
+	show := steering || others
+	if u.tabs != nil {
+		showIn(u.tabs.root, u.selector, show)
+	} else if !show { // being built: nothing is drawn yet
 		u.selector.Hide()
+	}
+	if !show {
 		return
 	}
-	u.selector.Show()
 	switch {
 	case u.steerVP != "":
 		u.selector.setText(u.remote.Name())

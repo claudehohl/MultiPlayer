@@ -342,10 +342,46 @@ func (u *UI) folderPath(f db.Folder, self bool) string {
 
 // fullPopUp covers the window with a modal page.
 func (u *UI) fullPopUp(content fyne.CanvasObject) *widget.PopUp {
+	c := u.win.Canvas()
 	bg := canvas.NewRectangle(colBackground)
-	pop := widget.NewModalPopUp(container.NewStack(bg, container.NewPadded(content)), u.win.Canvas())
-	pop.Resize(u.win.Canvas().Size())
+	pop := widget.NewModalPopUp(container.New(fillCanvas{c}, bg, container.NewPadded(content)), c)
+	pop.Resize(c.Size())
 	return pop
+}
+
+// fillCanvas is a stack that asks for the size of the whole window. When the
+// window changes, Fyne gives a pop-up the size it has, at least its minimum
+// and at most the window's: a page shrank with the window and stayed small
+// when the window grew again. The window's own minimum does not depend on
+// pop-ups, so it can still be made smaller.
+type fillCanvas struct{ c fyne.Canvas }
+
+func (l fillCanvas) Layout(objs []fyne.CanvasObject, size fyne.Size) {
+	for _, o := range objs {
+		o.Move(fyne.NewPos(0, 0))
+		o.Resize(size)
+	}
+}
+
+func (l fillCanvas) MinSize([]fyne.CanvasObject) fyne.Size { return l.c.Size() }
+
+// showIn shows or hides an object within the container it lies in.
+//
+// Show alone is not enough for one hidden since the start: Fyne learns which
+// window an object belongs to when it first draws it, and a refresh of an
+// object without a window does nothing. The selector of the player stayed
+// invisible until something else had the window drawn - with no song playing,
+// until it was resized.
+func showIn(parent, o fyne.CanvasObject, show bool) {
+	if show == o.Visible() {
+		return
+	}
+	if show {
+		o.Show()
+	} else {
+		o.Hide()
+	}
+	parent.Refresh()
 }
 
 // confirm asks before something that cannot be undone.

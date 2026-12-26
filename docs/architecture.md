@@ -309,6 +309,10 @@ Code: `ui/zoom*.go`, `ui/do.go`, `cmd/multiplayer/crash.go`
 - The window is never smaller than the `MinSize` of its content. The Pi has
   800x480 pixels. If a page asks for more than 427 in height, the window cuts off
   the tab row. `TestPlayingFitsThePi` checks this.
+- `Show` does not redraw an object that was hidden since the start, because Fyne
+  does not know its window yet. Use `showIn`.
+- Fyne makes a pop-up smaller with the window, but not bigger again. Use
+  `fullPopUp` for every page.
 - Fyne has no drag from one widget to another. Use `dragLayer` for this.
 
 Code: `ui/flick.go`, `ui/dnd.go`, `ui/tabs.go`, `ui/walze.go`

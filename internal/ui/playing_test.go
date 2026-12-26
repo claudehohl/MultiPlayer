@@ -63,3 +63,20 @@ func TestPlayingFitsThePi(t *testing.T) {
 		t.Error("empty members line shown")
 	}
 }
+
+// Fyne makes a pop-up smaller with the window, but not bigger again.
+func TestPagesFollowTheWindow(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	u := &UI{win: test.NewWindow(widget.NewLabel("under it"))}
+	u.win.SetPadded(false)
+	u.win.Resize(fyne.NewSize(800, 480))
+	pop := u.fullPopUp(widget.NewLabel("page"))
+	pop.Show()
+	for _, size := range []fyne.Size{{Width: 800, Height: 480}, {Width: 1400, Height: 900}, {Width: 600, Height: 400}, {Width: 1400, Height: 900}} {
+		u.win.Resize(size)
+		if got := pop.Content.Size(); got != size || pop.Position() != (fyne.Position{}) {
+			t.Errorf("in a window of %v the page is %v at %v", size, got, pop.Position())
+		}
+	}
+}

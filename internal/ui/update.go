@@ -20,6 +20,7 @@ import (
 // once on request.
 type updateState struct {
 	button  *button
+	root    fyne.CanvasObject // the window's content with the button under it
 	card    fyne.CanvasObject // the Sources tab's, made once: the tab rebuilds its list
 	info    update.Info       // the newer package; Build 0 while there is none
 	checked time.Time         // the last look at the index
@@ -40,7 +41,8 @@ func (u *UI) withUpdates(content fyne.CanvasObject) fyne.CanvasObject {
 	b.setAccent(true)
 	b.Hide()
 	u.upd.button = b
-	return container.NewBorder(nil, b, nil, nil, content)
+	u.upd.root = container.NewBorder(nil, b, nil, nil, content)
+	return u.upd.root
 }
 
 // startUpdates removes the package an earlier update left in Downloads and
@@ -108,7 +110,7 @@ func (u *UI) paintUpdate() {
 	b := u.upd.button
 	b.setText(fmt.Sprintf("Install update (build %d)", u.upd.info.Build))
 	b.setDisabled(false)
-	b.Show()
+	showIn(u.upd.root, b, true)
 }
 
 // installUpdate downloads the offered package and starts the system

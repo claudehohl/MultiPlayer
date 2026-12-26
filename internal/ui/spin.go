@@ -78,10 +78,16 @@ var (
 	_ fyne.Tappable     = (*spinButton)(nil)
 )
 
-func (b *spinButton) MouseDown(*desktop.MouseEvent) { b.press() }
-func (b *spinButton) MouseUp(*desktop.MouseEvent)   { b.release() }
-func (b *spinButton) TouchDown(*mobile.TouchEvent)  { b.press() }
-func (b *spinButton) TouchUp(*mobile.TouchEvent)    { b.release() }
+// MouseDown spins with the left button only, which is also what a finger on
+// the Pi's panel arrives as.
+func (b *spinButton) MouseDown(ev *desktop.MouseEvent) {
+	if ev.Button == desktop.MouseButtonPrimary {
+		b.press()
+	}
+}
+func (b *spinButton) MouseUp(*desktop.MouseEvent)  { b.release() }
+func (b *spinButton) TouchDown(*mobile.TouchEvent) { b.press() }
+func (b *spinButton) TouchUp(*mobile.TouchEvent)   { b.release() }
 func (b *spinButton) TouchCancel(*mobile.TouchEvent) {
 	b.release()
 }

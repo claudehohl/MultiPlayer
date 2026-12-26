@@ -9,20 +9,17 @@ import (
 	"multiplayer/internal/mouse"
 )
 
-// mouseArea is the player's control by mouse on a desktop: right click for
-// the next song, the wheel for the volume. The kitchen panel does it
-// differently (startMouse): there the mouse is no pointer at all, and its
-// left button is play/pause.
+// mouseArea is the player's control by mouse on a desktop: the wheel for the
+// volume. The kitchen panel does it differently (startMouse): there the
+// mouse is no pointer at all, and its buttons are play/pause and next.
 //
-// A left click does nothing here. On a desktop the pointer can reach the
-// play button, and a song that stops because somebody clicked somewhere on
-// the window to focus it is a surprise. (It used to pause.)
+// A click does nothing here, left or right. On a desktop the pointer can
+// reach the buttons, and a song that stops or is skipped because somebody
+// clicked somewhere on the window is a surprise. (Left used to pause, right
+// used to skip.)
 //
-// It lies beneath the Playing tab's content, in a stack. Fyne hands a click to
-// the topmost widget that takes it, so the buttons and the position bar keep
-// their own clicks, and only a click on bare ground gets here - labels take
-// none. The wheel is taken by nothing else on that tab, so it works over the
-// buttons too.
+// It lies beneath the Playing tab's content, in a stack. The wheel is taken
+// by nothing else on that tab, so it works over the buttons too.
 type mouseArea struct {
 	widget.BaseWidget
 	u *UI
@@ -37,8 +34,6 @@ func newMouseArea(u *UI) *mouseArea {
 func (m *mouseArea) CreateRenderer() fyne.WidgetRenderer {
 	return widget.NewSimpleRenderer(&fyne.Container{})
 }
-
-func (m *mouseArea) TappedSecondary(*fyne.PointEvent) { m.u.player.Next() }
 
 func (m *mouseArea) Scrolled(ev *fyne.ScrollEvent) {
 	if m.u.setVolume != nil {

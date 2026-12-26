@@ -83,8 +83,7 @@ With `-grab-mouse`, a mouse controls the player. The screen shows no pointer.
 - On Linux, `deploy/desktop/install.sh` adds "Open with → MultiPlayer". Build the
   program first (see [building](building.md)).
 - To add songs or folders to the end of the Walze, drop them onto the window.
-- On the Playing tab, right-click for the next song. Use the wheel to set the
-  volume.
+- On the Playing tab, use the mouse wheel to set the volume.
 
 ## macOS
 
