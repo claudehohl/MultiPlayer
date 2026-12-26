@@ -96,6 +96,11 @@ func (u *UI) editVirtual(id string) {
 	done.setAccent(true)
 	top := container.NewBorder(nil, nil, nil, rename, e.title)
 	bottom := container.NewGridWithColumns(5, add, e.test, dup, del, done)
+	if zoom < 1 {
+		// A phone held upright has no room for five in a row: their
+		// texts ran into each other.
+		bottom = container.NewVBox(container.NewGridWithColumns(3, add, e.test, dup), container.NewGridWithColumns(2, del, done))
+	}
 	e.scroll = newScrollFlick(container.NewVScroll(e.list))
 	e.pop = u.fullPopUp(container.NewBorder(top, bottom, nil, nil, e.scroll))
 	u.onVirtualChange = e.refresh

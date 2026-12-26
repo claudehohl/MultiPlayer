@@ -326,6 +326,9 @@ Code: `ui/zoom*.go`, `ui/do.go`, `cmd/multiplayer/crash.go`
 - Use `newScrollFlick` for every scroll container and `newListFlick` for every
   list, also in pop-ups. On the Pi, a touch arrives as a mouse. A bare
   `container.Scroll` then moves only by its thin bar.
+- On a phone, `Canvas().Size()` includes the status bar and the navigation bar.
+  Fyne puts pop-ups between these bars. Thus use `Canvas().InteractiveArea()` for
+  the size of a page. With `Size()`, the lowest buttons were not visible.
 - When you lift the finger, Fyne's touch driver coasts by itself. `flick` must
   stop this before it coasts on its own.
 - The window is never smaller than the `MinSize` of its content. The Pi has

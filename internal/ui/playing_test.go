@@ -83,6 +83,41 @@ func TestPagesFollowTheWindow(t *testing.T) {
 	}
 }
 
+// phoneWindow is a window whose canvas reaches under the bars of the system,
+// as on a phone: 24 units at the top and 48 at the bottom.
+type phoneWindow struct{ fyne.Window }
+
+func (w phoneWindow) Canvas() fyne.Canvas { return phoneCanvas{w.Window.Canvas()} }
+
+type phoneCanvas struct{ fyne.Canvas }
+
+func (c phoneCanvas) InteractiveArea() (fyne.Position, fyne.Size) {
+	return fyne.NewPos(0, 24), c.Size().SubtractWidthHeight(0, 24+48)
+}
+
+// On a phone a page gets the room between the bars of the system. A page as
+// high as the whole canvas lost its lowest buttons.
+func TestPagesFitBetweenTheBars(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	w := phoneWindow{test.NewWindow(widget.NewLabel("under it"))}
+	w.SetPadded(false)
+	u := &UI{win: w}
+	w.Resize(fyne.NewSize(360, 780))
+	pop := u.fullPopUp(widget.NewLabel("page"))
+	pop.Show()
+	for _, size := range []fyne.Size{{Width: 360, Height: 780}, {Width: 780, Height: 360}, {Width: 360, Height: 780}} {
+		w.Resize(size)
+		// Fyne's mobile driver lays the pop-ups out in the area, the
+		// test driver in the whole canvas.
+		_, area := w.Canvas().InteractiveArea()
+		w.Canvas().Overlays().Top().Resize(area)
+		if got := pop.Content.Size(); got != area {
+			t.Errorf("on a phone of %v the page is %v, want %v", size, got, area)
+		}
+	}
+}
+
 // The waveform takes the place of the track and the knob, and only of them:
 // the bar keeps its height and hears taps as before.
 func TestBarWave(t *testing.T) {

@@ -345,7 +345,8 @@ func (u *UI) fullPopUp(content fyne.CanvasObject) *widget.PopUp {
 	c := u.win.Canvas()
 	bg := canvas.NewRectangle(colBackground)
 	pop := widget.NewModalPopUp(container.New(fillCanvas{c}, bg, container.NewPadded(content)), c)
-	pop.Resize(c.Size())
+	_, area := c.InteractiveArea()
+	pop.Resize(area)
 	return pop
 }
 
@@ -354,6 +355,11 @@ func (u *UI) fullPopUp(content fyne.CanvasObject) *widget.PopUp {
 // and at most the window's: a page shrank with the window and stayed small
 // when the window grew again. The window's own minimum does not depend on
 // pop-ups, so it can still be made smaller.
+//
+// The size is that of the interactive area. On a phone the canvas reaches
+// under the status bar and the navigation bar, but Fyne lays pop-ups out
+// between them: a page as high as the canvas lost its lowest buttons. On a
+// desktop both sizes are the same.
 type fillCanvas struct{ c fyne.Canvas }
 
 func (l fillCanvas) Layout(objs []fyne.CanvasObject, size fyne.Size) {
@@ -363,7 +369,10 @@ func (l fillCanvas) Layout(objs []fyne.CanvasObject, size fyne.Size) {
 	}
 }
 
-func (l fillCanvas) MinSize([]fyne.CanvasObject) fyne.Size { return l.c.Size() }
+func (l fillCanvas) MinSize([]fyne.CanvasObject) fyne.Size {
+	_, area := l.c.InteractiveArea()
+	return area
+}
 
 // showIn shows or hides an object within the container it lies in.
 //
