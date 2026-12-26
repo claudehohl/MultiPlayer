@@ -60,6 +60,7 @@ func (p *playingTab) follow(id int64, file string) {
 		return
 	}
 	p.waved = w
+	p.seek.sought = time.Time{} // a jump in the song before
 	if p.waveStop != nil {
 		p.waveStop()
 		p.waveStop = nil
@@ -111,7 +112,7 @@ func (u *UI) buildPlaying() *playingTab {
 
 	p.seek = newBar(false, 64, func(f float64) {
 		u.player.Seek(time.Duration(f * float64(p.length)))
-	})
+	}).gliding()
 
 	p.column = container.New(&playingLayout{p: p, buttons: buttons}, p.artist, p.title, p.members, p.clock, p.seek, buttons)
 	p.root = p.column

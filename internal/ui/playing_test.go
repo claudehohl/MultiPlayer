@@ -1,7 +1,9 @@
 package ui
 
 import (
+	"math"
 	"testing"
+	"time"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/driver/desktop"
@@ -258,4 +260,136 @@ func TestBarWantsThePress(t *testing.T) {
 	drag()
 	b.DragEnd()
 	still("a press elsewhere, after a drag on the bar,")
+}
+
+// A jump of the song's position is seen as a short glide, everything else is
+// drawn where it is. The test driver runs an animation to its end at once, so
+// the way between is looked at by hand.
+func TestBarGlides(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	for _, wave := range [][]byte{nil, make([]byte, 400)} {
+		b := newBar(false, 64, func(float64) {}).gliding()
+		test.WidgetRenderer(b)
+		b.Resize(fyne.NewSize(800, 64))
+		b.setWave(wave)
+		b.set(0.2, true)
+		// mid puts the bar on its way from 0.2 to its value.
+		mid := func(f float32) {
+			b.from, b.slide = 0.2, fyne.NewAnimation(barGlide, b.glideTo)
+			b.glideTo(f)
+		}
+		near := func(what string, want float64) {
+			t.Helper()
+			if math.Abs(b.drawn-want) > 1e-6 {
+				t.Errorf("%s: drawn at %v, want %v", what, b.drawn, want)
+			}
+		}
+		b.set(0.6, true)
+		mid(0.5)
+		near("half the way", 0.4)
+		if wave != nil && b.played != b.playedCols(b.waveCols(800)) {
+			t.Error("the waveform does not follow")
+		} else if x := b.knob.Position().X; wave == nil && (x < 300 || x > 310) {
+			t.Errorf("the knob is at %v", x)
+		}
+		// The song plays on, and the aim with it.
+		b.set(0.602, true)
+		near("the aim moved", 0.4)
+		b.glideTo(0.5)
+		near("half the way to the new aim", 0.401)
+		b.glideTo(1)
+		near("the end", 0.602)
+		if b.slide != nil {
+			t.Error("it never ends")
+		}
+		b.set(0.604, true)
+		near("the song playing on", 0.604)
+		// The radio takes the bar in the middle of a glide.
+		mid(0.3)
+		b.show(0.9)
+		b.glideTo(0.5)
+		near("the radio's buffer", 0.9)
+	}
+}
+
+// What starts a glide, and what does not.
+func TestBarGlidesForJumpsOnly(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	b := newBar(false, 64, func(float64) {}).gliding()
+	test.WidgetRenderer(b)
+	b.Resize(fyne.NewSize(800, 64))
+	glided := func(do func()) bool {
+		b.from = -1 // moveTo sets it when a glide starts
+		do()
+		return b.from != -1
+	}
+	at := func(x float32) *fyne.DragEvent {
+		return &fyne.DragEvent{PointEvent: fyne.PointEvent{Position: fyne.NewPos(x, 10)}}
+	}
+	for _, c := range []struct {
+		what string
+		do   func()
+		want bool
+	}{
+		{"the first song", func() { b.set(0.5, true) }, false},
+		{"playing on", func() { b.set(0.51, true) }, false},
+		{"the song before", func() { b.set(0, true) }, true},
+		{"back from another tab", func() { b.heard = time.Now().Add(-2 * barPause); b.set(0.4, true) }, false},
+		{"a tap", func() { b.TouchDown(nil); b.Tapped(&at(700).PointEvent) }, true},
+		{"the start of a drag", func() { b.TouchDown(nil); b.Dragged(at(100)) }, true},
+		{"the finger moving on", func() { b.Dragged(at(400)) }, false},
+		{"nothing playing", func() { b.DragEnd(); b.set(0, false) }, false},
+	} {
+		if got := glided(c.do); got != c.want {
+			t.Errorf("%s: glides %v", c.what, got)
+		}
+	}
+	vol := newBar(true, 52, func(float64) {})
+	vol.Resize(fyne.NewSize(800, 52))
+	vol.set(0.1, true)
+	vol.set(0.9, true)
+	if vol.from != 0 || vol.drawn != 0.9 {
+		t.Error("the volume glides")
+	}
+	vol.TouchDown(nil)
+	vol.Tapped(&fyne.PointEvent{Position: fyne.NewPos(400, 10)})
+	vol.set(0.8, true)
+	if vol.value != 0.8 {
+		t.Errorf("after a tap the volume waits at %v", vol.value)
+	}
+}
+
+// A player steered tells the old position until it has heard of the jump. The
+// bar must not go back for it.
+func TestBarWaitsForThePlayer(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	b := newBar(false, 64, func(float64) {}).gliding()
+	test.WidgetRenderer(b)
+	b.Resize(fyne.NewSize(800, 64))
+	tap := func() {
+		b.set(0.2, true)
+		b.TouchDown(nil)
+		b.Tapped(&fyne.PointEvent{Position: fyne.NewPos(400, 10)})
+	}
+	tap()
+	b.set(0.201, true)
+	b.set(0.203, true)
+	if b.value != 0.5 {
+		t.Fatalf("back at %v", b.value)
+	}
+	b.set(0.505, true) // it has jumped
+	b.set(0.2, true)   // and this is somebody else's jump
+	if b.value != 0.2 {
+		t.Errorf("a jump after the own one is ignored: %v", b.value)
+	}
+	// A player that never jumps is believed in the end.
+	tap()
+	b.sought = time.Now().Add(-barWait)
+	b.set(0.21, true)
+	if b.value != 0.21 {
+		t.Errorf("the bar stays at %v, where the song is not", b.value)
+	}
 }

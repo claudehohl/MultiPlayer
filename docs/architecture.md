@@ -129,6 +129,11 @@ smaller. If it is too small, a finger that misses a button moves the song.
 - FFmpeg decodes MP3 for the waveform. It is about 20 times as fast as the
   decoder that plays MP3. The player always reads all of an MP3, because FFmpeg
   only guesses the length of some of them.
+- If the position jumps, the bar glides to it in 0.12 s (`bar.moveTo`). It does
+  not glide after a time out of sight, for example on a different tab.
+- After a tap, a player that you steer tells the old position for a moment.
+  `bar.stale` ignores it for 1 s at most. Without this, the bar goes back and
+  forth.
 - If there is no waveform, the bar is plain. Examples are a radio station, an
   owner that is offline and an owner with an older version.
 

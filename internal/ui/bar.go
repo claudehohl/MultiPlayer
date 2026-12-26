@@ -33,6 +33,18 @@ type bar struct {
 	// held says that the press now going on came down on this bar, tapped
 	// that the one just lifted did (see press).
 	held, tapped bool
+	// glide lets a jump be seen (gliding): drawn is the position on the
+	// screen, and moves from the spot from to value while slide runs. At
+	// rest, slide is nil and drawn is value.
+	glide bool
+	drawn float64
+	from  float64
+	slide *fyne.Animation
+	// heard is when set was last called. sought is when a finger last made
+	// the bar jump, zero once the player is there too, and left is where the
+	// bar was before (stale).
+	heard, sought time.Time
+	left          float64
 	// display makes the bar something to look at only: filled, no knob, deaf
 	// to fingers. The radio's buffer, where there is nothing to jump to.
 	display bool
@@ -64,6 +76,16 @@ type bar struct {
 const (
 	barThickness = 12 * zoom
 	barKnob      = 18 * zoom // radius
+
+	// barGlide is how long a jump takes on the screen.
+	barGlide = 120 * time.Millisecond
+	// barPause is how long set may be silent before a jump is not shown: the
+	// bar was out of sight, on another tab or on a dark screen, and only
+	// catches up.
+	barPause = time.Second
+	// barWait is how long the bar stays where a finger put it, while the
+	// player still tells the position from before.
+	barWait = time.Second
 
 	waveCol = 4 * zoom // a column's width at least
 	waveGap = 2 * zoom
@@ -109,6 +131,79 @@ func (b *bar) around(origin float64) *bar {
 	b.origin = origin
 	b.Refresh()
 	return b
+}
+
+// gliding makes the bar move to a place far off, within barGlide, and not
+// change to it from one picture to the next: the eye sees where the song went.
+// For the position of the song only. The volume has to follow at once.
+func (b *bar) gliding() *bar {
+	b.glide = true
+	return b
+}
+
+// moveTo sets the position. A way longer than the knob's radius is a jump and
+// glides, if jump allows it. A shorter one is a song playing on. While the bar
+// glides, its aim may move, with the song or with a finger.
+func (b *bar) moveTo(v float64, jump bool) {
+	far := math.Abs(v-b.value)*float64(b.Size().Width-2*barKnob) > barKnob
+	b.value = v
+	if b.glide && jump && far && fyne.CurrentApp().Settings().ShowAnimations() {
+		b.halt()
+		b.from = b.drawn
+		a := fyne.NewAnimation(barGlide, b.glideTo)
+		a.Curve = fyne.AnimationLinear
+		b.slide = a
+		a.Start()
+		return
+	}
+	if b.slide == nil {
+		b.drawn = v
+	}
+}
+
+// glideTo draws the bar at the share f of its way.
+func (b *bar) glideTo(f float32) {
+	if b.slide == nil {
+		return // halted, with a tick still under way
+	}
+	b.drawn = b.from + (b.value-b.from)*float64(f)
+	if f >= 1 {
+		b.drawn, b.slide = b.value, nil
+	}
+	b.redraw()
+}
+
+// halt ends a glide where it is.
+func (b *bar) halt() {
+	if b.slide != nil {
+		b.slide.Stop()
+		b.slide = nil
+	}
+}
+
+// redraw follows a new position. A column of the waveform is some seconds
+// wide: the Pi redraws only when one changes its colour.
+func (b *bar) redraw() {
+	if b.showsWave() && b.playedCols(b.waveCols(b.Size().Width)) == b.played {
+		return
+	}
+	b.Refresh()
+}
+
+// stale says whether v is still the position from before a finger moved the
+// bar. A player steered over the network hears of the jump a moment later, and
+// until then it tells the old one: the bar would glide there, back, and there
+// again. The new one is known by being nearer to where the finger went than to
+// where the bar was. After barWait the player is believed, whatever it says.
+func (b *bar) stale(v float64) bool {
+	if !b.glide || b.sought.IsZero() {
+		return false
+	}
+	if time.Since(b.sought) < barWait && math.Abs(v-b.left) < math.Abs(v-b.value) {
+		return true
+	}
+	b.sought = time.Time{}
+	return false
 }
 
 // barRelock is how long an opened bar stays open without a finger on it.
@@ -172,24 +267,23 @@ func (b *bar) waveCols(width float32) int {
 }
 
 // playedCols is how many of n columns lie before the position.
-func (b *bar) playedCols(n int) int { return int(math.Round(b.value * float64(n))) }
+func (b *bar) playedCols(n int) int { return int(math.Round(b.drawn * float64(n))) }
 
 // set moves the knob from outside. A finger on the bar wins.
 func (b *bar) set(v float64, enabled bool) {
-	if b.dragging || (b.value == v && b.enabled == enabled && !b.display) {
+	seen := time.Since(b.heard) < barPause
+	b.heard = time.Now()
+	if b.dragging || enabled && b.stale(v) || (b.value == v && b.enabled == enabled && !b.display) {
 		return
 	}
-	if b.showsWave() && enabled {
-		// Four times a second while a song plays, but a column is some
-		// seconds wide: the Pi redraws only when one changes its colour.
-		b.value = v
-		if b.playedCols(b.waveCols(b.Size().Width)) != b.played {
-			b.Refresh()
-		}
-		return
+	same := b.enabled == enabled && !b.display
+	b.enabled, b.display = enabled, false
+	b.moveTo(v, seen && same && enabled)
+	if same {
+		b.redraw()
+	} else {
+		b.Refresh()
 	}
-	b.value, b.enabled, b.display = v, enabled, false
-	b.Refresh()
 }
 
 // show makes the bar a display filled to v (see display).
@@ -197,7 +291,8 @@ func (b *bar) show(v float64) {
 	if b.display && b.value == v {
 		return
 	}
-	b.value, b.display, b.dragging = v, true, false
+	b.halt()
+	b.value, b.drawn, b.display, b.dragging = v, v, true, false
 	b.Refresh()
 }
 
@@ -255,7 +350,8 @@ func (b *bar) Tapped(ev *fyne.PointEvent) {
 		return
 	}
 	b.touched()
-	b.value = b.at(ev.Position.X)
+	b.left, b.sought = b.value, time.Now()
+	b.moveTo(b.at(ev.Position.X), true)
 	b.Refresh()
 	b.onChange(b.value)
 }
@@ -274,8 +370,11 @@ func (b *bar) Dragged(ev *fyne.DragEvent) {
 		return // pressed somewhere else (press)
 	}
 	b.touched()
+	if !b.dragging {
+		b.left = b.value
+	}
+	b.moveTo(b.at(ev.Position.X), !b.dragging)
 	b.dragging = true
-	b.value = b.at(ev.Position.X)
 	b.Refresh()
 	if b.onMove != nil {
 		b.onMove(b.value)
@@ -295,6 +394,7 @@ func (b *bar) DragEnd() {
 	}
 	b.touched()
 	b.dragging = false
+	b.sought = time.Now()
 	if !b.live {
 		b.onChange(b.value)
 	}
@@ -318,7 +418,7 @@ func (r *barRenderer) Layout(size fyne.Size) {
 	y := (size.Height - barThickness) / 2
 	b.track.Resize(fyne.NewSize(w, barThickness))
 	b.track.Move(fyne.NewPos(barKnob, y))
-	f := float32(max(0, min(1, b.value)))
+	f := float32(max(0, min(1, b.drawn)))
 	o := float32(max(0, min(1, b.origin)))
 	lo, hi := min(o, f), max(o, f)
 	b.done.Resize(fyne.NewSize(w*(hi-lo), barThickness))
