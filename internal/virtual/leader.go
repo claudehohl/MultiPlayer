@@ -2,7 +2,11 @@ package virtual
 
 import (
 	"context"
+	"errors"
 	"log/slog"
+	"net"
+	"net/url"
+	"slices"
 	"sync"
 	"time"
 
@@ -10,6 +14,7 @@ import (
 	"multiplayer/internal/db"
 	"multiplayer/internal/netapi"
 	"multiplayer/internal/queue"
+	"multiplayer/internal/source"
 )
 
 // The leader of a virtual player keeps its Walze and makes its plan: every
@@ -109,6 +114,9 @@ type leader struct {
 	cache     map[int64]db.Track
 	measuring map[int64]bool
 	failed    map[int64]bool
+	// again is how long a song that could not be measured waits for the next
+	// try (tryAgain).
+	again time.Duration
 	// removals is lib.Removals as of the last look (forgetRemoved).
 	removals int64
 }
@@ -122,7 +130,7 @@ func newLeader(ctx context.Context, vp, self string, lib library, log *slog.Logg
 		nextID:    time.Now().UnixMilli() * 1000,
 		removals:  lib.Removals(),
 		cache:     map[int64]db.Track{},
-		measuring: map[int64]bool{}, failed: map[int64]bool{}}
+		measuring: map[int64]bool{}, failed: map[int64]bool{}, again: 5 * time.Second}
 }
 
 // do runs a change under the lock and tells of it.
@@ -166,6 +174,20 @@ func (l *leader) bounds(id int64) *db.Bounds {
 
 func (l *leader) measure(id int64) {
 	b, err := l.lib.Measure(l.ctx, id)
+	for tries := 1; err != nil; tries++ {
+		l.mu.Lock()
+		again := l.tryAgain(id, err, &tries)
+		l.mu.Unlock()
+		if !again {
+			break
+		}
+		select {
+		case <-l.ctx.Done():
+			return
+		case <-time.After(l.again):
+		}
+		b, err = l.lib.Measure(l.ctx, id)
+	}
 	l.do(func() error {
 		delete(l.measuring, id)
 		if err != nil {
@@ -190,6 +212,46 @@ func (l *leader) measure(id int64) {
 		l.planFollow()
 		return nil
 	})
+}
+
+// How often the measuring of a song is tried: one that breaks off for no
+// known reason, and one whose owner does not answer.
+const (
+	triesBroken  = 2
+	triesNoReply = 6
+)
+
+// tryAgain says whether a song that could not be measured is worth another
+// try. A song of another player is, as long as the reason may be the way to
+// it: its owner restarting is offline, or refuses connections, for a few
+// seconds. Taken for a song that cannot play, an hour's mix was over, and
+// began at its start and without a length when it was tapped on again
+// (26.12.2026). While the owner is known to be away the tries do not count:
+// tick pauses the song meanwhile. Under lock.
+func (l *leader) tryAgain(id int64, err error, tries *int) bool {
+	k := l.key(id)
+	if k.Instance == l.self || !slices.Contains(l.w.Tracks(), id) {
+		return false
+	}
+	var offline source.ErrOffline
+	if errors.Is(err, source.ErrUnreliable) || errors.As(err, &offline) || !l.lib.Reachable(k) {
+		*tries = 0
+		return true
+	}
+	var req *url.Error
+	var conn *net.OpError
+	if errors.As(err, &req) || errors.As(err, &conn) {
+		return *tries < triesNoReply
+	}
+	return *tries < triesBroken
+}
+
+// tapped takes off a song what kept it from being played or measured: a
+// press chose it, so it is tried all the same. Before its stretch is
+// planned, which starts the measuring. Under lock.
+func (l *leader) tapped(id int64) {
+	l.lib.ForgetUnreliable(id)
+	delete(l.failed, id)
 }
 
 // startOf is where a song's music begins.

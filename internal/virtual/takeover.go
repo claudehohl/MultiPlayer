@@ -107,6 +107,13 @@ func (l *leader) restoreState(st netapi.State, toLocal func(int64) int64) {
 				continue
 			}
 			s.track = id
+			if t, ok := l.track(id); ok && t.Bounds == nil && s.End > 0 {
+				// The leader before had measured it. The library here may
+				// not know, and with the song's owner gone - often that
+				// leader itself - it could not be measured now.
+				t.Bounds = &db.Bounds{Duration: time.Duration(s.Duration), Start: time.Duration(s.Start), End: time.Duration(s.End)}
+				l.cache[id] = t
+			}
 		}
 		shift := func(t int64) int64 {
 			if t == 0 {

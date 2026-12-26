@@ -4,13 +4,16 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net/url"
 	"strconv"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"multiplayer/internal/audio"
 	"multiplayer/internal/db"
 	"multiplayer/internal/netapi"
+	"multiplayer/internal/source"
 )
 
 // fakeLib is a library of songs 1 to 9: each 3 minutes long, its music
@@ -28,6 +31,8 @@ type fakeLib struct {
 	// went to another one; removals counts.
 	removed, renamed map[int64]bool
 	removals         int64
+	// noMeasure is why a song cannot be measured now, nil when it can.
+	noMeasure func(id int64) error
 }
 
 func (f *fakeLib) Removals() int64 { return f.removals }
@@ -82,7 +87,12 @@ func (f *fakeLib) Reachable(k db.Key) bool {
 	return !f.gone[id]
 }
 
-func (f *fakeLib) Measure(context.Context, int64) (audio.Bounds, error) {
+func (f *fakeLib) Measure(_ context.Context, id int64) (audio.Bounds, error) {
+	if f.noMeasure != nil {
+		if err := f.noMeasure(id); err != nil {
+			return audio.Bounds{}, err
+		}
+	}
 	return audio.Bounds{Duration: testBounds.Duration, Start: testBounds.Start, End: testBounds.End}, nil
 }
 
@@ -282,6 +292,104 @@ func TestLeaderWaitsForBounds(t *testing.T) {
 			t.Fatal("song 2 was never planned")
 		}
 		time.Sleep(5 * time.Millisecond)
+	}
+}
+
+// waitFor waits for what a goroutine of the leader does, looking under its
+// lock.
+func (r *leaderRig) waitFor(what string, ok func() bool) {
+	r.t.Helper()
+	for end := time.Now().Add(2 * time.Second); time.Now().Before(end); time.Sleep(time.Millisecond) {
+		r.mu.Lock()
+		done := ok()
+		r.mu.Unlock()
+		if done {
+			return
+		}
+	}
+	r.t.Fatalf("timed out: %s", what)
+}
+
+// The party plays a song of a player that restarts (26.12.2026). The leader,
+// a phone, never measured it. It pauses when the owner goes, and going on
+// must work at once: the measuring failed then, the leader took the song for
+// one that cannot play, and an hour's mix was over. Tapped on again it began
+// at its start, without a length.
+func TestLeaderGoesOnAfterTheOwnerRestarted(t *testing.T) {
+	r := newLeaderRig(t, 5)
+	var down atomic.Bool
+	lib := &fakeLib{unmeasured: map[int64]bool{5: true}, src: map[int64]string{5: "pc"}}
+	lib.noMeasure = func(id int64) error {
+		if down.Load() {
+			return &url.Error{Op: "Head", URL: "http://pc/api/file", Err: errors.New("connection refused")}
+		}
+		return nil
+	}
+	r.lib, r.again = lib, time.Millisecond
+	down.Store(true)
+	r.do(func() error {
+		r.w.JumpTo(0)
+		r.paused, r.pausedAt = true, 27*time.Minute
+		lib.MarkUnreliable(5)
+		return nil
+	})
+	r.cmd(netapi.Command{Op: "pause"}) // go on
+	time.Sleep(3 * time.Millisecond)   // a try or two fail
+	r.mu.Lock()
+	m := r.main
+	if m == nil || m.track != 5 || time.Duration(m.From-m.Origin) != 27*time.Minute {
+		t.Errorf("main %+v, want song 5 going on at 27 min", m)
+	}
+	if lib.Unreliable(5) {
+		t.Error("the mark stayed on the owner, and would keep the song from being measured")
+	}
+	r.mu.Unlock()
+	down.Store(false)
+	r.waitFor("the song is measured after all", func() bool { return r.main != nil && r.main.End != 0 })
+}
+
+// A song that cannot be decoded is still passed over, on whomever's player.
+func TestLeaderPassesOverABrokenSong(t *testing.T) {
+	r := newLeaderRig(t, 5, 1)
+	r.lib = &fakeLib{unmeasured: map[int64]bool{5: true}, noMeasure: func(int64) error { return errors.New("not a song") }}
+	r.again = time.Millisecond
+	r.cmd(netapi.Command{Op: "pause"})
+	r.waitFor("song 1 plays instead", func() bool { return r.main != nil && r.main.track == 1 })
+}
+
+// A new leader keeps the length the one before had measured: its own library
+// may not know it.
+func TestLeaderTakesTheLengthOver(t *testing.T) {
+	r := newLeaderRig(t, 5)
+	r.cmd(netapi.Command{Op: "pause"})
+	r.advance(30 * time.Second)
+	n := newLeaderRig(t)
+	n.lib = &fakeLib{unmeasured: map[int64]bool{5: true}, noMeasure: func(int64) error { return errors.New("not now") }}
+	n.now = r.now
+	n.restoreState(r.State("party"), func(t int64) int64 { return t })
+	n.cmd(netapi.Command{Op: "seek", Ms: 60000})
+	if m := n.main; m == nil || m.End != int64(testBounds.End) {
+		t.Errorf("main %+v, want its end known", m)
+	}
+	if now := n.State("party").Now; now == nil || now.Length != testBounds.Duration.Milliseconds() {
+		t.Errorf("now %+v, want its length", now)
+	}
+}
+
+// The leader before had not measured the song yet, the library here knows it:
+// the stretch taken over gets its end, and the next song follows.
+func TestLeaderKnowsTheEndTheOneBeforeDidNot(t *testing.T) {
+	r := newLeaderRig(t, 5, 1)
+	r.lib = &fakeLib{unmeasured: map[int64]bool{5: true}, noMeasure: func(int64) error { return source.ErrUnreliable }}
+	r.cmd(netapi.Command{Op: "pause"})
+	n := newLeaderRig(t)
+	n.now = r.now
+	n.restoreState(r.State("party"), func(t int64) int64 { return t })
+	if m := n.main; m == nil || m.End != int64(testBounds.End) {
+		t.Fatalf("main %+v, want its end from the library here", m)
+	}
+	if f := n.follow; f == nil || f.track != 1 || f.From != n.main.Origin+n.main.End {
+		t.Errorf("follow %+v, want song 1 where song 5 ends", f)
 	}
 }
 

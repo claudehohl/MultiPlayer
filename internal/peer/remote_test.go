@@ -135,3 +135,34 @@ func TestCommandsArriveInOrder(t *testing.T) {
 		t.Errorf("arrived %q, want %q", got[1:], want[1:])
 	}
 }
+
+// A leader that has not measured the song yet sends no length; the library
+// here may know it.
+func TestRemoteLengthFromTheLibraryHere(t *testing.T) {
+	d := openDB(t, "here.db")
+	src, _ := d.AddSource("file:///nowhere", "", "")
+	put(t, d, src, 0, "", "m", 1, db.Track{Path: "a.mp3", Filename: "a.mp3", Title: "A", Size: 1, MTime: 1})
+	a, _ := d.OwnTrack(src, "a.mp3")
+	k, _ := d.KeyOf(a.ID)
+	r := &Remote{n: &Network{db: d, log: quiet}}
+	now := &netapi.Now{Song: netapi.Song{Key: k}, Paused: true}
+	r.state.Now = now
+	length := func() time.Duration {
+		r.resolveNow(now)
+		_, st, _ := r.NowPlaying()
+		return st.Length
+	}
+	if l := length(); l != 0 {
+		t.Fatalf("length %v, known to nobody", l)
+	}
+	if err := d.SetBounds(a.ID, db.Bounds{Duration: time.Hour, End: time.Hour}); err != nil {
+		t.Fatal(err)
+	}
+	if l := length(); l != time.Hour {
+		t.Errorf("length %v, want the hour measured here meanwhile", l)
+	}
+	now.Length = 5000
+	if l := length(); l != 5*time.Second {
+		t.Errorf("length %v, want what the leader says", l)
+	}
+}

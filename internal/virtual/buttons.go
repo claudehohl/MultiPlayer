@@ -29,6 +29,7 @@ func (l *leader) togglePause() {
 	case l.paused && l.heard() != 0:
 		at := l.at(leadLoad)
 		l.stopTest(at)
+		l.tapped(l.heard()) // it may be paused because its owner went (fallBack)
 		l.main = l.startSeg(l.heard(), l.pausedAt, at, audio.FadePause)
 		l.paused = false
 		l.planFollow()
@@ -43,6 +44,7 @@ func (l *leader) togglePause() {
 		at := l.at(leadStart)
 		l.stopTest(at)
 		l.cutHeard(at, audio.FadeSwitch)
+		l.tapped(l.w.CurrentTrack())
 		l.main = l.startSeg(l.w.CurrentTrack(), l.startOf(l.w.CurrentTrack()), at, 0)
 		l.paused = false
 		l.planFollow()
@@ -197,8 +199,8 @@ func (l *leader) playNow(id int64) error {
 		l.held = h
 	}
 	l.cutHeard(at, audio.FadeSwitch)
+	l.tapped(id)
 	l.main = l.startSeg(id, l.startOf(id), at, 0)
-	l.lib.ForgetUnreliable(id) // tapped on: tried all the same
 	l.paused = false
 	l.planFollow()
 	l.chosen++
@@ -225,8 +227,8 @@ func (l *leader) jumpTo(i int) {
 		l.w.JumpTo(i)
 		l.held = nil
 		l.cutHeard(at, audio.FadeSwitch)
+		l.tapped(l.w.CurrentTrack())
 		l.main = l.startSeg(l.w.CurrentTrack(), l.startOf(l.w.CurrentTrack()), at, 0)
-		l.lib.ForgetUnreliable(l.w.CurrentTrack()) // tapped on: tried all the same
 		l.paused = false
 	}
 	l.planFollow()

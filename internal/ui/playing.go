@@ -166,7 +166,10 @@ func (p *playingTab) update() {
 			st.Position = pos
 		}
 	}
-	clock := fmtDuration(st.Position) + " / " + fmtDuration(st.Length)
+	clock := fmtDuration(st.Position)
+	if st.Length > 0 {
+		clock += " / " + fmtDuration(st.Length)
+	}
 	if p.spinSpeed > 0 {
 		clock += " · " + strconv.FormatFloat(p.spinSpeed, 'f', 1, 64) + "×"
 	}
@@ -175,6 +178,10 @@ func (p *playingTab) update() {
 	p.follow(t.ID, t.Filename)
 	if st.Length > 0 {
 		p.seek.set(float64(st.Position)/float64(st.Length), true)
+	} else {
+		// Not measured yet. The bar would stay where the song before was, and
+		// a tap on it would go to the start: any share of no length is 0.
+		p.seek.set(0, false)
 	}
 }
 

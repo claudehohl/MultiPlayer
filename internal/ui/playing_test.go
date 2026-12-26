@@ -9,6 +9,9 @@ import (
 	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
+
+	"multiplayer/internal/audio"
+	"multiplayer/internal/db"
 )
 
 func TestSplitStreamTitle(t *testing.T) {
@@ -391,5 +394,36 @@ func TestBarWaitsForThePlayer(t *testing.T) {
 	b.set(0.21, true)
 	if b.value != 0.21 {
 		t.Errorf("the bar stays at %v, where the song is not", b.value)
+	}
+}
+
+// unmeasured plays a song whose length is not known.
+type unmeasured struct {
+	Controller
+	length time.Duration
+}
+
+func (c *unmeasured) NowPlaying() (db.Track, audio.Status, bool) {
+	return db.Track{Title: "Mix"}, audio.Status{Current: 1, Position: 17 * time.Second, Length: c.length}, true
+}
+
+// A song without a length left the bar where the song before was, and the
+// time said "0:17 / 0:00" (26.12.2026).
+func TestPlayingWithoutALength(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	a.Settings().SetTheme(kitchenTheme{})
+	c := &unmeasured{length: 34 * time.Second}
+	u := &UI{grabMouse: true, player: c}
+	p := u.buildPlaying()
+	p.update()
+	if p.clock.Text != "0:17 / 0:34" || p.seek.value != 0.5 || !p.seek.enabled {
+		t.Fatalf("time %q, bar at %v", p.clock.Text, p.seek.value)
+	}
+	c.length = 0
+	p.update()
+	if p.clock.Text != "0:17" || p.seek.value != 0 || p.seek.enabled {
+		t.Errorf("time %q, bar at %v, enabled %v; want 0:17 and an empty bar that does nothing",
+			p.clock.Text, p.seek.value, p.seek.enabled)
 	}
 }

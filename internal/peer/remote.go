@@ -48,9 +48,12 @@ type Remote struct {
 	have  bool
 	// nowID is the id here of the song playing there, nowKey, looked up when
 	// nowGone was db.Removals (resolveNow).
-	nowID     int64
-	nowKey    db.Key
-	nowGone   int64
+	nowID   int64
+	nowKey  db.Key
+	nowGone int64
+	// nowLen is its length by the library here, 0 if that does not know it:
+	// a virtual player's leader may still be measuring the song.
+	nowLen    time.Duration
 	listeners []func()
 	lost      func()
 	refused   func(string)
@@ -287,7 +290,7 @@ func (r *Remote) stream(first *chan error) (bool, error) {
 // NowPlaying: the library holds every player's music, and the waveform of the
 // song is asked for by its id here. It asks the database only when the song
 // changes, or while it is not found - its owner's library may still be on
-// its way. Only the goroutine of stream calls it.
+// its way - or its length is not known there nor here. Only the goroutine of stream calls it.
 func (r *Remote) resolveNow(now *netapi.Now) {
 	var k db.Key
 	if now != nil && !now.Live {
@@ -295,17 +298,23 @@ func (r *Remote) resolveNow(now *netapi.Now) {
 	}
 	gone := r.n.db.Removals()
 	r.mu.Lock()
-	known := k == r.nowKey && r.nowID != 0 && gone == r.nowGone
+	known := k == r.nowKey && r.nowID != 0 && gone == r.nowGone && (r.nowLen > 0 || now.Length > 0)
 	r.mu.Unlock()
 	if known {
 		return
 	}
 	var id int64
+	var length time.Duration
 	if k != (db.Key{}) {
 		id, _ = r.n.db.Resolve(k)
 	}
+	if id != 0 {
+		if t, err := r.n.db.Track(id); err == nil && t.Bounds != nil {
+			length = t.Bounds.Duration
+		}
+	}
 	r.mu.Lock()
-	r.nowID, r.nowKey, r.nowGone = id, k, gone
+	r.nowID, r.nowKey, r.nowGone, r.nowLen = id, k, gone, length
 	r.mu.Unlock()
 }
 
@@ -446,6 +455,9 @@ func (r *Remote) NowPlaying() (db.Track, audio.Status, bool) {
 		Paused: now.Paused, Live: now.Live, Buffered: time.Duration(now.Buffered) * ms,
 		BufferTarget: time.Duration(now.Target) * ms, Buffering: now.Buffering,
 		StreamTitle: now.StreamTitle, StreamErr: now.StreamErr}
+	if st.Length == 0 && !st.Live && now.Key == r.nowKey {
+		st.Length = r.nowLen
+	}
 	if !st.Paused && !st.Buffering {
 		st.Position += time.Since(r.at)
 		if st.Length > 0 {

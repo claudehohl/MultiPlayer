@@ -97,8 +97,13 @@ func (l *leader) planFollow() {
 		return
 	}
 	if m.End == 0 {
-		l.bounds(m.track) // measured, then planned
-		return
+		b := l.bounds(m.track)
+		if b == nil {
+			return // planned once measured
+		}
+		// Known here, but not to the leader this stretch was taken over
+		// from: without its end the song would never hand over to the next.
+		m.Start, m.End, m.Duration = int64(b.Start), int64(b.End), int64(b.Duration)
 	}
 	at := max(m.Origin+m.End, l.at(leadLoad))
 	if l.w.SpontActive() && l.held != nil {

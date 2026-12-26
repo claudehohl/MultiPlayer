@@ -540,6 +540,16 @@ half of the members that play the song** starve. If only one member starves, the
 problem is that member. The leader also falls back if the owner of the song is
 offline.
 
+A leader often does not know the length of a song of another player. It then
+measures the song. If the owner restarts at that moment, the measuring fails:
+
+- **A failure to measure is not a broken song.** The leader tries again every 5 s
+  (`tryAgain`). Before this, the leader ended the song and lost the position.
+- A new leader takes the length from the plan of the leader before.
+- A press on play takes the mark off the source of the song (`tapped`).
+- While the leader does not know the length, the interface uses the length from
+  its own library. If this is also not known, the bar is empty and does not react.
+
 ### The clock
 
 - The clock sync works like NTP. It uses UDP on the HTTP port. If UDP fails, it
