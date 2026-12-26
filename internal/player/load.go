@@ -148,23 +148,33 @@ func (p *Player) preloadNext() {
 	p.nextStop = cancel
 	go func() {
 		s, _, err := p.load(ctx, id, true, false)
-		p.mu.Lock()
-		defer p.mu.Unlock()
-		if gen != p.nextGen || ctx.Err() != nil {
-			if err == nil {
-				s.Close() // no longer the song to follow
-			}
-			return
+		if p.setNext(ctx, id, gen, s, err) {
+			// Its waveform too, while there is time: made once the song
+			// plays, the Playing tab would show the plain bar until then.
+			p.Wave(ctx, id)
 		}
-		if err != nil {
-			// Not fatal: when the time comes, the song is tried once more,
-			// and skipped if it still fails.
-			p.log.Warn("cannot preload next song", "track", id, "error", err)
-			p.nextID = 0
-			return
-		}
-		p.eng.SetNext(s)
 	}()
+}
+
+// setNext hands the song preloaded to the engine, and says whether it did.
+func (p *Player) setNext(ctx context.Context, id int64, gen int, s *audio.Song, err error) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if gen != p.nextGen || ctx.Err() != nil {
+		if err == nil {
+			s.Close() // no longer the song to follow
+		}
+		return false
+	}
+	if err != nil {
+		// Not fatal: when the time comes, the song is tried once more,
+		// and skipped if it still fails.
+		p.log.Warn("cannot preload next song", "track", id, "error", err)
+		p.nextID = 0
+		return false
+	}
+	p.eng.SetNext(s)
+	return true
 }
 
 // forgetNext says that no song is preloaded or being preloaded any more: the

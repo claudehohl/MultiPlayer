@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"path"
 	"strings"
 	"time"
@@ -274,5 +275,28 @@ func (d *DB) SearchTracks(ctx context.Context, query string) ([]Track, error) {
 func (d *DB) SetBounds(id int64, b Bounds) error {
 	_, err := d.sql.Exec(`UPDATE tracks SET duration_ms = ?, audio_start_ms = ?, audio_end_ms = ? WHERE id = ?`,
 		b.Duration.Milliseconds(), b.Start.Milliseconds(), b.End.Milliseconds(), id)
+	return err
+}
+
+// Wave is a song's waveform (audio.Wave), nil if there is none yet or the
+// file changed since it was made.
+func (d *DB) Wave(id int64) ([]byte, error) {
+	var points []byte
+	err := d.sql.QueryRow(`SELECT w.points FROM waves w JOIN tracks t ON t.id = w.track_id
+		WHERE t.id = ? AND w.size = t.size AND w.mtime = t.mtime`, id).Scan(&points)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	return points, err
+}
+
+// SetWave keeps the waveform of a song, made from the file as t has it.
+// Nothing is kept if the library has another song or file under t's id by
+// now: the work takes a while, and a scan may have run meanwhile.
+func (d *DB) SetWave(t Track, points []byte) error {
+	_, err := d.sql.Exec(`INSERT OR REPLACE INTO waves (track_id, size, mtime, points)
+		SELECT id, size, mtime, ? FROM tracks
+		WHERE id = ? AND source_id = ? AND path = ? AND size = ? AND mtime = ?`,
+		points, t.ID, t.SourceID, t.Path, t.Size, t.MTime)
 	return err
 }

@@ -142,6 +142,56 @@ func TestBoundsGoWhenTheFileChanges(t *testing.T) {
 	}
 }
 
+func TestWaveGoesWithTheFile(t *testing.T) {
+	d := open(t)
+	src, _ := d.AddSource("file:///m", "", "")
+	file := func(gen, size int64) Track {
+		root := folder(t, d, src, 0, "", "m", gen, Track{Path: "a.mp3", Filename: "a.mp3", Size: size, MTime: 5})
+		ts, _ := d.FolderTracks(root)
+		return ts[0]
+	}
+	wave := func(id int64) string {
+		t.Helper()
+		w, err := d.Wave(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(w)
+	}
+	old := file(1, 10)
+	if w := wave(old.ID); w != "" {
+		t.Fatalf("a waveform nobody made: %q", w)
+	}
+	if err := d.SetWave(old, []byte("one")); err != nil {
+		t.Fatal(err)
+	}
+	file(2, 10)
+	if w := wave(old.ID); w != "one" {
+		t.Fatalf("waveform %q although the file is the same", w)
+	}
+	now := file(3, 11)
+	if w := wave(old.ID); w != "" {
+		t.Fatalf("waveform %q kept for a changed file", w)
+	}
+	// Made from the file as it was, and done only now.
+	d.SetWave(old, []byte("late"))
+	if w := wave(old.ID); w != "" {
+		t.Fatalf("waveform %q of the old file taken for the new one", w)
+	}
+	d.SetWave(now, []byte("two"))
+	if w := wave(now.ID); w != "two" {
+		t.Fatalf("waveform %q, want the new one", w)
+	}
+	if err := d.RemoveSource(src); err != nil {
+		t.Fatal(err)
+	}
+	n := -1
+	d.sql.QueryRow(`SELECT COUNT(*) FROM waves`).Scan(&n)
+	if n != 0 {
+		t.Fatalf("%d waveforms left of songs that are gone", n)
+	}
+}
+
 func TestWalzeAndSettings(t *testing.T) {
 	d := open(t)
 	src, _ := d.AddSource("file:///m", "", "")

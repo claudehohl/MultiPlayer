@@ -42,10 +42,15 @@ type Remote struct {
 	// below 0, for ever.
 	retries int
 
-	mu        sync.Mutex
-	state     netapi.State
-	at        time.Time // when state arrived
-	have      bool
+	mu    sync.Mutex
+	state netapi.State
+	at    time.Time // when state arrived
+	have  bool
+	// nowID is the id here of the song playing there, nowKey, looked up when
+	// nowGone was db.Removals (resolveNow).
+	nowID     int64
+	nowKey    db.Key
+	nowGone   int64
 	listeners []func()
 	lost      func()
 	refused   func(string)
@@ -261,6 +266,7 @@ func (r *Remote) stream(first *chan error) (bool, error) {
 			continue
 		}
 		alive.Reset(10 * time.Second)
+		r.resolveNow(st.Now)
 		r.mu.Lock()
 		r.state, r.at, r.have = st, time.Now(), true
 		r.mu.Unlock()
@@ -275,6 +281,32 @@ func (r *Remote) stream(first *chan error) (bool, error) {
 		return got, err
 	}
 	return got, errors.New("the player ended the connection")
+}
+
+// resolveNow finds the song playing there in the library here, for
+// NowPlaying: the library holds every player's music, and the waveform of the
+// song is asked for by its id here. It asks the database only when the song
+// changes, or while it is not found - its owner's library may still be on
+// its way. Only the goroutine of stream calls it.
+func (r *Remote) resolveNow(now *netapi.Now) {
+	var k db.Key
+	if now != nil && !now.Live {
+		k = now.Key // empty for a file opened from outside there
+	}
+	gone := r.n.db.Removals()
+	r.mu.Lock()
+	known := k == r.nowKey && r.nowID != 0 && gone == r.nowGone
+	r.mu.Unlock()
+	if known {
+		return
+	}
+	var id int64
+	if k != (db.Key{}) {
+		id, _ = r.n.db.Resolve(k)
+	}
+	r.mu.Lock()
+	r.nowID, r.nowKey, r.nowGone = id, k, gone
+	r.mu.Unlock()
 }
 
 // Send presses a button there; see send.
@@ -400,6 +432,8 @@ func (r *Remote) View() player.View {
 	return v
 }
 
+// NowPlaying is the song playing there. Its ID is the one of the song in the
+// library here, 0 if it is not in it.
 func (r *Remote) NowPlaying() (db.Track, audio.Status, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -418,7 +452,9 @@ func (r *Remote) NowPlaying() (db.Track, audio.Status, bool) {
 			st.Position = min(st.Position, st.Length)
 		}
 	}
-	return track(now.Song), st, true
+	t := track(now.Song)
+	t.ID = r.nowID
+	return t, st, true
 }
 
 func (r *Remote) TogglePause()      { r.send(netapi.Command{Op: netapi.OpPause}) }

@@ -33,6 +33,9 @@ type Player struct {
 	// OnOpen is called when a file from outside the library starts playing.
 	OnOpen func()
 
+	// waving holds the one waveform being made here (Wave).
+	waving chan struct{}
+
 	// spinMu guards spinOff, which ends spinning if no Spin renews it
 	// (Spin).
 	spinMu  sync.Mutex
@@ -104,7 +107,7 @@ type Player struct {
 // loaded and waits, paused, where it was left.
 func New(ctx context.Context, d *db.DB, eng *audio.Engine, log *slog.Logger) *Player {
 	p := &Player{db: d, eng: eng, log: log, cache: map[int64]db.Track{}, fs: map[int64]source.FS{},
-		opened: map[int64]string{}, restored: make(chan struct{})}
+		opened: map[int64]string{}, restored: make(chan struct{}), waving: make(chan struct{}, 1)}
 
 	ids, err := d.Walze()
 	if err != nil {

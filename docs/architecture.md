@@ -109,6 +109,28 @@ Code: `audio/engine.go`, `player/player.go`, `player/load.go`
 
 Code: `audio/silence.go`
 
+### The waveform
+
+The bar of the Playing tab shows the waveform of the song. It has 400 points
+(`audio.WavePoints`). Each point is the loudness (RMS) of its part of the file.
+
+- **Only the owner of a song makes its waveform.** Other players ask the owner
+  (`GET /api/wave`). Thus a song does not go over the WLAN one more time.
+- The player makes a waveform once. It keeps it in the table `waves`. If the
+  size or the time of the file changes, the waveform is not valid any more.
+- The player makes the waveform of the next song while it preloads this song.
+- A player makes one waveform at a time, and rests as long as it works. A Pi 3
+  must decode the song that plays at the same time.
+- If a point covers more than 6 s, the player decodes only 3 s of it. This
+  applies to a song of more than 40 minutes.
+- FFmpeg decodes MP3 for the waveform. It is about 20 times as fast as the
+  decoder that plays MP3. The player always reads all of an MP3, because FFmpeg
+  only guesses the length of some of them.
+- If there is no waveform, the bar is plain. Examples are a radio station, an
+  owner that is offline and an owner with an older version.
+
+Code: `audio/wave.go`, `player/wave.go`, `ui/bar.go` (`setWave`)
+
 ### Spinning
 
 Hold the next button to play the song 2 to 10 times as fast. The pitch rises,
@@ -227,8 +249,8 @@ Code: `audio/live.go`, `audio/icy.go`
 The database is one SQLite file (modernc, pure Go) in WAL mode. Thus readers
 never wait for the scanner.
 
-- The tables are `sources`, `folders`, `tracks`, `walze`, `settings`, `virtuals`
-  and `virtual_state`.
+- The tables are `sources`, `folders`, `tracks`, `waves`, `walze`, `settings`,
+  `virtuals` and `virtual_state`.
 - On Linux, the file is in `~/.local/share/multiplayer` (`$XDG_DATA_HOME`).
 - On Windows, it is in `%APPDATA%\multiplayer`.
 - On macOS, it is in `~/Library/Application Support/multiplayer`.
@@ -358,6 +380,7 @@ pairing. The server refuses these requests:
 | `GET /api/info` | Who the player is |
 | `GET /api/library` | Its library, with an ETag |
 | `GET, HEAD /api/file?s=&p=` | One song, by range requests |
+| `GET /api/wave?s=&p=` | The waveform of one song. The answer can take a minute. |
 | `GET /api/state` | The whole state, once |
 | `GET /api/events` | The whole state after every change, as server-sent events |
 | `POST /api/control` | A command |

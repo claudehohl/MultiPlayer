@@ -2,6 +2,8 @@ package ui
 
 import (
 	"image/color"
+	"math"
+	"slices"
 	"time"
 
 	"fyne.io/fyne/v2"
@@ -43,6 +45,12 @@ type bar struct {
 	scroll          *flick
 	relock          *time.Timer
 	fill            color.Color
+	// wave is the song's waveform (setWave), drawn in place of the track and
+	// the knob; nil without one. cols are its columns, as many as fit, and
+	// played is how many of them are in the colour of what was played.
+	wave   []byte
+	cols   []*canvas.Rectangle
+	played int
 
 	track, done *canvas.Rectangle
 	knob        *canvas.Circle
@@ -51,6 +59,15 @@ type bar struct {
 const (
 	barThickness = 12 * zoom
 	barKnob      = 18 * zoom // radius
+
+	waveCol = 4 * zoom // a column's width at least
+	waveGap = 2 * zoom
+	// waveUp is the share of a column above the line the columns stand on;
+	// the rest hangs below it like a reflection.
+	waveUp = 0.7
+	// waveMin is the height of a silent column: a dot, so the bar can be seen
+	// and hit there.
+	waveMin = 3 * zoom
 )
 
 func newBar(live bool, minH float32, onChange func(float64)) *bar {
@@ -124,9 +141,46 @@ func (b *bar) touched() {
 	})
 }
 
+// setWave draws the bar as the song's waveform, points from its start to its
+// end (audio.Wave); nil makes it the plain bar again.
+//
+// Without a knob: the colour changes at the position, and a knob would cover
+// a good part of the picture.
+func (b *bar) setWave(points []byte) {
+	if len(points) == 0 && b.wave == nil {
+		return
+	}
+	b.wave = points
+	if len(points) == 0 {
+		b.wave = nil
+	}
+	b.Refresh()
+}
+
+// showsWave says whether the waveform is what is drawn now.
+func (b *bar) showsWave() bool { return b.wave != nil && b.enabled && !b.display }
+
+// waveCols is how many columns the bar has at a width: as many as fit, at
+// most one for each point.
+func (b *bar) waveCols(width float32) int {
+	return max(1, min(len(b.wave), int((width-2*barKnob+waveGap)/(waveCol+waveGap))))
+}
+
+// playedCols is how many of n columns lie before the position.
+func (b *bar) playedCols(n int) int { return int(math.Round(b.value * float64(n))) }
+
 // set moves the knob from outside. A finger on the bar wins.
 func (b *bar) set(v float64, enabled bool) {
 	if b.dragging || (b.value == v && b.enabled == enabled && !b.display) {
+		return
+	}
+	if b.showsWave() && enabled {
+		// Four times a second while a song plays, but a column is some
+		// seconds wide: the Pi redraws only when one changes its colour.
+		b.value = v
+		if b.playedCols(b.waveCols(b.Size().Width)) != b.played {
+			b.Refresh()
+		}
 		return
 	}
 	b.value, b.enabled, b.display = v, enabled, false
@@ -210,6 +264,14 @@ type barRenderer struct{ b *bar }
 
 func (r *barRenderer) Layout(size fyne.Size) {
 	b := r.b
+	if b.showsWave() {
+		r.layoutWave(size)
+		return
+	}
+	for _, c := range b.cols {
+		c.Hide()
+	}
+	b.track.Show()
 	w := size.Width - 2*barKnob
 	y := (size.Height - barThickness) / 2
 	b.track.Resize(fyne.NewSize(w, barThickness))
@@ -239,6 +301,43 @@ func (r *barRenderer) Layout(size fyne.Size) {
 	}
 }
 
+// layoutWave draws the waveform. Its ends are where the knob's middle would
+// be at either end, so a tap means the same place with it and without it.
+func (r *barRenderer) layoutWave(size fyne.Size) {
+	b := r.b
+	b.track.Hide()
+	b.done.Hide()
+	b.knob.Hide()
+	n := b.waveCols(size.Width)
+	for len(b.cols) < n {
+		c := canvas.NewRectangle(colWave)
+		c.CornerRadius = waveCol / 4
+		b.cols = append(b.cols, c)
+	}
+	b.played = b.playedCols(n)
+	step := (size.Width - 2*barKnob + waveGap) / float32(n)
+	pad := float32(4 * zoom)
+	full := size.Height - 2*pad
+	line := pad + full*waveUp
+	for i, c := range b.cols {
+		if i >= n {
+			c.Hide()
+			continue
+		}
+		// The loudest of the points it stands for: an average would level
+		// out the beats, more so in a narrow window.
+		top := slices.Max(b.wave[i*len(b.wave)/n : (i+1)*len(b.wave)/n])
+		h := fyne.Max(waveMin, full*float32(top)/255)
+		c.Resize(fyne.NewSize(step-waveGap, h))
+		c.Move(fyne.NewPos(barKnob+step*float32(i), line-h*waveUp))
+		c.FillColor = colWave
+		if i < b.played {
+			c.FillColor = b.fill
+		}
+		c.Show()
+	}
+}
+
 func (r *barRenderer) MinSize() fyne.Size { return fyne.NewSize(120, r.b.minH) }
 
 func (r *barRenderer) Refresh() {
@@ -247,7 +346,11 @@ func (r *barRenderer) Refresh() {
 }
 
 func (r *barRenderer) Objects() []fyne.CanvasObject {
-	return []fyne.CanvasObject{r.b.track, r.b.done, r.b.knob}
+	objs := []fyne.CanvasObject{r.b.track, r.b.done, r.b.knob}
+	for _, c := range r.b.cols {
+		objs = append(objs, c)
+	}
+	return objs
 }
 
 func (r *barRenderer) Destroy() {}

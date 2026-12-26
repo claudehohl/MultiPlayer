@@ -12,6 +12,9 @@
 
 <img src="../media/radio.png" width="60%" alt="An internet radio station plays.">
 
+**The bar** shows the waveform of the song. When you play a song for the first
+time, the player must make the waveform first. Until then, you see a plain bar.
+
 **Internet radio:** The bar shows how much of the stream is loaded ahead. After
 a pause, the station plays live again.
 

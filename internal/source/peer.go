@@ -4,8 +4,11 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net"
+	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 // PeerScheme starts the URL of a source that is another MultiPlayer on the
@@ -48,11 +51,49 @@ func (p peerFS) Open(name string) (io.ReadSeekCloser, error) {
 	return OpenHTTP(context.Background(), FileURL(addr, name), nil)
 }
 
+// maxWave bounds what is taken for a waveform (audio.WavePoints is far less).
+const maxWave = 64 << 10
+
+// PeerWave asks a song's owner for its waveform (audio.Wave). name is the
+// song's path here. The owner may have to make it first, which can take a
+// minute, so only ctx limits the wait for the answer. A player of an older
+// version has none to give.
+func PeerWave(ctx context.Context, id, name string) ([]byte, error) {
+	addr, who, ok := PeerAddr(id)
+	if !ok {
+		return nil, ErrOffline{Name: who}
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, peerURL(addr, "wave", name), nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := waveClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if err := status(resp); err != nil {
+		return nil, err
+	}
+	points, err := io.ReadAll(io.LimitReader(resp.Body, maxWave))
+	if err == nil && len(points) == 0 {
+		err = errors.New("the player sent an empty waveform")
+	}
+	return points, err
+}
+
+// waveClient is httpClient without its limit on the wait for an answer.
+var waveClient = &http.Client{Transport: &http.Transport{
+	DialContext: (&net.Dialer{Timeout: 5 * time.Second, KeepAlive: 15 * time.Second}).DialContext,
+}}
+
 func (p peerFS) Close() error { return nil }
 
 // FileURL is where a player hands out a song: name is its path here,
 // "<source id>/<path>", which is the owner's source id and its path there.
-func FileURL(addr, name string) string {
+func FileURL(addr, name string) string { return peerURL(addr, "file", name) }
+
+func peerURL(addr, what, name string) string {
 	src, rest, _ := strings.Cut(name, "/")
-	return "http://" + addr + "/api/file?" + url.Values{"s": {src}, "p": {rest}}.Encode()
+	return "http://" + addr + "/api/" + what + "?" + url.Values{"s": {src}, "p": {rest}}.Encode()
 }

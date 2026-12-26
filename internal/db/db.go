@@ -82,6 +82,14 @@ CREATE TABLE IF NOT EXISTS tracks (
 	UNIQUE (source_id, path)
 );
 CREATE INDEX IF NOT EXISTS tracks_folder ON tracks(folder_id);
+-- The waveforms of songs played (audio.Wave), made once. size and mtime are
+-- the file's as it was then: a changed file has no waveform until the next.
+CREATE TABLE IF NOT EXISTS waves (
+	track_id INTEGER PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+	size     INTEGER NOT NULL,
+	mtime    INTEGER NOT NULL,
+	points   BLOB NOT NULL
+);
 CREATE TABLE IF NOT EXISTS walze (
 	pos      INTEGER PRIMARY KEY,
 	track_id INTEGER NOT NULL

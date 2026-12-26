@@ -89,6 +89,7 @@ func Start(ctx context.Context, addr string, d *db.DB, p *player.Player, version
 	mux.HandleFunc("GET /api/library", s.library)
 	mux.HandleFunc("GET /api/file", s.file)
 	mux.HandleFunc("HEAD /api/file", s.file)
+	mux.HandleFunc("GET /api/wave", s.wave)
 	// Every goroutine's stack, to see what a player that hangs waits for -
 	// on a Windows PC there is no other way to ask (14.12.2026: a player
 	// froze there and left nothing behind). Open to the home network like
@@ -219,17 +220,44 @@ func (s *Server) library(w http.ResponseWriter, r *http.Request) {
 	s.log.Info("library sent", "to", r.RemoteAddr, "songs", len(ex.Tracks), "took", time.Since(started).Round(time.Millisecond))
 }
 
-// file hands out a song, with ranges: the asker plays it as it arrives and
-// jumps in it like in a file of its own.
-func (s *Server) file(w http.ResponseWriter, r *http.Request) {
+// asked is the song a request names by its source here and its path there, or
+// answers that there is none.
+func (s *Server) asked(w http.ResponseWriter, r *http.Request) (db.Track, bool) {
 	src, err := strconv.ParseInt(r.URL.Query().Get("s"), 10, 64)
 	if err != nil {
 		http.Error(w, "no source", http.StatusBadRequest)
-		return
+		return db.Track{}, false
 	}
 	t, err := s.db.OwnTrack(src, r.URL.Query().Get("p"))
 	if err != nil {
 		http.NotFound(w, r)
+		return db.Track{}, false
+	}
+	return t, true
+}
+
+// wave hands out a song's waveform, a byte for each point (audio.Wave). The
+// first time it is made while the asker waits; one that hangs up, because
+// another song plays there by now, ends the work.
+func (s *Server) wave(w http.ResponseWriter, r *http.Request) {
+	t, ok := s.asked(w, r)
+	if !ok {
+		return
+	}
+	points, err := s.player.Wave(r.Context(), t.ID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusServiceUnavailable)
+		return
+	}
+	w.Header().Set("Content-Type", "application/octet-stream")
+	w.Write(points)
+}
+
+// file hands out a song, with ranges: the asker plays it as it arrives and
+// jumps in it like in a file of its own.
+func (s *Server) file(w http.ResponseWriter, r *http.Request) {
+	t, ok := s.asked(w, r)
+	if !ok {
 		return
 	}
 	f, err := s.player.OpenSong(t)

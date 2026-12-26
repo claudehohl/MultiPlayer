@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"context"
 	"math"
 	"strconv"
 	"strings"
@@ -28,12 +29,66 @@ type playingTab struct {
 	play    *button
 	seek    *bar
 	length  time.Duration
+	// waved is the song whose waveform seek shows or waits for; waveStop ends
+	// the waiting (follow).
+	waved    waved
+	waveStop context.CancelFunc
 	// spinSpeed is the speed the next button spins at, 0 when it does not
 	// (spin.go); the time shows it.
 	spinSpeed float64
 	// column holds the lines and the buttons (playingLayout).
 	column *fyne.Container
 	root   fyne.CanvasObject
+}
+
+// waved names a song: by its id in the library and, as an id goes to
+// another song once its own has left the library, its file.
+type waved struct {
+	id   int64
+	file string
+}
+
+// follow shows the waveform of the song playing now, id 0 for none. One not
+// made yet takes a while (player.Wave); until it comes the bar is plain, and
+// a next song ends the wait.
+func (p *playingTab) follow(id int64, file string) {
+	w := waved{id, file}
+	if id == 0 {
+		w = waved{}
+	}
+	if w == p.waved {
+		return
+	}
+	p.waved = w
+	if p.waveStop != nil {
+		p.waveStop()
+		p.waveStop = nil
+	}
+	if id == 0 {
+		p.seek.setWave(nil)
+		return
+	}
+	// The usual case, and at once: the plain bar would flash up between two
+	// songs otherwise.
+	points := p.u.local.KnownWave(id)
+	p.seek.setWave(points)
+	if points != nil {
+		return
+	}
+	ctx, stop := context.WithCancel(p.u.ctx)
+	p.waveStop = stop
+	go func() {
+		defer stop()
+		points, err := p.u.local.Wave(ctx, id)
+		if err != nil {
+			return // the plain bar does as well
+		}
+		do(func() {
+			if p.waved == w {
+				p.seek.setWave(points)
+			}
+		})
+	}()
 }
 
 func (u *UI) buildPlaying() *playingTab {
@@ -84,6 +139,7 @@ func (p *playingTab) update() {
 		setLabel(p.clock, "")
 		p.play.setIcon(theme.MediaPlayIcon())
 		p.length = 0
+		p.follow(0, "")
 		p.seek.set(0, false)
 		return
 	}
@@ -93,6 +149,7 @@ func (p *playingTab) update() {
 		p.play.setIcon(theme.MediaPauseIcon())
 	}
 	if st.Live {
+		p.follow(0, "")
 		p.updateLive(t.DisplayTitle(), st)
 		return
 	}
@@ -115,6 +172,7 @@ func (p *playingTab) update() {
 	}
 	setLabel(p.clock, clock)
 	p.length = st.Length
+	p.follow(t.ID, t.Filename)
 	if st.Length > 0 {
 		p.seek.set(float64(st.Position)/float64(st.Length), true)
 	}

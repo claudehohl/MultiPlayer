@@ -37,6 +37,8 @@ func TestPlayingFitsThePi(t *testing.T) {
 	p.artist.SetText("Artist")
 	p.title.SetText("Title")
 	p.clock.SetText("1:23 / 4:56")
+	p.seek.set(0.5, true)
+	p.seek.setWave(make([]byte, 400))
 	p.members.SetText("BLUE ▶ · PURPLE ▶ · RGB ▶ · nixos ▶ · Livingroom ▶ · claude-handy (elsewhere)")
 	room := float32(480 - tabBarHeight - 1)
 	if h := p.root.MinSize().Height; h > room {
@@ -78,5 +80,65 @@ func TestPagesFollowTheWindow(t *testing.T) {
 		if got := pop.Content.Size(); got != size || pop.Position() != (fyne.Position{}) {
 			t.Errorf("in a window of %v the page is %v at %v", size, got, pop.Position())
 		}
+	}
+}
+
+// The waveform takes the place of the track and the knob, and only of them:
+// the bar keeps its height and hears taps as before.
+func TestBarWave(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	got := -1.0
+	b := newBar(false, 64, func(f float64) { got = f })
+	test.WidgetRenderer(b)
+	min := b.MinSize()
+	b.Resize(fyne.NewSize(800, 64))
+	b.set(0.5, true)
+	points := make([]byte, 400)
+	points[200] = 255
+	b.setWave(points)
+	shown := func() (n, played int) {
+		for _, c := range b.cols {
+			if c.Visible() {
+				n++
+				if c.FillColor == b.fill {
+					played++
+				}
+			}
+		}
+		return n, played
+	}
+	n, played := shown()
+	if n < 100 || played != (n+1)/2 {
+		t.Errorf("%d columns, %d played; want half of over 100", n, played)
+	}
+	if b.track.Visible() || b.knob.Visible() || b.MinSize() != min {
+		t.Error("the plain bar shows beside the waveform, or the height changed")
+	}
+	loud := b.cols[200*n/400].Size().Height
+	if loud < 50 || loud > 64 || b.cols[0].Size().Height > 5 {
+		t.Errorf("loud column %v, silent one %v", loud, b.cols[0].Size().Height)
+	}
+	b.Tapped(&fyne.PointEvent{Position: fyne.NewPos(400, 10)})
+	if got != 0.5 {
+		t.Errorf("a tap in the middle seeks to %v", got)
+	}
+	b.set(1, true)
+	if _, played := shown(); played != n {
+		t.Errorf("at the end %d of %d columns are played", played, n)
+	}
+	// Any width: more columns than points, and hardly any room.
+	for _, w := range []float32{4000, 30, 0, 300} {
+		b.Resize(fyne.NewSize(w, 64))
+	}
+	// The radio's buffer, and a song without a waveform.
+	b.show(0.5)
+	if n, _ := shown(); n != 0 || !b.track.Visible() {
+		t.Errorf("%d columns shown for the radio", n)
+	}
+	b.set(0.5, true)
+	b.setWave(nil)
+	if n, _ := shown(); n != 0 || !b.track.Visible() || !b.knob.Visible() {
+		t.Errorf("%d columns shown without a waveform", n)
 	}
 }
