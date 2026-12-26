@@ -288,7 +288,21 @@ Code: `scan/scan.go`, `scan/tagwindow.go`, `db/scan.go`
 The search uses an index in memory and stops at 200 matches. A search over the
 tables took a second for each letter on a Pi 3, and the music stuttered.
 
-Code: `db/search.go`
+The same song can be on this player and on other players. Thus the index sorts
+by artist and album, and then puts the songs of this player first. The songs of
+each other player stay together.
+
+Each song in the results has a tag with the name of its device (`UI.device`):
+
+- For a folder, this is the name of this player.
+- For a share, this is the host of the share.
+- For the music of another player, this is the name of that player. This is also
+  true for a share of that player, because the song comes through it.
+- A radio station has no tag.
+
+If the library has no music of other players, there are no tags.
+
+Code: `db/search.go`, `ui/network.go`, `ui/widgets.go` (`rowLook`)
 
 ## The interface
 

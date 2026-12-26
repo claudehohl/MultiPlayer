@@ -236,7 +236,8 @@ func (d *DB) SearchFolders(ctx context.Context, query string) ([]Folder, error) 
 }
 
 // SearchTracks finds songs by artist, title, album or file name, ordered by
-// artist, album and path. ctx as for SearchFolders.
+// artist and album, there this player's own songs first, then path (see
+// buildIndex). ctx as for SearchFolders.
 func (d *DB) SearchTracks(ctx context.Context, query string) ([]Track, error) {
 	q := searchQuery(query)
 	if q == "" {

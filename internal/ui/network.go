@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"net"
 	"strconv"
 	"strings"
 
@@ -13,6 +14,7 @@ import (
 
 	"multiplayer/internal/db"
 	"multiplayer/internal/scan"
+	"multiplayer/internal/source"
 )
 
 // What the interface shows of the other players on the network: their
@@ -27,8 +29,8 @@ func (u *UI) networkChanged() {
 	u.updateSelector()
 }
 
-// readSources notes which sources are other players, and the names of the
-// top folders.
+// readSources notes which sources are other players, the names of the top
+// folders, and the devices the sources are on.
 func (u *UI) readSources() {
 	u.rootNames = map[int64]string{}
 	if roots, err := u.db.Roots(); err == nil {
@@ -37,13 +39,48 @@ func (u *UI) readSources() {
 		}
 	}
 	u.peerOf = map[int64]string{}
+	u.devices = map[int64]string{}
 	if srcs, err := u.db.Sources(); err == nil {
+		own := u.db.Name()
 		for _, s := range srcs {
 			if id, ok := db.PeerOf(s.URL); ok {
 				u.peerOf[s.ID] = id
 			}
+			u.devices[s.ID] = deviceName(s, own)
 		}
 	}
+}
+
+// deviceName is the device a source's songs are on; own is this player's
+// name. A share is on the computer that offers it. A share of another player
+// still counts as that player: the songs come through it, and stop when it
+// does. A radio station is on no device.
+func deviceName(s db.Source, own string) string {
+	if _, ok := db.PeerOf(s.URL); ok {
+		return s.Name
+	}
+	if source.IsStream(s.URL) {
+		return ""
+	}
+	if loc, err := source.Parse(s.URL); err == nil && loc.Scheme == "smb" {
+		if host, _, err := net.SplitHostPort(loc.Host); err == nil {
+			return host
+		}
+		return loc.Host
+	}
+	return own
+}
+
+// device is the name of the device a source is on, for the tag of a song
+// found, and whether that is another player. It is empty while the library
+// has no other player's music: then there is nothing to tell apart, and the
+// tag would only take room from the title.
+func (u *UI) device(src int64) (name string, other bool) {
+	if len(u.peerOf) == 0 {
+		return "", false
+	}
+	_, other = u.peerOf[src]
+	return u.devices[src], other
 }
 
 // offline says whether a source is another player that cannot be reached

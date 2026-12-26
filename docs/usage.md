@@ -24,6 +24,10 @@ Your music is on the left. The **Walze** is on the right. It is the play queue.
 
 <img src="../media/search.svg" alt="Tap a folder to open it. Drag a song to the upper half of the Walze to play it next. Drag it to the lower half to put it at the end. Double tap a song to play it at once. The interrupted song goes on afterwards. Drag the grip to move a song. Swipe a song to the right to remove it. The search finds artist, title, album and file name.">
 
+- If you have music of other players, each song that the search finds shows the
+  name of its device. The songs of this player come first in each album, and
+  their name is white. Use them if the other device can go to sleep, for example
+  a phone.
 - To play a song on the Walze, double tap it.
 - To remove the played songs, scroll the Walze to the top. Then tap "Clear …
   played songs".

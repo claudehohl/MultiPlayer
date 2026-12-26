@@ -87,8 +87,16 @@ func (s *searchIndex) get(ctx context.Context, d *DB) (*indexed, error) {
 
 func (d *DB) buildIndex(ctx context.Context) (*indexed, error) {
 	ix := &indexed{}
-	rows, err := d.sql.QueryContext(ctx, `SELECT id, search_lc FROM tracks
-		ORDER BY artist COLLATE NOCASE, album COLLATE NOCASE, path COLLATE NOCASE`)
+	// Within an album, this player's own songs come before those of other
+	// players, and each other player's stay together. The same folder kept on
+	// a laptop and a phone finds every song twice, and the one to take is the
+	// one here: the phone can freeze. By path alone, a copied path - it starts
+	// with a number (Key) - would mostly come first.
+	rows, err := d.sql.QueryContext(ctx, `SELECT t.id, t.search_lc FROM tracks t
+		JOIN sources s ON s.id = t.source_id
+		ORDER BY t.artist COLLATE NOCASE, t.album COLLATE NOCASE,
+			CASE WHEN s.url LIKE '`+PeerScheme+`%' THEN s.id ELSE 0 END,
+			t.path COLLATE NOCASE`)
 	if err != nil {
 		return nil, err
 	}

@@ -273,6 +273,12 @@ type rowLook struct {
 	// felt on the Pi.
 	words []string
 	marks [maxMarks]*canvas.Rectangle
+	// tag is a short word in a box at the right, tagS as it was given. Only
+	// rows that asked for one (addTag) have it: the others do not pay for
+	// two more objects.
+	tag   *canvas.Text
+	tagBg *canvas.Rectangle
+	tagS  string
 	// shift moves the whole row to the right, as far as a finger swiping it
 	// away has taken it.
 	shift float32
@@ -301,6 +307,63 @@ func newRowLook(lead fyne.CanvasObject, leadW float32) *rowLook {
 	return r
 }
 
+// tagShare is how much of the room for text a tag takes at most: the title
+// matters more than the whole of a long name.
+const tagShare = 0.4
+
+// addTag gives the row a tag, empty until setTag. Before the row is drawn.
+func (r *rowLook) addTag() {
+	r.tag = canvas.NewText("", colDim)
+	r.tag.TextSize = textSmall
+	r.tag.Alignment = fyne.TextAlignCenter
+	r.tagBg = canvas.NewRectangle(colRaised)
+	r.tagBg.CornerRadius = 4
+	r.tag.Hide()
+	r.tagBg.Hide()
+}
+
+// setTag changes the tag; "" for none. The search does not look for it, so
+// its text is never marked as found (placeMarks).
+func (r *rowLook) setTag(text string, fg color.Color) {
+	if r.tagS == text && r.tag.Color == fg {
+		return
+	}
+	r.tagS, r.tag.Color = text, fg
+	r.layout(r.size)
+	r.title.Refresh()
+	r.sub.Refresh()
+	r.tagBg.Refresh()
+	r.tag.Refresh()
+}
+
+// layoutTag puts the tag at the right end of the room for text, from x on
+// and w wide, and returns how much of it is left for the text.
+func (r *rowLook) layoutTag(x, w float32) float32 {
+	if r.tag == nil {
+		return w
+	}
+	const pad = 6 * zoom
+	r.tag.Text = ""
+	if r.tagS != "" {
+		r.tag.Text = fit(r.tagS, r.tag.TextSize, r.tag.TextStyle, w*tagShare-2*pad)
+	}
+	if r.tag.Text == "" {
+		r.tag.Hide()
+		r.tagBg.Hide()
+		return w
+	}
+	text := r.tag.MinSize()
+	box := fyne.NewSize(text.Width+2*pad, text.Height+4*zoom)
+	at := fyne.NewPos(x+w-box.Width, (r.size.Height-box.Height)/2)
+	r.tagBg.Resize(box)
+	r.tagBg.Move(at)
+	r.tag.Resize(box)
+	r.tag.Move(at)
+	r.tagBg.Show()
+	r.tag.Show()
+	return w - box.Width - pad
+}
+
 // set changes what the row shows. Nothing is redrawn if nothing changed,
 // which is most of the time while a list scrolls.
 func (r *rowLook) set(title, sub string, fg, subFg, bg color.Color, bold bool) {
@@ -325,6 +388,9 @@ func (r *rowLook) objects() []fyne.CanvasObject {
 	}
 	for _, m := range r.marks {
 		objs = append(objs, m)
+	}
+	if r.tag != nil {
+		objs = append(objs, r.tagBg, r.tag)
 	}
 	return append(objs, r.title, r.sub)
 }
@@ -387,6 +453,7 @@ func (r *rowLook) layout(size fyne.Size) {
 	}
 	w := size.Width - x - pad
 	x += r.shift
+	w = r.layoutTag(x, w)
 	r.title.Text = fit(r.titleS, r.title.TextSize, r.title.TextStyle, w)
 	r.sub.Text = fit(r.subS, r.sub.TextSize, r.sub.TextStyle, w)
 	th := r.title.MinSize().Height

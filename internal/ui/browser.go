@@ -277,6 +277,7 @@ func newTrackRow(b *browser) *trackRow {
 	r.self = r
 	r.icon = newIconBox(theme.MediaMusicIcon(), 24)
 	r.look = newRowLook(r.icon, 40)
+	r.look.addTag()
 	r.ExtendBaseWidget(r)
 	return r
 }
@@ -293,6 +294,18 @@ func (r *trackRow) show(i int) {
 		fg = colDim
 		detail = strings.TrimPrefix(detail+" · offline", " · ")
 	}
+	// Results come from every device at once, and the same song on two of
+	// them looks the same: say which is where. While browsing, the path over
+	// the columns says it. This player's name is the bright one: its songs are
+	// the ones to take, as another device can freeze or leave.
+	tag, tagFg := "", colText
+	if r.b.query != "" {
+		var other bool
+		if tag, other = r.b.u.device(t.SourceID); other {
+			tagFg = colDim
+		}
+	}
+	r.look.setTag(tag, tagFg)
 	r.look.set(t.DisplayTitle(), detail, fg, subFg, bg, false)
 	r.look.mark(r.b.words)
 }

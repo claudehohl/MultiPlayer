@@ -105,6 +105,8 @@ type UI struct {
 	// maps the sources that are other players to their instance ids.
 	net    *peer.Network
 	peerOf map[int64]string
+	// devices names the device each source is on (readSources, device).
+	devices map[int64]string
 
 	// frame remembers where the window is, nil on a panel or a phone.
 	frame *frame

@@ -122,6 +122,46 @@ func TestLibrary(t *testing.T) {
 	}
 }
 
+// The same songs here and on other players: the own ones come first, then one
+// player after the other - although their paths, which start with a number,
+// sort before the own.
+func TestSearchListsOwnSongsFirst(t *testing.T) {
+	d := open(t)
+	phone, _ := d.AddPeer("abc", "Phone")
+	own, _ := d.AddSource("file:///m", "", "")
+	tablet, _ := d.AddPeer("def", "Tablet")
+	song := func(path, file string) Track {
+		return Track{Path: path + file, Filename: file, Artist: "Venn", Album: "Lights", Size: 1, MTime: 1}
+	}
+	for _, src := range []int64{phone, own, tablet} {
+		pre := "1/"
+		if src == own {
+			pre = "Venn/"
+		}
+		folder(t, d, src, 0, "", "m", 1, song(pre, "1 Tide.mp3"), song(pre, "2 Boats.mp3"))
+	}
+	// Another artist still comes after all of them.
+	folder(t, d, own, 0, "", "m", 1, Track{Path: "z.mp3", Filename: "z.mp3", Artist: "Wren", Album: "Lights", Size: 1, MTime: 1})
+
+	type hit struct {
+		src  int64
+		file string
+	}
+	var got []hit
+	found, err := d.SearchTracks(context.Background(), "lights")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range found {
+		got = append(got, hit{f.SourceID, f.Filename})
+	}
+	want := []hit{{own, "1 Tide.mp3"}, {own, "2 Boats.mp3"}, {phone, "1 Tide.mp3"}, {phone, "2 Boats.mp3"},
+		{tablet, "1 Tide.mp3"}, {tablet, "2 Boats.mp3"}, {own, "z.mp3"}}
+	if !slices.Equal(got, want) {
+		t.Fatalf("found %v, want %v", got, want)
+	}
+}
+
 func TestBoundsGoWhenTheFileChanges(t *testing.T) {
 	d := open(t)
 	src, _ := d.AddSource("file:///m", "", "")
