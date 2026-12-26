@@ -2,5 +2,5 @@
 Icon = "Icon.png"
 Name = "MultiPlayer"
 ID = "ch.multiplayer"
-Version = "1.0.2"
-Build = 32
+Version = "1.1.0"
+Build = 33
