@@ -47,7 +47,7 @@ Raspberry Pi, on Linux, Windows and macOS desktops and on Android.
 | `internal/virtual` | Virtual players: definitions, leader, clock sync, members, arbiter |
 | `internal/update` | Self-update between players; the Android app's update check |
 | `deploy/pi` | `install.sh`, `build.sh`, systemd unit, `xinitrc` |
-| `deploy/desktop` | Menu entry for "Open with", install into `~/.local` |
+| `deploy/desktop` | Menu entry with icon, also for "Open with", install into `~/.local` |
 | `deploy/android` | Manifest template (permission to install updates) |
 | `deploy.sh` | Push the sources to a Pi and build there |
 | `deps/build.sh` | FFmpeg and libopusfile, static, for every target |

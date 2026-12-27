@@ -88,6 +88,15 @@ script then does these steps:
 2. It signs the program.
 3. It installs the program into `~/go/bin`.
 
+To add this program to the application menu, run this command once:
+
+```sh
+BIN=~/go/bin deploy/desktop/install.sh -entry
+```
+
+`-entry` installs only the menu entry and the icon. It does not replace the
+program, because the program must stay together with its signature.
+
 ## Linux and Pi programs
 
 `tools/build-linux.sh [amd64|arm64]` builds the programs for Linux desktops and
