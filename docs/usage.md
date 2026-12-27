@@ -3,8 +3,8 @@
 [Playing](#playing) · [Search and the Walze](#search-and-the-walze) ·
 [Sources](#sources) · [Other players](#other-players) ·
 [Virtual players](#virtual-players) · [Mouse on the Pi](#mouse-on-the-pi) ·
-[Desktop](#desktop) · [macOS](#macos) · [Android](#android) ·
-[Options](#options)
+[Desktop](#desktop) · [Keyboard](#keyboard) · [macOS](#macos) ·
+[Android](#android) · [Options](#options)
 
 ## Playing
 
@@ -92,9 +92,32 @@ With `-grab-mouse`, a mouse controls the player. The screen shows no pointer.
   [building](building.md)).
 - To add songs or folders to the end of the Walze, drop them onto the window.
 - On the Playing tab, use the mouse wheel to set the volume.
-- On a page such as "Rename", press Enter to save and Escape to cancel.
 - The window opens at the place and in the size that it had when you closed it.
   On Wayland, the player can keep only the size.
+
+## Keyboard
+
+| Where | Key | Effect |
+|---|---|---|
+| **All tabs** | Space | Play or pause |
+| | Ctrl+→ | Next song |
+| | Ctrl+← | Start of the song. At the start: the song before. |
+| | Tab or Ctrl+Tab | Change between Playing and Search |
+| | Ctrl+F | Go to the search field |
+| **Playing, Sources** | → / ← | Jump 10 s forward / back |
+| **Search** | ↑ / ↓ | Row before / after |
+| | → | Go into the folder |
+| | ← | Back to the folders. Then one level up. |
+| | Enter | Play the song at once, or open the folder |
+| | Shift+Enter | Put the song or folder on the Walze, to play next |
+| | Ctrl+Enter | Put the song or folder at the end of the Walze |
+| | Letters | Jump to the row with this name |
+| **Search field** | ↓, Enter or Escape | Go to the results |
+| **A page such as "Rename"** | Enter | Main button, for example "Save" |
+| | Escape | Cancel |
+
+When you type in a field, the other keys in this table have no effect on the
+player.
 
 ## macOS
 
