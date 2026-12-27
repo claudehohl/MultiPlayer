@@ -103,17 +103,13 @@ func (s *sourcesTab) card(src db.Source) *sourceCard {
 	c := &sourceCard{status: status}
 	s.setStatus(c, src, s.u.progress[src.ID])
 
-	rescan := newButton("Rescan", theme.ViewRefreshIcon(), func() {
+	rescan := cardButton("Rescan", theme.ViewRefreshIcon(), func() {
 		if cur, err := s.u.db.Source(src.ID); err == nil {
 			go s.u.scanner.Start(s.u.ctx, cur) // stops a scan that runs first
 		}
 	})
-	remove := newButton("Remove", theme.DeleteIcon(), func() { s.confirmRemove(src) })
-	text := container.NewVBox(url, status)
-	bg := canvas.NewRectangle(colSurface)
-	bg.CornerRadius = 8
-	c.root = container.NewPadded(container.NewStack(bg, container.NewPadded(
-		container.NewBorder(nil, nil, nil, container.NewVBox(rescan, remove), text))))
+	remove := cardButton("Remove", theme.DeleteIcon(), func() { s.confirmRemove(src) })
+	c.root = card(lines(url, status), rescan, remove)
 	return c
 }
 
@@ -132,7 +128,7 @@ func (s *sourcesTab) stationCard(src db.Source) *sourceCard {
 	status.Importance = widget.LowImportance
 	c := &sourceCard{status: status}
 
-	test := newButton("Test", theme.MediaPlayIcon(), func() {
+	test := cardButton("Test", theme.MediaPlayIcon(), func() {
 		status.Importance = widget.LowImportance
 		status.SetText("Connecting …")
 		go func() {
@@ -146,12 +142,8 @@ func (s *sourcesTab) stationCard(src db.Source) *sourceCard {
 			})
 		}()
 	})
-	remove := newButton("Remove", theme.DeleteIcon(), func() { s.confirmRemove(src) })
-	text := container.NewVBox(name, url, status)
-	bg := canvas.NewRectangle(colSurface)
-	bg.CornerRadius = 8
-	c.root = container.NewPadded(container.NewStack(bg, container.NewPadded(
-		container.NewBorder(nil, nil, nil, container.NewVBox(test, remove), text))))
+	remove := cardButton("Remove", theme.DeleteIcon(), func() { s.confirmRemove(src) })
+	c.root = card(lines(name, url, status), test, remove)
 	return c
 }
 
@@ -260,7 +252,7 @@ func (s *sourcesTab) add() {
 		rows++
 	}
 	body := container.NewVBox(append(kinds, layout.NewSpacer(), cancel)...)
-	pop = s.u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(420*zoom, (64*rows+60)*zoom), body)))
+	pop = s.u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(420*zoom, (64*rows+60)*zoom), body)), nil, nil)
 	pop.Show()
 }
 
@@ -364,19 +356,20 @@ func (s *sourcesTab) pickFolder() {
 
 	up := newButton("Parent folder", theme.MoveUpIcon(), func() { load(filepath.Dir(dir)) })
 	cancel := newButton("Cancel", nil, func() { pop.Hide() })
-	use := newButton("Use this folder", theme.ConfirmIcon(), func() {
+	take := func() {
 		if err := s.added("file://"+dir, "", ""); err != nil {
 			errText.Text = err.Error()
 			errText.Refresh()
 			return
 		}
 		pop.Hide()
-	})
+	}
+	use := newButton("Use this folder", theme.ConfirmIcon(), take)
 	use.setAccent(true)
 
 	top := container.NewVBox(where, errText)
 	bottom := container.NewGridWithColumns(3, up, cancel, use)
-	pop = s.u.fullPopUp(container.NewBorder(top, bottom, nil, nil, fl))
+	pop = s.u.fullPopUp(container.NewBorder(top, bottom, nil, nil, fl), take, nil)
 	load(dir)
 	pop.Show()
 }
@@ -416,17 +409,17 @@ func (r *tapRow) catch() {
 
 // ---- a Windows share -------------------------------------------------------
 
-// shareForm asks for a share's address and login, with the on-screen
-// keyboard at the bottom typing into whichever field was touched last.
+// shareForm asks for a share's address and login, on the panel
+// with the on-screen keyboard at the bottom typing into whichever field was
+// touched last.
 func (s *sourcesTab) shareForm() {
 	var pop *widget.PopUp
-	kb := newKeyboard(nil)
-	point := func(e *touchEntry) { kb.show(e) }
-	host := newTouchEntry("Server, e.g. nas or 192.168.1.10", false, point)
-	share := newTouchEntry("Share, e.g. Music", false, point)
-	dir := newTouchEntry("Folder in the share (optional)", false, point)
-	user := newTouchEntry("User (optional)", false, point)
-	pass := newTouchEntry("Password", true, point)
+	kb := s.u.newKeyboard(nil)
+	host := s.u.formEntry(kb, "Server, e.g. nas or 192.168.1.10", false)
+	share := s.u.formEntry(kb, "Share, e.g. Music", false)
+	dir := s.u.formEntry(kb, "Folder in the share (optional)", false)
+	user := s.u.formEntry(kb, "User (optional)", false)
+	pass := s.u.formEntry(kb, "Password", true)
 
 	status := canvas.NewText("", colDim)
 	status.TextSize = textSmall
@@ -467,7 +460,7 @@ func (s *sourcesTab) shareForm() {
 		}()
 	}
 	cancel := newButton("Cancel", nil, func() { pop.Hide() })
-	add := newButton("Add", theme.ConfirmIcon(), func() {
+	save := func() {
 		u, err := url()
 		if err != nil {
 			say(err.Error(), true)
@@ -478,7 +471,8 @@ func (s *sourcesTab) shareForm() {
 			return
 		}
 		pop.Hide()
-	})
+	}
+	add := newButton("Add", theme.ConfirmIcon(), save)
 	add.setAccent(true)
 
 	form := container.New(layout.NewFormLayout(),
@@ -490,9 +484,8 @@ func (s *sourcesTab) shareForm() {
 	)
 	buttons := container.NewHBox(layout.NewSpacer(), test, cancel, add)
 	top := container.NewVBox(form, container.NewBorder(nil, nil, nil, buttons, status))
-	kb.root.Show()
-	kb.target = host
-	pop = s.u.fullPopUp(container.NewBorder(top, kb.root, nil, nil))
+	kb.show(host)
+	pop = s.u.fullPopUp(container.NewBorder(top, kb.root, nil, nil), save, nil)
 	pop.Show()
 	s.u.win.Canvas().Focus(host)
 }
@@ -543,10 +536,9 @@ func testShare(url string, cred source.Credentials) (string, bool) {
 // itself, if none was typed yet.
 func (s *sourcesTab) stationForm() {
 	var pop *widget.PopUp
-	kb := newKeyboard(nil)
-	point := func(e *touchEntry) { kb.show(e) }
-	name := newTouchEntry("Name, e.g. Radio RaBe", false, point)
-	url := newTouchEntry("Stream URL, e.g. https://stream.rabe.ch/livestream/rabe-hd.mp3", false, point)
+	kb := s.u.newKeyboard(nil)
+	name := s.u.formEntry(kb, "Name, e.g. Radio RaBe", false)
+	url := s.u.formEntry(kb, "Stream URL, e.g. https://stream.rabe.ch/livestream/rabe-hd.mp3", false)
 
 	status := canvas.NewText("", colDim)
 	status.TextSize = textSmall
@@ -582,14 +574,14 @@ func (s *sourcesTab) stationForm() {
 					return
 				}
 				if strings.TrimSpace(name.Text) == "" && info.Name != "" {
-					name.SetText(info.Name)
+					name.fill(info.Name)
 				}
 				say(describeStream(info), false)
 			})
 		}()
 	}
 	cancel := newButton("Cancel", nil, func() { pop.Hide() })
-	add := newButton("Add", theme.ConfirmIcon(), func() {
+	save := func() {
 		u, ok := streamURL()
 		if !ok {
 			return
@@ -604,7 +596,8 @@ func (s *sourcesTab) stationForm() {
 			return
 		}
 		pop.Hide()
-	})
+	}
+	add := newButton("Add", theme.ConfirmIcon(), save)
 	add.setAccent(true)
 
 	form := container.New(layout.NewFormLayout(),
@@ -613,9 +606,8 @@ func (s *sourcesTab) stationForm() {
 	)
 	buttons := container.NewHBox(layout.NewSpacer(), test, cancel, add)
 	top := container.NewVBox(form, container.NewBorder(nil, nil, nil, buttons, status))
-	kb.root.Show()
-	kb.target = name
-	pop = s.u.fullPopUp(container.NewBorder(top, kb.root, nil, nil))
+	kb.show(name)
+	pop = s.u.fullPopUp(container.NewBorder(top, kb.root, nil, nil), save, nil)
 	pop.Show()
 	s.u.win.Canvas().Focus(name)
 }

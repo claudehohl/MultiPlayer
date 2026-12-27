@@ -2,6 +2,7 @@ package ui
 
 import (
 	"image/color"
+	"math"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/theme"
@@ -39,10 +40,16 @@ const (
 	sizeTime   fyne.ThemeSizeName = "jp.time"
 )
 
-// Text sizes used by the hand-drawn widgets.
+// The two text sizes, before zoom: what the theme hands to Fyne's widgets.
 const (
-	textMain  = 20 * zoom
-	textSmall = 15 * zoom
+	unitsMain  = 20
+	unitsSmall = 15
+)
+
+// Text sizes used by the hand-drawn widgets, which do not ask the theme.
+const (
+	textMain  = unitsMain * zoom
+	textSmall = unitsSmall * zoom
 )
 
 // rowHeight is the height of a row in every list: two lines of text and
@@ -83,16 +90,27 @@ func (kitchenTheme) Font(s fyne.TextStyle) fyne.Resource { return theme.DefaultT
 
 func (kitchenTheme) Icon(n fyne.ThemeIconName) fyne.Resource { return theme.DefaultTheme().Icon(n) }
 
-func (kitchenTheme) Size(n fyne.ThemeSizeName) float32 {
-	return zoom * kitchenSize(n)
+func (kitchenTheme) Size(n fyne.ThemeSizeName) float32 { return scaled(n, zoom) }
+
+// scaled is a size of the theme at a zoom. The padding is a whole number,
+// because it is part of the distance between the rows of a list (listPitch).
+func scaled(n fyne.ThemeSizeName, z float32) float32 {
+	s := z * kitchenSize(n)
+	if n == theme.SizeNamePadding {
+		s = float32(math.Round(float64(s)))
+	}
+	return s
 }
 
+// kitchenSize is a size before zoom. Never return textMain or another size
+// that has zoom in it already: on a phone the text of every label and every
+// field came out at 0.36 of its size instead of 0.6.
 func kitchenSize(n fyne.ThemeSizeName) float32 {
 	switch n {
 	case theme.SizeNameText:
-		return textMain
+		return unitsMain
 	case theme.SizeNameCaptionText:
-		return textSmall
+		return unitsSmall
 	case theme.SizeNameSubHeadingText:
 		return 24
 	case theme.SizeNameHeadingText:

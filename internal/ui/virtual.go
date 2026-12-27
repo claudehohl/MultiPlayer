@@ -102,7 +102,7 @@ func (u *UI) editVirtual(id string) {
 		bottom = container.NewVBox(container.NewGridWithColumns(3, add, e.test, dup), container.NewGridWithColumns(2, del, done))
 	}
 	e.scroll = newScrollFlick(container.NewVScroll(e.list))
-	e.pop = u.fullPopUp(container.NewBorder(top, bottom, nil, nil, e.scroll))
+	e.pop = u.fullPopUp(container.NewBorder(top, bottom, nil, nil, e.scroll), e.close, e.close)
 	u.onVirtualChange = e.refresh
 	e.refresh()
 	e.pop.Show()
@@ -321,7 +321,7 @@ func (e *vpEditor) addPlayer() {
 	title.TextStyle.Bold = true
 	cancel := newButton("Cancel", nil, func() { pop.Hide() })
 	body := container.NewBorder(title, cancel, nil, nil, newScrollFlick(container.NewVScroll(container.NewVBox(rows...))))
-	pop = e.u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(460*zoom, 400*zoom), body)))
+	pop = e.u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(460*zoom, 400*zoom), body)), nil, nil)
 	pop.Show()
 }
 

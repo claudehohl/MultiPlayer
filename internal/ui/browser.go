@@ -156,16 +156,71 @@ type libRow struct {
 	g    gesture
 	last fyne.Position
 	went bool
+
+	// press numbers the presses, for the timer of an earlier one (pickHold).
+	// picked says this press picked the row up by holding it, moved that the
+	// finger has moved since: without that the driver knows of no drag, and
+	// no DragEnd will come.
+	press         int
+	picked, moved bool
 }
+
+// pickHold is how long a finger rests on a row before it picks it up. Only on
+// a phone: there the Walze is below the library, and a drag down scrolls.
+const pickHold = 300 * time.Millisecond
 
 func (r *libRow) CreateRenderer() fyne.WidgetRenderer { return &rowRenderer{look: r.look} }
 
 // MouseDown and TouchDown pass a press on to the list, which stops coasting.
-func (r *libRow) MouseDown(*desktop.MouseEvent)  { r.flick().catch() }
-func (r *libRow) MouseUp(*desktop.MouseEvent)    {}
-func (r *libRow) TouchDown(*mobile.TouchEvent)   { r.flick().catch() }
-func (r *libRow) TouchUp(*mobile.TouchEvent)     {}
-func (r *libRow) TouchCancel(*mobile.TouchEvent) {}
+func (r *libRow) MouseDown(*desktop.MouseEvent) { r.flick().catch() }
+func (r *libRow) MouseUp(*desktop.MouseEvent)   {}
+
+// TouchDown also begins to wait for pickHold - but not for a finger that
+// only came down to stop the list.
+func (r *libRow) TouchDown(ev *mobile.TouchEvent) {
+	r.press++
+	r.picked, r.moved = false, false
+	coasting := r.flick().coasting
+	r.flick().catch()
+	if coasting {
+		return
+	}
+	press, at := r.press, ev.Position
+	time.AfterFunc(pickHold, func() {
+		do(func() {
+			if r.press == press {
+				r.pickUp(at)
+			}
+		})
+	})
+}
+
+func (r *libRow) TouchUp(*mobile.TouchEvent)     { r.lift() }
+func (r *libRow) TouchCancel(*mobile.TouchEvent) { r.lift() }
+
+// pickUp picks the row up under a resting finger, at a point on the row. From
+// here on it is dragged like one pushed to the right, in any direction.
+func (r *libRow) pickUp(at fyne.Position) {
+	if r.g.mode != undecided {
+		return
+	}
+	p, ok := r.b.payload(r.col, r.idx)
+	if !ok {
+		return
+	}
+	r.g.mode, r.went, r.picked = dragging, true, true
+	r.last = fyne.CurrentApp().Driver().AbsolutePositionForObject(r.self).Add(at)
+	r.b.u.drag.start(p, r.last)
+}
+
+// lift ends the wait, and a drag that never moved: the driver sends no
+// DragEnd for that one, and its label would stay on the screen.
+func (r *libRow) lift() {
+	r.press++
+	if r.picked && !r.moved {
+		r.DragEnd()
+	}
+}
 
 func (r *libRow) flick() *flick {
 	if r.col == 0 {
@@ -176,7 +231,12 @@ func (r *libRow) flick() *flick {
 
 func (r *libRow) Dragged(ev *fyne.DragEvent) {
 	r.last = dragAt(r.self, ev)
-	switch r.g.feed(ev) {
+	r.moved = true
+	mode := r.g.feed(ev)
+	if mode != undecided {
+		r.press++ // known now: no more waiting for pickHold
+	}
+	switch mode {
 	case scrolling:
 		if !r.went {
 			r.went = true
@@ -255,6 +315,9 @@ func (r *folderRow) show(i int) {
 }
 
 func (r *folderRow) Tapped(*fyne.PointEvent) {
+	if r.picked {
+		return // held to pick it up, and let go again
+	}
 	if fl := r.flick(); fl.scrolling() {
 		fl.tapped()
 		return
@@ -311,6 +374,9 @@ func (r *trackRow) show(i int) {
 }
 
 func (r *trackRow) DoubleTapped(*fyne.PointEvent) {
+	if r.picked {
+		return
+	}
 	if fl := r.flick(); fl.scrolling() {
 		fl.tapped()
 		return

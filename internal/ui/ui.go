@@ -85,6 +85,13 @@ type UI struct {
 	blank    *blanker
 	keys     *keyCatcher
 
+	// panel: the player runs on the kitchen panel (-fullscreen), which has no
+	// keys and gets the on-screen keyboard. The flag, not one of its own: a
+	// self-update replaces the program on a Pi but not its start script.
+	panel bool
+	// pages are the pages open over the window, the top one last (page.go).
+	pages []page
+
 	// setVolume moves the volume and the slider in the tab row (volumeControl).
 	setVolume func(float64)
 	// showVolume moves the slider to the volume of the player steered.
@@ -129,7 +136,7 @@ var App = sync.OnceValue(func() fyne.App { return app.NewWithID("ch.multiplayer"
 // Run builds the window and hands control to Fyne. It must be called from the
 // main goroutine - Fyne draws there and nowhere else.
 func Run(ctx context.Context, d *db.DB, p *player.Player, sc *scan.Scanner, log *slog.Logger, opt Options) {
-	u := &UI{ctx: ctx, db: d, player: p, local: p, scanner: sc, log: log, progress: map[int64]*scan.Progress{}, grabMouse: opt.GrabMouse,
+	u := &UI{ctx: ctx, db: d, player: p, local: p, scanner: sc, log: log, progress: map[int64]*scan.Progress{}, grabMouse: opt.GrabMouse, panel: opt.Fullscreen,
 		net: opt.Net, peerOf: map[int64]string{}, vs: opt.Virtual}
 
 	a := App()
@@ -140,14 +147,14 @@ func Run(ctx context.Context, d *db.DB, p *player.Player, sc *scan.Scanner, log 
 	u.win = a.NewWindow("MultiPlayer")
 
 	u.drag = newDragLayer()
-	u.keyboard = newKeyboard(func() { u.win.Canvas().Unfocus(); u.catchKeys() })
+	u.keyboard = u.newKeyboard(func() { u.win.Canvas().Unfocus(); u.catchKeys() })
 	u.playing = u.buildPlaying()
 	u.browser = u.buildBrowser()
 	u.walze = u.buildWalze()
 	u.sources = u.buildSources()
 
 	search := container.NewBorder(nil, u.keyboard.root, nil, nil,
-		container.New(fixedRatio{share: 0.6}, u.browser.root, u.walze.root()))
+		container.New(searchColumns(), u.browser.root, u.walze.root()))
 
 	var selector fyne.CanvasObject
 	if u.net != nil {
@@ -167,7 +174,7 @@ func Run(ctx context.Context, d *db.DB, p *player.Player, sc *scan.Scanner, log 
 	// edge of the screen: a tap just above a tab should still hit it.
 	u.win.SetPadded(false)
 	u.keys = newKeyCatcher(u.key, func(r rune) {
-		if u.tabs.current == tabSearch {
+		if u.tabs.current == tabSearch && u.page() == nil {
 			u.browser.typeAhead(r)
 		}
 	})
@@ -343,13 +350,15 @@ func (u *UI) folderPath(f db.Folder, self bool) string {
 	return strings.Join(parts, " / ")
 }
 
-// fullPopUp covers the window with a modal page.
-func (u *UI) fullPopUp(content fyne.CanvasObject) *widget.PopUp {
+// fullPopUp covers the window with a modal page. enter is what the Enter key
+// does there, nil for nothing. Escape does cancel, nil for closing the page.
+func (u *UI) fullPopUp(content fyne.CanvasObject, enter, cancel func()) *widget.PopUp {
 	c := u.win.Canvas()
 	bg := canvas.NewRectangle(colBackground)
 	pop := widget.NewModalPopUp(container.New(fillCanvas{c}, bg, container.NewPadded(content)), c)
 	_, area := c.InteractiveArea()
 	pop.Resize(area)
+	u.addPage(pop, enter, cancel)
 	return pop
 }
 
@@ -402,9 +411,10 @@ func (u *UI) confirm(question, action string, yes func()) {
 	q := widget.NewLabel(question)
 	q.Wrapping = fyne.TextWrapWord
 	no := newButton("Cancel", nil, func() { pop.Hide() })
-	ok := newButton(action, theme.DeleteIcon(), func() { pop.Hide(); yes() })
+	apply := func() { pop.Hide(); yes() }
+	ok := newButton(action, theme.DeleteIcon(), apply)
 	ok.setDanger()
 	body := container.NewVBox(q, layout.NewSpacer(), container.NewGridWithColumns(2, no, ok))
-	pop = u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(520*zoom, 240*zoom), body)))
+	pop = u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(520*zoom, 240*zoom), body)), apply, nil)
 	pop.Show()
 }

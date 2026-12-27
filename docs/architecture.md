@@ -330,6 +330,8 @@ Code: `ui/steer.go`, `peer/remote.go`
 
 - **Multiply each new hard-coded size by `zoom`.** It is 0.6 on Android, because
   Fyne ignores `FYNE_SCALE` there. It is 1 on all other systems.
+- **`kitchenSize` returns sizes without `zoom`.** The theme multiplies them. A
+  size that already contains `zoom` becomes too small on a phone.
 - **Use `do`, not `fyne.Do`**, for every widget change from another goroutine. On
   a phone, the app crashed when `fyne.Do` ran before the loop of the app.
 - After a crash, `crash.txt` is next to the database. The next start logs it.
@@ -340,6 +342,11 @@ Code: `ui/zoom*.go`, `ui/do.go`, `cmd/multiplayer/crash.go`
 
 - `widget.List` puts the **padding** of the theme between rows, not the separator
   thickness. Use `listPitch()`.
+- The distance between two rows of a list must be a whole number. Fyne divides
+  the offset by it in `float32`. With 39.6 on a phone, the result was wrong for
+  some rows, and the list jumped by one row. `TestListPitchIsExact` checks this.
+- A `widget.Label` has a margin on all sides. Use `lines` to put labels close
+  below each other.
 - `DoubleTappable` delays `Tapped` by 300 ms. Thus folder rows and song rows are
   different types.
 - The driver gives a drag to the `Draggable` that is below the pointer when the
@@ -349,9 +356,14 @@ Code: `ui/zoom*.go`, `ui/do.go`, `cmd/multiplayer/crash.go`
 - The driver gives a drag to the innermost `Draggable`. Thus library rows must
   forward vertical drags to their list. On a row of the Walze, you can drag only
   the grip.
+- On a phone, a finger that rests on a library row picks it up (`pickHold`). The
+  driver sends `DragEnd` only if the finger moved. Thus `TouchUp` must end a drag
+  that never moved.
 - Use `newScrollFlick` for every scroll container and `newListFlick` for every
   list, also in pop-ups. On the Pi, a touch arrives as a mouse. A bare
-  `container.Scroll` then moves only by its thin bar.
+  `container.Scroll` then moves only by its thin bar. On a phone, it takes the
+  drag itself and coasts only for a short time. Thus `newScrollFlick` puts a
+  `dragPad` into it.
 - On a phone, `Canvas().Size()` includes the status bar and the navigation bar.
   Fyne puts pop-ups between these bars. Thus use `Canvas().InteractiveArea()` for
   the size of a page. With `Size()`, the lowest buttons were not visible.
@@ -384,11 +396,15 @@ Code: `ui/flick.go`, `ui/dnd.go`, `ui/tabs.go`, `ui/walze.go`, `ui/window.go`,
 ### Keyboard
 
 - Desktop: an invisible key catcher holds the focus (space, Tab, arrows).
-- Pi: the player has its own on-screen keyboard.
+- Pi: the player has its own on-screen keyboard. Only `-fullscreen` turns it on.
+  Show it with `keyboard.show`, not with `root.Show`.
 - Phone: the player uses neither of them. A widget in focus opens the keyboard
   of the system.
+- Pages over the window: Enter is the main button and Escape is Cancel. Give both
+  to `fullPopUp`. Make the fields with `formEntry`. A page keeps the keys away
+  from the library behind it.
 
-Code: `ui/keys.go`, `ui/keyboard.go`
+Code: `ui/keys.go`, `ui/keyboard.go`, `ui/page.go`
 
 ### The Pi panel
 

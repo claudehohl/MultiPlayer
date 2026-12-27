@@ -164,7 +164,7 @@ func (u *UI) choosePlayer() {
 	}
 	bottom = append(bottom, newButton("Cancel", nil, func() { pop.Hide() }))
 	body := container.NewBorder(title, container.NewGridWithColumns(len(bottom), bottom...), nil, nil, list)
-	pop = u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(520*zoom, 440*zoom), body)))
+	pop = u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(520*zoom, 440*zoom), body)), nil, nil)
 	pop.Show()
 }
 
@@ -369,6 +369,6 @@ func (u *UI) notice(msg string) {
 	ok := newButton("OK", nil, func() { pop.Hide() })
 	ok.setAccent(true)
 	body := container.NewVBox(q, layout.NewSpacer(), ok)
-	pop = u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(520*zoom, 220*zoom), body)))
+	pop = u.fullPopUp(container.NewCenter(container.NewGridWrap(fyne.NewSize(520*zoom, 220*zoom), body)), func() { pop.Hide() }, nil)
 	pop.Show()
 }

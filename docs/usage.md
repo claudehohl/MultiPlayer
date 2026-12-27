@@ -91,6 +91,7 @@ With `-grab-mouse`, a mouse controls the player. The screen shows no pointer.
   program first (see [building](building.md)).
 - To add songs or folders to the end of the Walze, drop them onto the window.
 - On the Playing tab, use the mouse wheel to set the volume.
+- On a page such as "Rename", press Enter to save and Escape to cancel.
 - The window opens at the place and in the size that it had when you closed it.
   On Wayland, the player can keep only the size.
 
@@ -116,13 +117,16 @@ With `-grab-mouse`, a mouse controls the player. The screen shows no pointer.
   [latest release](https://github.com/claudehohl/MultiPlayer/releases/latest).
   Play Protect can show a warning, because a test key signs the app.
 - The app offers updates by itself.
+- If you hold the phone upright, the Walze is below your music on the Search tab.
+- To put a song or a folder on the Walze, hold your finger on it until its name
+  appears above the finger. Then drag it to the Walze.
 - A phone in a pocket freezes and stops playing.
 
 ## Options
 
 | Option | Effect |
 |---|---|
-| `-fullscreen` | Fills the screen |
+| `-fullscreen` | Fills the screen and turns on the on-screen keyboard |
 | `-blank-after 2m` | Turns the display off after 2 minutes. A tap wakes it. |
 | `-grab-mouse` | See [Mouse on the Pi](#mouse-on-the-pi) |
 | `-name Kitchen` | Sets the name of the player |

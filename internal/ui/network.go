@@ -13,6 +13,8 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"multiplayer/internal/db"
+	"multiplayer/internal/netapi"
+	"multiplayer/internal/peer"
 	"multiplayer/internal/scan"
 	"multiplayer/internal/source"
 )
@@ -90,42 +92,64 @@ func (u *UI) offline(src int64) bool {
 	return ok && (u.net == nil || !u.net.Online(id))
 }
 
-// askText asks for one line of text with the on-screen keyboard.
+// askText asks for one line of text. Enter is the action, Escape cancels.
 func (u *UI) askText(label, placeholder, initial, action string, apply func(string) error) {
 	var pop *widget.PopUp
-	kb := newKeyboard(nil)
-	entry := newTouchEntry(placeholder, false, func(e *touchEntry) { kb.show(e) })
-	entry.SetText(initial)
+	kb := u.newKeyboard(nil)
+	entry := u.formEntry(kb, placeholder, false)
+	entry.fill(initial)
 	status := canvas.NewText("", colDanger)
 	status.TextSize = textSmall
 	cancel := newButton("Cancel", nil, func() { pop.Hide() })
-	ok := newButton(action, theme.ConfirmIcon(), func() {
+	save := func() {
 		if err := apply(entry.Text); err != nil {
 			status.Text = fit(err.Error(), status.TextSize, status.TextStyle, 520*zoom)
 			status.Refresh()
 			return
 		}
 		pop.Hide()
-	})
+	}
+	ok := newButton(action, theme.ConfirmIcon(), save)
 	ok.setAccent(true)
 	form := container.New(layout.NewFormLayout(), formLabel(label), entry)
 	buttons := container.NewHBox(layout.NewSpacer(), cancel, ok)
 	top := container.NewVBox(form, container.NewBorder(nil, nil, nil, buttons, status))
-	kb.root.Show()
-	kb.target = entry
-	pop = u.fullPopUp(container.NewBorder(top, kb.root, nil, nil))
+	kb.show(entry)
+	pop = u.fullPopUp(container.NewBorder(top, kb.root, nil, nil), save, nil)
 	pop.Show()
 	u.win.Canvas().Focus(entry)
 }
 
 // ---- the Sources tab -----------------------------------------------------------
 
-// card is a source's frame: text on the left, buttons on the right.
+// card is a source's frame: text on the left, buttons on the right. The
+// buttons stand side by side: one above the other they made every card as
+// high as two of them, whatever it had to say.
 func card(text fyne.CanvasObject, buttons ...fyne.CanvasObject) fyne.CanvasObject {
 	bg := canvas.NewRectangle(colSurface)
 	bg.CornerRadius = 8
+	var right fyne.CanvasObject
+	if len(buttons) > 0 {
+		right = container.NewCenter(container.NewHBox(buttons...))
+	}
 	return container.NewPadded(container.NewStack(bg, container.NewPadded(
-		container.NewBorder(nil, nil, nil, container.NewVBox(buttons...), text))))
+		container.NewBorder(nil, nil, nil, right, text))))
+}
+
+// cardButton is a button on a source's card. A phone has no room for its
+// text beside the source: there it is the icon alone, wide enough for a thumb.
+func cardButton(text string, icon fyne.Resource, onTap func()) *button {
+	if zoom < 1 {
+		text = ""
+	}
+	b := newButton(text, icon, onTap)
+	b.minWidth = 44
+	return b
+}
+
+// lines puts labels under each other like the lines of one text.
+func lines(labels ...fyne.CanvasObject) fyne.CanvasObject {
+	return container.New(tightLines{}, labels...)
 }
 
 func smallLabel(s string) *widget.Label {
@@ -151,7 +175,7 @@ func (s *sourcesTab) nameCard() fyne.CanvasObject {
 	if n > 0 {
 		line = "Other players see this name. " + count(n, "other player") + " online."
 	}
-	rename := newButton("Rename", theme.DocumentCreateIcon(), func() {
+	rename := cardButton("Rename", theme.DocumentCreateIcon(), func() {
 		s.u.askText("Name", "e.g. Kitchen", s.u.net.Name(), "Save", func(v string) error {
 			if err := s.u.net.SetName(v); err != nil {
 				return err
@@ -160,7 +184,7 @@ func (s *sourcesTab) nameCard() fyne.CanvasObject {
 			return nil
 		})
 	})
-	return card(container.NewVBox(name, smallLabel(line)), rename)
+	return card(lines(name, smallLabel(line)), rename)
 }
 
 // peerCard is another player: its name, whether it is online, how much of
@@ -170,17 +194,13 @@ func (s *sourcesTab) peerCard(src db.Source) *sourceCard {
 	name := widget.NewLabel(src.Name)
 	name.TextStyle.Bold = true
 	name.Truncation = fyne.TextTruncateEllipsis
-	where := "Another MultiPlayer on the network"
-	if p, ok := s.u.net.Peer(id); ok && p.Addr != "" {
-		where += " · " + p.Addr
-	}
 	status := smallLabel("")
 	c := &sourceCard{status: status}
 	s.setStatus(c, src, s.u.progress[src.ID])
 
-	sync := newButton("Sync", theme.ViewRefreshIcon(), func() { s.u.net.Sync(id) })
+	sync := cardButton("Sync", theme.ViewRefreshIcon(), func() { s.u.net.Sync(id) })
 	sync.setDisabled(!s.u.net.Online(id))
-	hide := newButton("Hide", theme.VisibilityOffIcon(), func() {
+	hide := cardButton("Hide", theme.VisibilityOffIcon(), func() {
 		s.u.confirm("Hide the music of "+src.Name+"?\nIt leaves the library and the Walze, until you show it again.", "Hide", func() {
 			s.removing(src.ID)
 			go func() { // waits for a copy of its library that runs
@@ -191,8 +211,20 @@ func (s *sourcesTab) peerCard(src db.Source) *sourceCard {
 			}()
 		})
 	})
-	c.root = card(container.NewVBox(name, smallLabel(where), status), sync, hide)
+	c.root = card(lines(name, status), sync, hide)
 	return c
+}
+
+// peerAddr is where a player is, as the end of its status line. The port
+// only says something when it is not the usual one.
+func peerAddr(p peer.Peer) string {
+	if p.Addr == "" {
+		return ""
+	}
+	if host, port, err := net.SplitHostPort(p.Addr); err == nil && port == strconv.Itoa(netapi.DefaultPort) {
+		return " · " + host
+	}
+	return " · " + p.Addr
 }
 
 // peerStatus is the line under another player's name.
@@ -201,11 +233,13 @@ func (s *sourcesTab) peerStatus(src db.Source, p *scan.Progress) (string, bool) 
 	if p != nil && p.Running {
 		return "Copying the library… " + strconv.Itoa(p.Tracks) + " songs so far", false
 	}
-	if peer, ok := s.u.net.Peer(id); ok && peer.Online && peer.Unreachable != "" {
+	other, _ := s.u.net.Peer(id)
+	addr := peerAddr(other)
+	if other.Online && other.Unreachable != "" {
 		// The beacon came through and the port did not: say so, or a
 		// blocked firewall looks like a player that is just slow.
-		return "Found on the network, but not reachable: " + peer.Unreachable +
-			" · " + count(src.Tracks, "song"), true
+		return "Found on the network, but not reachable: " + other.Unreachable +
+			" · " + count(src.Tracks, "song") + addr, true
 	}
 	online := s.u.net != nil && s.u.net.Online(id)
 	parts := []string{"Offline"}
@@ -218,9 +252,9 @@ func (s *sourcesTab) peerStatus(src db.Source, p *scan.Progress) (string, bool) 
 	}
 	if online && src.Error != "" {
 		parts = append(parts, "last copy failed: "+src.Error)
-		return strings.Join(parts, " · "), true
+		return strings.Join(parts, " · ") + addr, true
 	}
-	return strings.Join(parts, " · "), false
+	return strings.Join(parts, " · ") + addr, false
 }
 
 // hiddenCard lists the players whose music was hidden, to show it again.

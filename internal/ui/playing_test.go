@@ -96,7 +96,7 @@ func TestPagesFollowTheWindow(t *testing.T) {
 	u := &UI{win: test.NewWindow(widget.NewLabel("under it"))}
 	u.win.SetPadded(false)
 	u.win.Resize(fyne.NewSize(800, 480))
-	pop := u.fullPopUp(widget.NewLabel("page"))
+	pop := u.fullPopUp(widget.NewLabel("page"), nil, nil)
 	pop.Show()
 	for _, size := range []fyne.Size{{Width: 800, Height: 480}, {Width: 1400, Height: 900}, {Width: 600, Height: 400}, {Width: 1400, Height: 900}} {
 		u.win.Resize(size)
@@ -127,7 +127,7 @@ func TestPagesFitBetweenTheBars(t *testing.T) {
 	w.SetPadded(false)
 	u := &UI{win: w}
 	w.Resize(fyne.NewSize(360, 780))
-	pop := u.fullPopUp(widget.NewLabel("page"))
+	pop := u.fullPopUp(widget.NewLabel("page"), nil, nil)
 	pop.Show()
 	for _, size := range []fyne.Size{{Width: 360, Height: 780}, {Width: 780, Height: 360}, {Width: 360, Height: 780}} {
 		w.Resize(size)

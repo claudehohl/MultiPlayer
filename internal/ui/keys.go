@@ -60,7 +60,16 @@ func (k *keyCatcher) TypedKey(ev *fyne.KeyEvent) { k.onKey(ev.Name) }
 
 // key runs a shortcut. On the Search tab the arrows and Enter move through
 // the library instead (browser.navKey).
+//
+// A page over the window has the keys to itself, except for the space bar:
+// Enter there must not play a song in the library behind it.
 func (u *UI) key(name fyne.KeyName) {
+	if u.page() != nil {
+		if !u.pageKey(name) && name == fyne.KeySpace {
+			u.player.TogglePause()
+		}
+		return
+	}
 	if u.tabs.current == tabSearch && u.browser.navKey(name, u.keys.shift) {
 		return
 	}
@@ -99,15 +108,23 @@ func (u *UI) addShortcuts() {
 	}
 	add(fyne.KeyRight, func() { u.player.Next() })
 	add(fyne.KeyLeft, func() { u.player.Prev() })
-	add(fyne.KeyTab, u.switchTab)
-	add(fyne.KeyF, u.focusSearch)
+	// Not while a page covers the tabs.
+	addTabs := func(k fyne.KeyName, f func()) {
+		add(k, func() {
+			if u.page() == nil {
+				f()
+			}
+		})
+	}
+	addTabs(fyne.KeyTab, u.switchTab)
+	addTabs(fyne.KeyF, u.focusSearch)
 	enqueueEnd := func() {
 		if u.tabs.current == tabSearch {
 			u.browser.navEnqueue(false)
 		}
 	}
-	add(fyne.KeyReturn, enqueueEnd)
-	add(fyne.KeyEnter, enqueueEnd)
+	addTabs(fyne.KeyReturn, enqueueEnd)
+	addTabs(fyne.KeyEnter, enqueueEnd)
 }
 
 // focusSearch is Ctrl+F: to the Search tab and into its field.

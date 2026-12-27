@@ -10,8 +10,7 @@ import (
 )
 
 // touchEntry is a text field that says when it is touched, so the on-screen
-// keyboard can come up. There is no hardware keyboard on the panel; on a
-// development machine the real one works as well.
+// keyboard can come up on the panel, which has no other.
 type touchEntry struct {
 	widget.Entry
 	onTouch func(*touchEntry)
@@ -25,6 +24,14 @@ func (e *touchEntry) TypedKey(ev *fyne.KeyEvent) {
 		return
 	}
 	e.Entry.TypedKey(ev)
+}
+
+// fill puts text into the field with the cursor behind it, ready to go on
+// typing. SetText leaves the cursor where it was, which is in front.
+func (e *touchEntry) fill(s string) {
+	e.SetText(s)
+	e.CursorRow, e.CursorColumn = 0, len([]rune(s))
+	e.Refresh()
 }
 
 func newTouchEntry(placeholder string, password bool, onTouch func(*touchEntry)) *touchEntry {
@@ -52,7 +59,13 @@ func (e *touchEntry) FocusGained() {
 // keyboard is a German on-screen keyboard. It types into whichever field it
 // is pointed at. Shift holds for one letter, as on a phone; the 123 key
 // switches to digits and symbols, which share-passwords need.
+//
+// Only the panel has it (-fullscreen): a desktop has real keys, and a phone
+// brings up its own keyboard for the field in focus. Everywhere else show
+// does nothing. So bring it up with show only, never with root.Show: the
+// forms did that once, and a phone had two keyboards on the screen.
 type keyboard struct {
+	on     bool
 	root   *fyne.Container
 	target *touchEntry
 	onDone func()
@@ -77,8 +90,8 @@ var (
 	kbSymbols = [3]string{"1234567890ß", "@-_/\\:=()&'", ".,?!\"#+"}
 )
 
-func newKeyboard(onDone func()) *keyboard {
-	k := &keyboard{onDone: onDone}
+func (u *UI) newKeyboard(onDone func()) *keyboard {
+	k := &keyboard{on: u.panel, onDone: onDone}
 	var rows []fyne.CanvasObject
 	for r := 0; r < 3; r++ {
 		letters, symbols := []rune(kbLetters[r]), []rune(kbSymbols[r])
@@ -125,9 +138,7 @@ const keyHeight = 44 * zoom
 
 // show points the keyboard at a field and brings it up.
 func (k *keyboard) show(target *touchEntry) {
-	// A phone brings up its own keyboard for the field in focus; a second
-	// one of ours would only cover the screen twice.
-	if fyne.CurrentDevice().IsMobile() {
+	if !k.on || fyne.CurrentDevice().IsMobile() {
 		return
 	}
 	k.target = target

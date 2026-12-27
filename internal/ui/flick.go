@@ -187,7 +187,28 @@ func (f *flick) catch() {
 	if f.coasting {
 		f.halt()
 		f.caught = true
+		caughtBy, caughtAt = f, time.Now()
 	}
+}
+
+// caughtBy is the last list stopped by a finger coming down on it, and when.
+var (
+	caughtBy *flick
+	caughtAt time.Time
+)
+
+// onlyCaught says whether the tap that just came is of the finger that
+// stopped a coasting list. A button on a page that scrolls asks this: it does
+// not know its list, and stopping the Sources must not press the "Hide" that
+// happened to be under the finger.
+func onlyCaught() bool {
+	f := caughtBy
+	caughtBy = nil
+	if f == nil || !f.caught || time.Since(caughtAt) > time.Second {
+		return false
+	}
+	f.tapped()
+	return true
 }
 
 func (f *flick) MouseDown(*desktop.MouseEvent) { f.catch() }
@@ -226,6 +247,23 @@ func (f *flick) Tapped(*fyne.PointEvent) { f.tapped() }
 // tapped is the same for a row that took the tap itself.
 func (f *flick) tapped() { f.moved, f.caught = false, false; f.halt() }
 
+// dragPad is what lies in a scroll container, and hands the drags on it to
+// the flick around the container.
+//
+// On a phone Fyne's scroll container takes drags itself, on a desktop it does
+// not. The driver gives a drag to the innermost widget that takes one, so the
+// container got it and not the flick around it: the Sources stopped soon after
+// the finger lifted, with the driver's own coasting, while the lists ran on.
+type dragPad struct {
+	widget.BaseWidget
+	content fyne.CanvasObject
+	f       *flick
+}
+
+func (p *dragPad) CreateRenderer() fyne.WidgetRenderer { return widget.NewSimpleRenderer(p.content) }
+func (p *dragPad) Dragged(ev *fyne.DragEvent)          { p.f.Dragged(ev) }
+func (p *dragPad) DragEnd()                            { p.f.DragEnd() }
+
 // newScrollFlick wraps an ordinary scroll container.
 func newScrollFlick(s *container.Scroll) *flick {
 	f := &flick{
@@ -236,6 +274,9 @@ func newScrollFlick(s *container.Scroll) *flick {
 			return fyne.Max(0, s.Content.MinSize().Height-s.Size().Height)
 		},
 	}
+	pad := &dragPad{content: s.Content, f: f}
+	pad.ExtendBaseWidget(pad)
+	s.Content = pad
 	f.ExtendBaseWidget(f)
 	return f
 }
@@ -243,6 +284,12 @@ func newScrollFlick(s *container.Scroll) *flick {
 // listPitch is the distance from one row of a widget.List to the next. The
 // gap between rows is the theme's padding - not the separator's thickness,
 // which is only drawn in the middle of it.
+//
+// It must be a whole number. Fyne's list takes the row at the top from the
+// offset divided by this distance, in float32. With 39.6 on a phone the
+// division came out just below the whole number for some rows (29, 53, 58,
+// 63 …): while such a row was at the top, the list showed the row before it
+// there, and everything jumped down by one row and back again.
 func listPitch() float32 {
 	return rowHeight + theme.Size(theme.SizeNamePadding)
 }
@@ -269,7 +316,8 @@ func listLimit(l *widget.List, n int) float32 {
 
 // gesture tells a row's drag apart: up and down scrolls the list, a push to
 // the right picks the row up. The first few pixels decide, and are kept, so a
-// scroll that was undecided for a moment does not lose them.
+// scroll that was undecided for a moment does not lose them. On a phone a
+// finger that rests first picks the row up too (libRow.pickUp).
 type gesture struct {
 	mode gestureMode
 	acc  fyne.Delta

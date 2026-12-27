@@ -187,6 +187,6 @@ func (u *UI) updateCard() fyne.CanvasObject {
 			})
 		}()
 	})
-	u.upd.card = card(status, check)
+	u.upd.card = card(lines(status), check)
 	return u.upd.card
 }

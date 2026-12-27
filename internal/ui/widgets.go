@@ -31,7 +31,9 @@ type button struct {
 	// minHeight overrides the usual finger-high minimum, for the keyboard,
 	// whose keys have to share the screen with what is being searched.
 	minHeight float32
-	disabled  bool
+	// minWidth widens a button with an icon alone, for a thumb.
+	minWidth float32
+	disabled bool
 }
 
 func newButton(text string, icon fyne.Resource, onTap func()) *button {
@@ -107,7 +109,7 @@ func (b *button) setDisabled(off bool) {
 // Tapped flashes the button, so a finger that covers it still gets to see
 // that the tap arrived.
 func (b *button) Tapped(*fyne.PointEvent) {
-	if b.disabled {
+	if onlyCaught() || b.disabled {
 		return
 	}
 	b.bg.FillColor = colText
@@ -170,7 +172,7 @@ func (r *buttonRenderer) MinSize() fyne.Size {
 	if minH == 0 {
 		minH = fyne.Max(52*zoom, h+2*pad)
 	}
-	return fyne.NewSize(w+2*pad, minH)
+	return fyne.NewSize(fyne.Max(r.b.minWidth, w+2*pad), minH)
 }
 
 func (r *buttonRenderer) Layout(size fyne.Size) {
@@ -518,10 +520,32 @@ func (r *iconBoxRenderer) Destroy()                     {}
 // fixedRatio lays two objects side by side, the first taking a fixed share of
 // the width. A split container would do the same, but its divider can be
 // dragged - and on a touchscreen it would be, by accident.
-type fixedRatio struct{ share float32 }
+//
+// With upright set, a room taller than wide has them above each other
+// instead, the first taking that share of the height.
+type fixedRatio struct{ share, upright float32 }
+
+// searchColumns lays out the Search tab: the library beside the Walze, on a
+// phone held upright above it. Three columns side by side left a song's
+// title some 13 letters there. Only on a phone: a window on a desktop has the
+// width even when it is taller than wide.
+func searchColumns() fixedRatio {
+	if zoom < 1 {
+		return fixedRatio{share: 0.6, upright: 0.58}
+	}
+	return fixedRatio{share: 0.6}
+}
 
 func (l fixedRatio) Layout(objs []fyne.CanvasObject, size fyne.Size) {
 	gap := theme.Size(theme.SizeNamePadding)
+	if l.upright > 0 && size.Height > size.Width {
+		h := (size.Height - gap) * l.upright
+		objs[0].Resize(fyne.NewSize(size.Width, h))
+		objs[0].Move(fyne.NewPos(0, 0))
+		objs[1].Resize(fyne.NewSize(size.Width, size.Height-h-gap))
+		objs[1].Move(fyne.NewPos(0, h+gap))
+		return
+	}
 	w := (size.Width - gap) * l.share
 	objs[0].Resize(fyne.NewSize(w, size.Height))
 	objs[0].Move(fyne.NewPos(0, 0))
@@ -532,6 +556,48 @@ func (l fixedRatio) Layout(objs []fyne.CanvasObject, size fyne.Size) {
 func (l fixedRatio) MinSize(objs []fyne.CanvasObject) fyne.Size {
 	a, b := objs[0].MinSize(), objs[1].MinSize()
 	return fyne.NewSize(a.Width+b.Width, fyne.Max(a.Height, b.Height))
+}
+
+// tightLines puts labels under each other like the lines of one text, in the
+// middle of the height it is given.
+//
+// A label keeps the theme's inner padding on all sides, and a box adds its
+// own between two of them: the lines stood apart by more than their height,
+// and a card with three of them filled a third of the Pi's screen. The
+// labels draw nothing but their text, so here their margins overlap.
+type tightLines struct{}
+
+func (tightLines) margin() float32 { return theme.Size(theme.SizeNameInnerPadding) }
+
+func (l tightLines) Layout(objs []fyne.CanvasObject, size fyne.Size) {
+	// A label knows the height of its wrapped text only once it has its
+	// width.
+	for _, o := range objs {
+		o.Resize(fyne.NewSize(size.Width, o.Size().Height))
+	}
+	y := fyne.Max(0, (size.Height-l.MinSize(objs).Height)/2) - l.margin()
+	for _, o := range objs {
+		if !o.Visible() {
+			continue
+		}
+		h := o.MinSize().Height
+		o.Resize(fyne.NewSize(size.Width, h))
+		o.Move(fyne.NewPos(0, y))
+		y += h - 2*l.margin()
+	}
+}
+
+func (l tightLines) MinSize(objs []fyne.CanvasObject) fyne.Size {
+	var s fyne.Size
+	for _, o := range objs {
+		if !o.Visible() {
+			continue
+		}
+		m := o.MinSize()
+		s.Width = fyne.Max(s.Width, m.Width)
+		s.Height += m.Height - 2*l.margin()
+	}
+	return s
 }
 
 // fmtDuration writes 3:07 or 1:02:03.
