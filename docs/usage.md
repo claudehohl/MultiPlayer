@@ -42,6 +42,8 @@ Your music is on the left. The **Walze** is on the right. It is the play queue.
 | **Files** | MP3, FLAC, Opus, Ogg, WAV, M4A (AAC or ALAC), AAC, APE, WMA, MPC | AIFF, WavPack, DSD |
 | **Radio** | MP3, AAC, Ogg | HLS (`.m3u8`) |
 
+<img src="../media/keyboard.png" width="60%" alt="Adding an internet radio station with the on-screen keyboard.">
+
 ## Other players
 
 Players at home find each other. Each player can play the music of the others.
