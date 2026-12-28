@@ -12,8 +12,8 @@ import (
 // player. A cover picture bigger than the head is lost with its tag; the
 // song is still found, by its file name.
 const (
-	tagHead = 4 << 20   // ID3v2, FLAC and Ogg headers, MP4 atoms, APE and WMA headers
-	tagTail = 256 << 10 // ID3v1 and APEv2
+	tagHead = 4 << 20 // ID3v2, FLAC and Ogg headers, MP4 atoms, APE and WMA headers
+	tagTail = 1 << 20 // ID3v1, APEv2 and AIFF's ID3v2, which has the cover in it
 )
 
 var errTagWindow = errors.New("read past the tag window")

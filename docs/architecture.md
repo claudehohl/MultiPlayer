@@ -51,7 +51,7 @@ Code: `source/source.go`, `source/smb.go`, `source/http.go`
   drops out halfway loses nothing.
 - Two readers read the tags at the same time (`tagReaders`). More readers are
   faster, but they disturb the music on a Pi 3. `cmd/tagbench` measures this.
-- A tag reader sees only the first 4 MB and the last 256 KB of a file. The
+- A tag reader sees only the first 4 MB and the last 1 MB of a file. The
   reason is that tag libraries believe the sizes in a file.
 - Never call `Start` or `Stop` on the goroutine of the interface. They wait
   for files that a reader still reads. A slow share would freeze the screen.
@@ -213,7 +213,7 @@ Code: `audio/live.go`, `audio/icy.go`
 |---|---|
 | beep (Go) | MP3, FLAC, WAV |
 | libopusfile | Opus |
-| FFmpeg | M4A, MP4, AAC, ALAC, APE, WMA, MPC, Ogg; every radio station |
+| FFmpeg | M4A, M4B, MP4, AAC, ALAC, AIFF, APE, WMA, MPC, TTA, Ogg, WebM, MKA; every radio station |
 
 - Both C libraries read the stream of the song through callbacks (`cio.go`).
 - To add a format, add one entry to `decoders` (`audio/decode.go`). For FFmpeg,

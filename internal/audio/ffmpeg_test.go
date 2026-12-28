@@ -6,19 +6,23 @@ import (
 	"reflect"
 	"testing"
 	"time"
+
+	"github.com/gopxl/beep/v2"
 )
 
 // testdata/tone.m4a (AAC, 64 kbit/s) and tone-alac.m4a (ALAC) are one second
 // of silence, two of a 440 Hz tone and one of silence at 44.1 kHz mono, made
 // by the ffmpeg command line. tone.ogg (Vorbis) was made from tone.m4a: Ogg
-// goes through FFmpeg too, for its seek (see ffmpeg.go's init).
-var m4aFixtures = []string{"tone.m4a", "tone-alac.m4a", "tone.ogg"}
+// goes through FFmpeg too, for its seek (see ffmpeg.go's init). tone.aiff,
+// tone.tta, tone.mka (FLAC) and tone.webm (Opus) were made from tone-alac.m4a,
+// with tags.
+var m4aFixtures = []string{"tone.m4a", "tone-alac.m4a", "tone.ogg", "tone.aiff", "tone.tta", "tone.mka", "tone.webm"}
 
 func TestM4AIsPlayable(t *testing.T) {
 	if !Supported("Song.M4A") || Unplayable("song.m4a") {
 		t.Fatal("m4a not in the registry")
 	}
-	for _, ext := range []string{".ogg", ".oga"} {
+	for _, ext := range []string{".ogg", ".oga", ".m4b", ".aif", ".aifc"} {
 		if reflect.ValueOf(decoders[ext]).Pointer() != reflect.ValueOf(decodeFFmpeg).Pointer() {
 			t.Fatalf("%s is not decoded by FFmpeg", ext)
 		}
@@ -52,7 +56,11 @@ func TestM4ASeeks(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		if format.SampleRate != 44100 {
+		want := beep.SampleRate(44100)
+		if name == "tone.webm" {
+			want = 48000 // Opus knows no other
+		}
+		if format.SampleRate != want {
 			t.Fatalf("%s: rate = %d", name, format.SampleRate)
 		}
 		// Into the trailing silence first, then back into the tone: a seek
@@ -88,5 +96,21 @@ func TestM4ASeeks(t *testing.T) {
 			t.Fatalf("%s: tone begins %v after the seek point, want ~10ms", name, onset)
 		}
 		dec.Close()
+	}
+}
+
+func TestReadTags(t *testing.T) {
+	want := Tags{Artist: "Tester", Title: "Tone", Album: "Fixtures", Track: 3}
+	for _, name := range []string{"tone.aiff", "tone.tta", "tone.mka", "tone.webm"} {
+		data, err := os.ReadFile("testdata/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !TagsByFFmpeg(name) {
+			t.Errorf("%s: its tags are not for FFmpeg", name)
+		}
+		if got, ok := ReadTags(bytes.NewReader(data)); !ok || got != want {
+			t.Errorf("%s: tags = %+v, %v; want %+v", name, got, ok, want)
+		}
 	}
 }

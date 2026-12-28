@@ -51,7 +51,7 @@ var decoders = map[string]decodeFunc{
 // them, so the Sources tab can say what was left out instead of leaving
 // someone to wonder where their music went.
 var otherAudio = map[string]bool{
-	".alac": true, ".aif": true, ".aiff": true, ".wv": true, ".dsf": true,
+	".alac": true, ".wv": true, ".dsf": true,
 }
 
 // Ext is a file name's extension as the registry knows it.

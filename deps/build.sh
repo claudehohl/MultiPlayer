@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build the C libraries multiplayer links statically: FFmpeg (m4a: AAC, ALAC;
-# ape, wma, mpc) and libopusfile with libopus and libogg (.opus).
+# ape, wma, mpc, aiff, tta, webm, mka) and libopusfile with libopus and libogg
+# (.opus).
 #
 #   deps/build.sh PREFIX
 #
@@ -75,14 +76,20 @@ cmake_lib() {
 }
 
 # What FFmpeg is built with: the MP4 demuxer (m4a is MP4) with AAC and ALAC,
-# Monkey's Audio (.ape), WMA in ASF (.wma), Musepack SV7 and SV8 (.mpc), and
-# the resampler. For internet radio also MP3, raw AAC (ADTS) and Ogg with
-# Vorbis, Opus or FLAC - the stream is fetched in Go (internal/audio/live.go)
-# and only decoded here. No network, no programs, no x86 assembly (it would
-# need nasm, and everything decodes fast enough without it).
-FFMPEG_FEATURES="--enable-demuxer=mov,ape,asf,mpc,mpc8,mp3,aac,ogg
-	--enable-decoder=aac,aac_fixed,alac,ape,wmav1,wmav2,wmapro,wmalossless,mpc7,mpc8,mp3float,vorbis,opus,flac
-	--enable-parser=aac,mpegaudio,vorbis,opus,flac --enable-swresample"
+# Monkey's Audio (.ape), WMA in ASF (.wma), Musepack SV7 and SV8 (.mpc), AIFF
+# with the kinds of PCM it holds, True Audio (.tta), Matroska (.mka, .webm)
+# with whatever the other decoders know, and the resampler. For internet radio
+# also MP3, raw AAC (ADTS) and Ogg with Vorbis, Opus or FLAC - the stream is
+# fetched in Go (internal/audio/live.go) and only decoded here. No network, no
+# programs, no x86 assembly (it would need nasm, and everything decodes fast
+# enough without it).
+#
+# The file protocol is there although Go does the reading: without it, FFmpeg
+# takes every MP4 for one from a network and enlarges its read buffer to span
+# tracks that lie apart. An audiobook with chapters then read 16 MB to open.
+FFMPEG_FEATURES="--enable-demuxer=mov,ape,asf,mpc,mpc8,mp3,aac,ogg,aiff,tta,matroska
+	--enable-decoder=aac,aac_fixed,alac,ape,wmav1,wmav2,wmapro,wmalossless,mpc7,mpc8,mp3float,vorbis,opus,flac,tta,pcm_s8,pcm_s16be,pcm_s16le,pcm_s24be,pcm_s24le,pcm_s32be,pcm_s32le,pcm_f32be,pcm_f32le,pcm_f64be
+	--enable-parser=aac,mpegaudio,vorbis,opus,flac --enable-protocol=file --enable-swresample"
 
 ffmpeg() {
 	# The features are stamped next to the libraries: a change to them

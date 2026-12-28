@@ -39,7 +39,7 @@ Your music is on the left. The **Walze** is on the right. It is the play queue.
 
 | | Plays | Does not play |
 |---|---|---|
-| **Files** | MP3, FLAC, Opus, Ogg, WAV, M4A (AAC or ALAC), AAC, APE, WMA, MPC | AIFF, WavPack, DSD |
+| **Files** | MP3, FLAC, M4A and M4B (AAC or ALAC), AAC, Ogg, Opus, WAV, AIFF, WMA, APE, MPC, TTA, the sound of WebM and MKA | WavPack, DSD |
 | **Radio** | MP3, AAC, Ogg | HLS (`.m3u8`) |
 
 <img src="../media/keyboard.png" width="60%" alt="Adding an internet radio station with the on-screen keyboard.">

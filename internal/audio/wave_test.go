@@ -43,7 +43,8 @@ func TestWaveOfSilenceIsFlat(t *testing.T) {
 // a radio stream without a header: FFmpeg guesses its length, at twice what
 // it is.
 func TestWaveOfEveryFormat(t *testing.T) {
-	for _, name := range []string{"tone.mp3", "tone.m4a", "tone-alac.m4a", "tone.ogg", "tone.opus"} {
+	for _, name := range []string{"tone.mp3", "tone.m4a", "tone-alac.m4a", "tone.ogg", "tone.opus",
+		"tone.aiff", "tone.tta", "tone.mka", "tone.webm"} {
 		data, err := os.ReadFile("testdata/" + name)
 		if err != nil {
 			t.Fatal(err)

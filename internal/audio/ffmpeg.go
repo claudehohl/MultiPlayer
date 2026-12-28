@@ -1,11 +1,11 @@
 package audio
 
-// M4A (AAC or ALAC in an MP4 container), Monkey's Audio, WMA, Musepack and
-// Ogg are decoded by FFmpeg through cgo. There is no pure-Go decoder for them that
-// can seek, and seeking is not optional here (see opus.go). FFmpeg is built
-// by deps/build.sh with nothing but those demuxers and decoders and the
-// resampler, and linked statically: the binary does not need FFmpeg on the
-// system.
+// M4A (AAC or ALAC in an MP4 container), Monkey's Audio, WMA, Musepack, AIFF,
+// True Audio, Matroska and Ogg are decoded by FFmpeg through cgo. There is no
+// pure-Go decoder for them that can seek, and seeking is not optional here
+// (see opus.go). FFmpeg is built by deps/build.sh with nothing but those
+// demuxers and decoders and the resampler, and linked statically: the binary
+// does not need FFmpeg on the system.
 //
 // The song is read through a custom AVIOContext from the stream that fetches
 // it from its source ahead of playing (package stream). All the per-packet work happens in the C
@@ -46,6 +46,10 @@ typedef struct {
 	AVPacket *pkt;
 	AVFrame *frame;
 	int stream, rate, eof;
+	// index is the stream whose index a seek goes by. It is the song's own,
+	// but for the picture in a WebM: such a file has an index of the picture
+	// alone, and a seek in the sound read all of the file up to the place.
+	int index;
 	int64_t length;
 	// skip_to is the sample a seek asked for, -1 when none is pending:
 	// frames before it are dropped, and the one containing it is cut.
@@ -93,6 +97,16 @@ static mp_dec *mp_open(uintptr_t h, int live, const char *format, int *err) {
 	const AVCodec *codec = NULL;
 	if ((*err = d->stream = av_find_best_stream(d->fmt, AVMEDIA_TYPE_AUDIO, -1, -1, &codec, 0)) < 0) goto fail;
 	AVStream *st = d->fmt->streams[d->stream];
+	d->index = d->stream;
+	if (!strncmp(d->fmt->iformat->name, "matroska", 8)) {
+		for (unsigned i = 0; i < d->fmt->nb_streams; i++) {
+			AVStream *v = d->fmt->streams[i];
+			if (v->codecpar->codec_type == AVMEDIA_TYPE_VIDEO && !(v->disposition & AV_DISPOSITION_ATTACHED_PIC)) {
+				d->index = i;
+				break;
+			}
+		}
+	}
 	d->cc = avcodec_alloc_context3(codec);
 	if ((*err = avcodec_parameters_to_context(d->cc, st->codecpar)) < 0) goto fail;
 	d->cc->pkt_timebase = st->time_base;
@@ -175,9 +189,8 @@ static int64_t mp_bitrate(mp_dec *d) {
 }
 
 static int mp_seek(mp_dec *d, int64_t sample) {
-	AVStream *st = d->fmt->streams[d->stream];
-	int64_t ts = av_rescale_q(sample, (AVRational){1, d->rate}, st->time_base);
-	int r = av_seek_frame(d->fmt, d->stream, ts, AVSEEK_FLAG_BACKWARD);
+	int64_t ts = av_rescale_q(sample, (AVRational){1, d->rate}, d->fmt->streams[d->index]->time_base);
+	int r = av_seek_frame(d->fmt, d->index, ts, AVSEEK_FLAG_BACKWARD);
 	if (r < 0) return r;
 	avcodec_flush_buffers(d->cc);
 	// Throw away what the resampler still holds from before the seek.
@@ -245,7 +258,11 @@ func init() {
 	// member of a virtual player joining mid-song froze the sound and the
 	// window, gave up, and the leader paused (14.12.2026, an Ogg off SMB
 	// on a Windows PC). FFmpeg also plays Opus or FLAC in an .ogg.
-	for _, ext := range []string{".m4a", ".mp4", ".aac", ".ape", ".wma", ".mpc", ".ogg", ".oga"} {
+	//
+	// WavPack is not here for the same reason: its demuxer has no seek of its
+	// own (AVFMT_GENERIC_INDEX), and only finds places it has read past.
+	for _, ext := range []string{".m4a", ".m4b", ".mp4", ".aac", ".ape", ".wma", ".mpc", ".ogg", ".oga",
+		".aif", ".aiff", ".aifc", ".tta", ".webm", ".mka"} {
 		decoders[ext] = decodeFFmpeg
 	}
 }
@@ -361,10 +378,11 @@ type Tags struct {
 }
 
 // TagsByFFmpeg says whether a file's tags are for ReadTags rather than for
-// dhowden/tag, which knows neither APEv2 tags (ape, mpc) nor WMA's.
+// dhowden/tag, which knows neither APEv2 tags (ape, mpc, tta) nor those of
+// WMA, AIFF and Matroska.
 func TagsByFFmpeg(name string) bool {
 	switch Ext(name) {
-	case ".ape", ".wma", ".mpc":
+	case ".ape", ".wma", ".mpc", ".tta", ".aif", ".aiff", ".aifc", ".webm", ".mka":
 		return true
 	}
 	return false

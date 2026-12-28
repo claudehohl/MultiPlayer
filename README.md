@@ -16,7 +16,7 @@ a source and a remote** for all the others.
 ## Features
 
 - **No server:** Players on the same network find each other. Each one shares
-  its library and can control all the others.
+  its library and can control the others.
 - **Virtual players (multi-room):** Group any devices – the Raspberry Pi in the
   kitchen, a laptop, a phone – into one player with one queue. Set volume and
   latency per device.
@@ -28,8 +28,8 @@ a source and a remote** for all the others.
   stalls don't cause dropouts.
 - **Play now, resume later:** Double-tap a track to interrupt the current song;
   when it ends, the interrupted song resumes where it left off.
-- **Your music, your formats:** Local folders and network shares with FLAC, MP3,
-  Opus, Ogg, WAV, M4A, APE, WMA and MPC.
+- **Your music, your formats:** Local folders and network shares with MP3, FLAC,
+  M4A, M4B, Ogg, Opus, WAV, AIFF, WMA, APE, MPC, TTA, WebM and MKA.
 
 How it works under the hood, with drawings: [architecture](docs/architecture.md).
 
