@@ -66,4 +66,7 @@ To look at the interface, do not use the desktop of the user. Do these steps:
 5. Stop only the PID that you started. Never use `pkill multiplayer`, because the
    user can have their own instance running.
 
+To take a screenshot of a Pi, you do not need a tool on it. Use python3 with
+ctypes on libX11 (`XGetImage` of `:0`) over ssh.
+
 `TestPlayingFitsThePi` checks the Playing tab against the 800x480 of the Pi.

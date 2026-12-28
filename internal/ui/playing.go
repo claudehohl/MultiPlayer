@@ -256,7 +256,8 @@ type playingLayout struct {
 }
 
 // transportGap is the room between the bar and the buttons. On the Pi's 800x480
-// it leaves as much above the lines and below the buttons.
+// it leaves as much above the lines and below the buttons. Not smaller: a finger
+// that misses a button would hit the bar and move the song.
 const transportGap = 21 * zoom
 
 // parts are the lines from top to bottom, and those that may be left out, the

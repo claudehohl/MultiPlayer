@@ -37,8 +37,10 @@ type Virtual struct {
 	// Sounding says the virtual player is heard: a song plays, or the test
 	// click.
 	Sounding bool `json:"sounding,omitempty"`
-	// Chosen counts the presses that choose it (docs/architecture.md): a member
-	// in several virtual players plays the one chosen last.
+	// Chosen counts the presses that choose it: play from pause, play now,
+	// jump, next, previous, seek and test sound, but not the volume or a
+	// change to the Walze. A member in several virtual players plays the one
+	// chosen last.
 	Chosen int64 `json:"chosen"`
 	// Test is the stretch of the test click, 0 while it is off.
 	Test int64 `json:"test,omitempty"`

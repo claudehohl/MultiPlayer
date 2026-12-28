@@ -117,6 +117,9 @@ The finished program needs only these libraries on the machine:
 - libasound
 - libwayland-client
 
+To check this, use `ldd`. It does not show a library that the program loads at
+run time, for example X11.
+
 ## Windows program
 
 `tools/build-exe.sh` builds `dist/MultiPlayer.exe` on Linux. You do not need

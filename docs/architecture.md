@@ -1,9 +1,6 @@
 # How MultiPlayer works
 
-This guide is for contributors. It explains how the parts fit together. The
-pictures show what happens. The lists contain the rules that you must keep when
-you change something. The reasons are comments in the code. Each section names
-its files. **Read the comments in these files before you change that area.**
+This guide shows how the parts fit together.
 
 See also: [building](building.md), [self-update](self-update.md) for users, and
 [usage](usage.md) for the interface.
@@ -14,13 +11,16 @@ See also: [building](building.md), [self-update](self-update.md) for users, and
 [Scanning](#scanning-and-the-database) · [Interface](#the-interface) ·
 [Network](#the-network) · [Virtual players](#virtual-players) ·
 [Self-update](#self-update-internals) · [Android](#android) ·
-[Windows](#windows) · [macOS](#macos) · [cgo](#cgo-ffmpeg-and-opus) ·
-[Testing](#testing-tools)
+[Windows](#windows) · [macOS](#macos) · [cgo](#cgo-ffmpeg-and-opus)
 
 ## Overview
 
-MultiPlayer is one Go program with a Fyne interface. It is the same program on a
-Raspberry Pi, on Linux, Windows and macOS desktops and on Android.
+MultiPlayer has three parts:
+
+- **Library:** A scan finds the songs in your sources and writes them into a
+  database.
+- **Playback:** The Walze is the play queue.
+- **Network:** The players find each other, share their songs and play in sync.
 
 <img src="../media/overview.svg" alt="A scan in the background reads the sources into SQLite. The interface shows the library from there. The player uses the Walze to decide what plays. A song goes from its source through the stream, 30 seconds ahead, the decoder and the engine to the speaker. Players share music, commands, the plans of virtual players and updates over the home network, by beacon and HTTP on port 47100.">
 
@@ -78,12 +78,12 @@ track ids. `internal/player` connects the two.
 
 <img src="../media/fades.svg" alt="A tapped song starts at full volume while the old song fades out under it in 0.5 seconds. After a double tap, the interrupted song waits. Then it fades back in over 4 seconds. When a song ends, the next song begins within the same buffer.">
 
-- **Keep everything slow out of the engine.** Examples are the opening of a
+- Keep everything slow out of the engine. Examples are the opening of a
   file, the measurement and the network. Do this work outside, and give only the
   result to the engine.
-- **Each load has a number** (`playGen`, `nextGen`). If a load finishes too
+- Each load has a number (`playGen`, `nextGen`). If a load finishes too
   late, it drops its result.
-- **The engine sends events** (`Advanced`, `Resumed`, `Ended`, `Starved`). An
+- The engine sends events (`Advanced`, `Resumed`, `Ended`, `Starved`). An
   event counts only if it fits the song that plays according to the Walze.
 
 Code: `audio/engine.go`, `player/player.go`, `player/load.go`
@@ -111,45 +111,17 @@ Code: `audio/silence.go`
 
 ### The waveform
 
-The bar of the Playing tab shows the waveform of the song. It has 400 points
-(`audio.WavePoints`). Each point is the loudness (RMS) of its part of the file.
-The bar is directly below the time and above the buttons. The gap between the bar
-and the buttons has the same size in every window (`transportGap`). Do not make it
-smaller. If it is too small, a finger that misses a button moves the song.
-
-- **Only the owner of a song makes its waveform.** Other players ask the owner
-  (`GET /api/wave`). Thus a song does not go over the WLAN one more time.
-- The player makes a waveform once. It keeps it in the table `waves`. If the
-  size or the time of the file changes, the waveform is not valid any more.
-- The player makes the waveform of the next song while it preloads this song.
-- A player makes one waveform at a time, and rests as long as it works. A Pi 3
-  must decode the song that plays at the same time.
-- If a point covers more than 6 s, the player decodes only 3 s of it. This
-  applies to a song of more than 40 minutes.
-- FFmpeg decodes MP3 for the waveform. It is about 20 times as fast as the
-  decoder that plays MP3. The player always reads all of an MP3, because FFmpeg
-  only guesses the length of some of them.
-- If the position jumps, the bar glides to it in 0.12 s (`bar.moveTo`). It does
-  not glide after a time out of sight, for example on a different tab.
-- After a tap, a player that you steer tells the old position for a moment.
-  `bar.stale` ignores it for 1 s at most. Without this, the bar goes back and
-  forth.
-- If there is no waveform, the bar is plain. Examples are a radio station, an
-  owner that is offline and an owner with an older version.
+The bar of the Playing tab shows how loud the song is at each point. The owner of
+the song makes this waveform once and keeps it in the database. Other players ask
+the owner for it. Thus the song does not go over the WLAN one more time.
 
 Code: `audio/wave.go`, `player/wave.go`, `ui/bar.go` (`setWave`)
 
 ### Spinning
 
-Hold the next button to play the song 2 to 10 times as fast. The pitch rises,
-as on a record.
-
-- `Player.Spin` stops after 1 s if nobody renews it. The button renews it every
-  300 ms. Thus a phone that drops off cannot leave a player at 10x.
-- On a virtual player, only the member spins on which you hold the button. When
-  you release the button, the member tells the leader the position in its song
-  (`seekAt`). The other members follow to this position with a crossfade.
-- The previous button does not spin. Radio stations do not spin.
+Hold the next button, and the song plays 2 to 10 times as fast. The pitch rises,
+as on a record. On a virtual player, only the member with the button spins. When
+you release the button, the other members follow to the new position.
 
 Code: `audio/spin.go`, `ui/spin.go`
 
@@ -204,7 +176,7 @@ are relative to its root.
 
 - An SMB connection serves one caller at a time, because go-smb2 does not
   survive parallel requests. There is a small pool of connections.
-- **Every source limits its own wait time** (`stallAfter` 10 s for HTTP,
+- Every source limits its own wait time (`stallAfter` 10 s for HTTP,
   `smbStall` 15 s). A read that never returns also stops the retries.
 
 Code: `source/source.go`, `source/smb.go`, `source/http.go`
@@ -216,7 +188,7 @@ Code: `source/source.go`, `source/smb.go`, `source/http.go`
 - The stream reads at least 1 MB and at most 32 MB ahead.
 - If a block fails, the stream opens the file again and tries again after 1 s.
 - A reader waits 10 s at most. Then the song ends and the next song plays.
-- **When you hear a song, a read waits only 0.5 s** (`stream.AudioPatience`). The
+- When you hear a song, a read waits only 0.5 s (`stream.AudioPatience`). The
   engine reads under its lock. While it waits, everything is silent.
 - Fill every buffer (`fillBlock`). beep's `Resampler` takes any short read for
   the end of the song.
@@ -273,20 +245,19 @@ Code: `db/db.go`, `cmd/multiplayer/dbpath.go`
 
 - If the scan cannot list a folder, the whole scan fails. Thus a share that
   drops out halfway loses nothing.
-- **Use 2 tag readers, not more** (`tagReaders`). With 4, the music faltered on a
-  Pi 3. `cmd/tagbench` measures this.
+- Two readers read the tags at the same time (`tagReaders`). More readers are
+  faster, but they disturb the music on a Pi 3. `cmd/tagbench` measures this.
 - A tag reader sees only the first 4 MB and the last 256 KB of a file. The
   reason is that tag libraries believe the sizes in a file.
-- **Never call `Start` or `Stop` on the goroutine of the interface.** They wait
-  for files that a reader still reads. A share that did not answer froze the
-  screen.
+- Never call `Start` or `Stop` on the goroutine of the interface. They wait
+  for files that a reader still reads. A slow share would freeze the screen.
 
 Code: `scan/scan.go`, `scan/tagwindow.go`, `db/scan.go`
 
 ### Search
 
-The search uses an index in memory and stops at 200 matches. A search over the
-tables took a second for each letter on a Pi 3, and the music stuttered.
+The search runs in memory and not in the database. Thus it is fast on a Pi 3 and
+does not disturb the music. It stops at 200 matches.
 
 The same song can be on this player and on other players. Thus the index sorts
 by artist and album, and then puts the songs of this player first. The songs of
@@ -315,7 +286,7 @@ The interface talks to a `ui.Controller`. This is the own `*player.Player` or a
 `peer.Remote`. When you steer another player, the interface swaps `u.player`.
 `u.local` is always this player.
 
-- **Use closures for button callbacks, not method values.** A method value keeps
+- Use closures for button callbacks, not method values. A method value keeps
   the player that existed when the button was made.
 - After three failed reconnects, the interface goes back to the own player.
 - The interface follows what you hear on this player (`UI.heard`).
@@ -328,70 +299,34 @@ Code: `ui/steer.go`, `peer/remote.go`
 
 ### Sizes and threads
 
-- **Multiply each new hard-coded size by `zoom`.** It is 0.6 on Android, because
+- Multiply each new hard-coded size by `zoom`. It is 0.6 on Android, because
   Fyne ignores `FYNE_SCALE` there. It is 1 on all other systems.
-- **`kitchenSize` returns sizes without `zoom`.** The theme multiplies them. A
+- `kitchenSize` returns sizes without `zoom`. The theme multiplies them. A
   size that already contains `zoom` becomes too small on a phone.
-- **Use `do`, not `fyne.Do`**, for every widget change from another goroutine. On
-  a phone, the app crashed when `fyne.Do` ran before the loop of the app.
+- Use `do`, not `fyne.Do`, for every widget change from another goroutine. On
+  a phone, `fyne.Do` is not safe before the loop of the app runs.
 - After a crash, `crash.txt` is next to the database. The next start logs it.
 
 Code: `ui/zoom*.go`, `ui/do.go`, `cmd/multiplayer/crash.go`
 
 ### Fyne pitfalls met here
 
-- `widget.List` puts the **padding** of the theme between rows, not the separator
-  thickness. Use `listPitch()`.
-- The distance between two rows of a list must be a whole number. Fyne divides
-  the offset by it in `float32`. With 39.6 on a phone, the result was wrong for
-  some rows, and the list jumped by one row. `TestListPitchIsExact` checks this.
-- A `widget.Label` has a margin on all sides. Use `lines` to put labels close
-  below each other.
-- `DoubleTappable` delays `Tapped` by 300 ms. Thus folder rows and song rows are
-  different types.
-- The driver gives a drag to the `Draggable` that is below the pointer when the
-  pointer moves. It does not matter where the button went down. Thus a widget must
-  remember that the press was on it (`bar.press`). Without this, the song jumped
-  when the pointer moved across the bar with the button down.
-- The driver gives a drag to the innermost `Draggable`. Thus library rows must
-  forward vertical drags to their list. On a row of the Walze, you can drag only
-  the grip.
-- On a phone, a finger that rests on a library row picks it up (`pickHold`). The
-  driver sends `DragEnd` only if the finger moved. Thus `TouchUp` must end a drag
-  that never moved.
-- Use `newScrollFlick` for every scroll container and `newListFlick` for every
-  list, also in pop-ups. On the Pi, a touch arrives as a mouse. A bare
-  `container.Scroll` then moves only by its thin bar. On a phone, it takes the
-  drag itself and coasts only for a short time. Thus `newScrollFlick` puts a
-  `dragPad` into it.
-- On a phone, `Canvas().Size()` includes the status bar and the navigation bar.
-  Fyne puts pop-ups between these bars. Thus use `Canvas().InteractiveArea()` for
-  the size of a page. With `Size()`, the lowest buttons were not visible.
-- When you lift the finger, Fyne's touch driver coasts by itself. `flick` must
-  stop this before it coasts on its own.
-- The window is never smaller than the `MinSize` of its content. The Pi has
-  800x480 pixels. If a page asks for more than 427 in height, the window cuts off
-  the tab row. `TestPlayingFitsThePi` checks this.
-- The player keeps the place of its window in the setting `window`, but not with
-  `-fullscreen` and not on a phone. These are the rules:
-  - Fyne can set the position of a window, but it cannot tell it. Thus `frame`
-    reads the GLFW window from a private field of Fyne. `TestFrameFindsGLFW`
-    fails if a new version of Fyne changes this field.
-  - The place counts only after the window is at rest. The place directly after
-    the start is not a change. Without this rule, the window can move a little at
-    each start.
-  - If the screen of the window is not there any more, the window opens in the
-    middle of the main screen.
-- Fyne makes a window only on the main goroutine. A test that calls `NewWindow`
-  of the real driver waits for ever. Thus `TestMain` makes this window.
-- `Show` does not redraw an object that was hidden since the start, because Fyne
-  does not know its window yet. Use `showIn`.
-- Fyne makes a pop-up smaller with the window, but not bigger again. Use
-  `fullPopUp` for every page.
-- Fyne has no drag from one widget to another. Use `dragLayer` for this.
+| To do this | Use | Because |
+|---|---|---|
+| Calculate the distance between list rows | `listPitch()` | It must be a whole number, or the list jumps |
+| Put labels close below each other | `lines` | A label has a margin on all sides |
+| Scroll a page or a list | `newScrollFlick`, `newListFlick` | On the Pi, a touch arrives as a mouse |
+| Open a page | `fullPopUp` | A pop-up does not grow with the window |
+| Show an object that was hidden | `showIn` | `Show` alone does not always redraw it |
+| Drag from one widget to another | `dragLayer` | Fyne has no such drag |
 
-Code: `ui/flick.go`, `ui/dnd.go`, `ui/tabs.go`, `ui/walze.go`, `ui/window.go`,
-`ui/window_desktop.go`
+- `DoubleTappable` delays `Tapped` by 300 ms.
+- A drag goes to the innermost `Draggable` below the pointer, not to the widget
+  that you pressed (`bar.press`).
+- On the Pi, a page can be 427 high at most. If it is higher, the window cuts off
+  the tab row.
+
+Code: `ui/flick.go`, `ui/dnd.go`, `ui/widgets.go`, `ui/ui.go`
 
 ### Keyboard
 
@@ -412,8 +347,6 @@ Code: `ui/keys.go`, `ui/keyboard.go`, `ui/page.go`
   black sheet over the interface takes the tap that wakes the display.
 - **Mouse** (`-grab-mouse`): The player reads the mouse from the kernel and takes
   it away from X. The reason is that Fyne also sees a finger as a left click.
-- **Screenshot:** You do not need a tool on the Pi. Use python3 with ctypes on
-  libX11 (`XGetImage` of `:0`) over ssh.
 
 Code: `internal/screen`, `ui/blank.go`, `internal/mouse`
 
@@ -454,7 +387,7 @@ Code: `netapi/server.go`, `netapi/control.go`
 
 ### Discovery
 
-- **To ask is to tell.** A request to `/api/info` carries the beacon of the player
+- To ask is to tell. A request to `/api/info` carries the beacon of the player
   that asks. Thus both players know each other.
 - If multicast does not get through, a player finds another player in three ways:
   - by its address (setting `peer_addrs`)
@@ -462,8 +395,6 @@ Code: `netapi/server.go`, `netapi/control.go`
   - as the gateway. In the hotspot of a phone, the gateway is the phone.
 - No timer asks the gateway, because at home it is a router.
 - Some firewalls drop multicast until UDP 47100 is open.
-- **Start test instances with `-multicast=false`.** If not, the players of the
-  house find them and add them as sources.
 
 Code: `peer/beacon.go`, `peer/network.go`, `peer/registry.go`, `peer/gateway.go`
 
@@ -475,17 +406,14 @@ every 5 s.
 
 ### Copying another player's library
 
-Another player is a source `multiplayer://<id>`. The scan copies its library into
-the database. The library contains only the player's own folders and shares.
+For the scan, another player is a source like a folder. The scan fetches the list
+of its songs and writes it into the database. Thus you can search and browse this
+music like your own. The files stay with their owner until you play them.
 
-- A copied path is `<owner's source id>/<path there>`. This pair is also the key
-  of the song on the network (`db.Key`).
-- **A track id is valid only until someone removes songs.** SQLite then gives the
-  id to a new song. If your code keeps ids, watch `db.Removals`.
-- **Only own sources may change `db.LibraryVersion`** (the ETag). If not, two
-  players fetch from each other for ever.
-- If the scan hears of a new version during a copy, use `scan.Again` and not
-  `Start`. With `Start`, the copy never ends.
+- A player lists only the music of its own folders and shares. It does not pass on
+  what it copied from others.
+- If the list did not change, the scan copies nothing (ETag).
+- If the owner is offline, its songs stay in the list, but grey.
 
 Code: `scan/peer.go`, `db/net.go`
 
@@ -497,11 +425,14 @@ only songs of its library. If the owner is offline, the player skips its songs.
 
 ### Steering
 
-- A command carries the `rev` of the Walze that it is for. If the `rev` is old,
-  the answer is 409.
-- The player sends commands one after the other. When it sent them at the same
-  time, they overtook each other on a slow WLAN.
-- If a command waits for more than 5 s, the player drops it.
+When you press a button, your player sends a command to the player that you steer.
+The commands go out one after the other. Thus they arrive in the correct order. If
+a command waits for more than 5 s, the player drops it: an old press must not have
+an effect later.
+
+Two people can change the same Walze at the same time. Thus a command for a row
+also says which version of the Walze it means. The other player refuses an old
+version.
 
 Code: `peer/remote.go`
 
@@ -538,33 +469,19 @@ Code: `virtual/leading.go`, `virtual/takeover.go`, `virtual/service.go`
 
 ### Plans
 
-- A plan (`netapi.Virtual`) is a list of stretches (`Seg`). Their times are in the
-  clock of the leader.
-- The leader starts a plan a little in the future: 250 ms for a pause, 800 ms for a
-  song to load, 1 s for the first song. It adds the largest latency of a member.
-- `Chosen` counts the presses that choose. These are play from pause, play now,
-  jump, next, previous, seek and test sound.
-- The event stream ends when the player stops leading. When it stayed open, the
-  members played the plan of a stopped leader for ever.
+The leader does not send music. It sends a plan: which song plays from when, by the
+clock of the leader. Each press changes the plan. A change starts a little in the
+future, so that every member has time to load the song.
 
 Code: `virtual/leader.go`, `virtual/plan.go`, `virtual/buttons.go`
 
 ### Starving and offline owners
 
-A member that starves tells the leader. The leader falls back only if **at least
-half of the members that play the song** starve. If only one member starves, the
-problem is that member. The leader also falls back if the owner of the song is
-offline.
+If one member gets a song too slowly, the others play on. If at least half of the
+members starve, the leader goes back to the song before, or pauses if there is
+none. It does the same if the owner of the song is offline.
 
-A leader often does not know the length of a song of another player. It then
-measures the song. If the owner restarts at that moment, the measuring fails:
-
-- **A failure to measure is not a broken song.** The leader tries again every 5 s
-  (`tryAgain`). Before this, the leader ended the song and lost the position.
-- A new leader takes the length from the plan of the leader before.
-- A press on play takes the mark off the source of the song (`tapped`).
-- While the leader does not know the length, the interface uses the length from
-  its own library. If this is also not known, the bar is empty and does not react.
+Code: `virtual/plan.go`
 
 ### The clock
 
@@ -573,30 +490,26 @@ measures the song. If the owner restarts at that moment, the measuring fails:
 - A line through 2 minutes of bursts gives the offset and the drift.
 - The socket of the beacon holds UDP 47100. Thus it also answers clock packets
   (`HandleUDP`).
-- `-clock-skew` and `-clock-drift` simulate an offset for tests on one machine.
 
 Code: `virtual/clock.go`
 
 ### Members
 
-- A member loads the songs itself. It gives the plan to its engine as an
-  `audio.Lane`.
-- While a member measures the clock of a new leader, it plays the old plan by the
-  old clock (`handover`).
-- Two actions share a lock (`pushMu`): to hand over a plan, and to take the
-  speakers away. Without this lock, a late plan sounds on.
+Each member loads the songs itself and gives the plan to its engine. If another
+player becomes the leader, the member plays the old plan until it knows the clock
+of the new leader. Thus the music does not stop.
 
 Code: `virtual/member.go`
 
 ### The lane
 
-- The engine knows when you will hear each sample. It includes the 150 ms of the
-  output and the latency of the member.
-- If a stretch begins more than 50 ms late, it fades in.
-- For a short jump forward (up to 3 s), the lane decodes and drops the samples. A
-  seek can read megabytes over the network under the lock of the engine.
-- The gain is the volume of the virtual player times the volume of the member.
-  The own volume of the player does not change it.
+The lane is the plan inside the engine. The engine knows when you will hear each
+sample. This includes the delay of the sound output and the latency that you set
+for a speaker. Thus every member can start a song at the same moment and correct
+small errors.
+
+The volume of the virtual player and the volume of the member are multiplied. The
+own volume of the player does not change.
 
 Code: `audio/lane.go`
 
@@ -605,7 +518,7 @@ Code: `audio/lane.go`
 <img src="../media/arbiter.svg" alt="The arbiter has a list of what you chose last: the own Walze and two virtual players. The speakers play the first entry that sounds. When it stops, the next entry that sounds comes back.">
 
 - The list is the setting `virtual_order`. The own Walze is `-` in this list.
-- Only the presses that `Chosen` counts put an entry on top. The volume and
+- Only a press that starts or chooses a song puts an entry on top. The volume and
   changes to the Walze do not.
 - The own Walze comes back only if it played when the arbiter held it.
 
@@ -620,7 +533,7 @@ The self-update is on by default on Linux and Windows. It is off on macOS (see
 
 ### Offering
 
-- A player offers the newest signed program **on disk** for its own system
+- A player offers the newest signed program on disk for its own system
   (`arch@version`). This is not always the program that runs. If you put a build
   into `~/go/bin`, the player offers it without a restart.
 - Versions are build stamps. The players compare them as text. `dev` does not
@@ -629,9 +542,8 @@ The self-update is on by default on Linux and Windows. It is off on macOS (see
 
 ### Fetching
 
-- **Ask every player that offers the program, in random order.** If all are busy,
-  wait for a random time. A queue at the first player made the spread linear and
-  not exponential.
+- A player asks every player that offers the program, in random order. If all are
+  busy, it waits for a random time. Thus the load spreads over all players.
 - If a program does not answer `-version`, the player does not install it.
 
 ### Installing
@@ -649,9 +561,6 @@ The self-update is on by default on Linux and Windows. It is off on macOS (see
 
 - The Ed25519 signature covers version, system and SHA-256. Thus nobody can
   present an old program as a new one.
-- The private key is **never in the repository**. `sign-update` reads it from
-  `-key`, `$MP_UPDATE_KEY` or `multiplayer/update.key` in the user's config
-  folder. If you lose the key, you must deploy to every player by hand again.
 - The build scripts link the public half into the program. Without it, or without
   a version stamp, the self-update is off.
 
@@ -662,15 +571,14 @@ Code: `update/self.go`, `update/selfupdate.go`, `update/swap_windows.go`,
 
 `tools/build-android.sh` builds the app (see [building](building.md)).
 
-- **Updates** come from the latest GitHub release as an APK. The app looks for
+- Updates come from the latest GitHub release as an APK. The app looks for
   them once an hour at most.
-- **Sound** goes to AAudio directly, because it stuttered through oto.
-- **Call `ui.App` before you open the database.** Only the app knows its storage.
+- Sound goes to AAudio directly. If AAudio is not available, it goes through oto.
+- Call `ui.App` before you open the database. Only the app knows its storage.
   The first use makes the app, and only once.
-- **To read `/sdcard/Music`**, the app must ask for a permission at run time.
+- To read `/sdcard/Music`, the app must ask for a permission at run time.
 - Go counts Android as `linux`. Thus the app contains `internal/mouse` and
   `internal/screen`, but they stay off.
-- The log is in logcat: `adb logcat -s multiplayer`.
 
 Code: `update/update.go`, `audio/output_android.go`, the `*_android.go` in
 `cmd/multiplayer`, `deploy/android`
@@ -686,33 +594,11 @@ Code: `cmd/multiplayer/logout_file.go`
 
 ## macOS
 
-`tools/build-mac.sh` builds the app on a Mac. `.github/workflows/macos.yml`
-builds it on a Mac of GitHub and adds it to each published release (see
-[building](building.md#macos-app)).
+Nothing may change inside `MultiPlayer.app`. A change breaks its signature,
+and Apple Silicon then does not start it. Thus the database and the log are in
+`~/Library/Application Support/multiplayer`, and there is no self-update.
 
-The code has no parts only for macOS. It uses the variants for "other"
-platforms (`output_other.go`, `mouse_other.go`, `lock_unix.go`).
-
-- **One universal program** is in `MultiPlayer.app`. The script builds FFmpeg,
-  opus and the program for arm64 and for amd64 separately, with the clang of
-  Apple (`-arch`). FFmpeg has no assembly. Then `lipo` joins the two programs.
-  The app needs macOS 12 or later, because Go 1.26 needs it.
-- **The database and the log are in `~/Library/Application Support/multiplayer`,
-  never in the bundle.** If the program writes into the bundle, the signature of
-  the bundle becomes incorrect. Also, `/Applications` is often not writable.
-- **The log goes to `multiplayer.log`, as on Windows.** An app that you start
-  from the Finder has no terminal. Thus stderr goes nowhere.
-- **There is no self-update.** `-self-update` is off on macOS by default, and the
-  build links no signing key into the program. If the program in the bundle
-  changes, the signature of the bundle becomes incorrect. Apple Silicon does not
-  start a program with an incorrect signature. An update for the Mac must
-  replace the full bundle and sign it again.
-- **The app has only an ad-hoc signature. Apple did not notarize it.** Thus
-  Gatekeeper refuses the first start of a downloaded copy.
-  [Building](building.md#macos-app) tells how to let it run.
-- **`Info.plist` contains `NSLocalNetworkUsageDescription`.** Since macOS 15, a
-  program must ask before it connects to the local network. The discovery and
-  the HTTP between the players need this connection.
+To build the app, see [building](building.md#macos-app).
 
 Code: `tools/build-mac.sh`, `cmd/multiplayer/dbpath.go`,
 `cmd/multiplayer/logout_file.go`
@@ -728,23 +614,9 @@ Code: `tools/build-mac.sh`, `cmd/multiplayer/dbpath.go`,
 - Both C libraries read the stream of the song through callbacks (`cio.go`).
 - To add a format, add one entry to `decoders` (`audio/decode.go`). For FFmpeg,
   also add the demuxer and the decoder to `FFMPEG_FEATURES` in `deps/build.sh`.
-- **Do not use beep's Vorbis decoder for Ogg.** Its seek reads the file from the
+- Do not use beep's Vorbis decoder for Ogg. Its seek reads the file from the
   start, over the network and under the lock of the engine.
 - The system supplies only glibc, GL, X11, ALSA and Wayland. All other libraries
-  must be in the program. Check this with `ldd`. It does not show X11 if the
-  program loads X11 at run time.
-- Build for the Pi with `-tags gles`.
+  must be in the program.
 
 Code: `audio/ffmpeg.go`, `audio/opus.go`
-
-## Testing tools
-
-[Building: testing several players](building.md#testing-several-players-on-one-machine)
-explains how to build and use `vtest` and `synccheck`.
-
-- `vtest DIR MUSIC` makes the databases of three test players. All three are in
-  the virtual player "Party".
-- `-record FILE.wav` writes the output of the engine to a file and does not play
-  it. `synccheck A.wav B.wav …` shows the offset between such recordings.
-- To freeze a test player, use `kill -STOP`. To thaw it, use `kill -CONT`.
-- `TestPlayingFitsThePi` checks the Playing tab against 800x480.
