@@ -104,6 +104,7 @@ With `-grab-mouse`, a mouse controls the player. The screen shows no pointer.
 | **All tabs** | Space | Play or pause |
 | | Ctrl+→ | Next song |
 | | Ctrl+← | Start of the song. At the start: the song before. |
+| | Media keys | Previous song, play or pause, next song |
 | | Tab or Ctrl+Tab | Change between Playing and Search |
 | | Ctrl+F | Go to the search field |
 | **Playing, Sources** | → / ← | Jump 10 s forward / back |
@@ -120,6 +121,11 @@ With `-grab-mouse`, a mouse controls the player. The screen shows no pointer.
 
 When you type in a field, the other keys in this table have no effect on the
 player.
+
+The media keys work on Linux and Windows, also when you type in a
+field or the window is in the background. On Linux, the desktop chooses the player that gets them. This is
+usually the player that you used last. On Windows, other programs do not get
+them while MultiPlayer runs.
 
 ## macOS
 

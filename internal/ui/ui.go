@@ -24,6 +24,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"multiplayer/internal/db"
+	"multiplayer/internal/mediakeys"
 	"multiplayer/internal/peer"
 	"multiplayer/internal/player"
 	"multiplayer/internal/scan"
@@ -84,6 +85,8 @@ type UI struct {
 	sources  *sourcesTab
 	blank    *blanker
 	keys     *keyCatcher
+	// media is told what plays, nil where there are no media keys (media.go).
+	media *mediakeys.Keys
 
 	// panel: the player runs on the kitchen panel (-fullscreen), which has no
 	// keys and gets the on-screen keyboard. The flag, not one of its own: a
@@ -248,6 +251,7 @@ func Run(ctx context.Context, d *db.DB, p *player.Player, sc *scan.Scanner, log 
 	if opt.GrabMouse {
 		u.startMouse(ctx)
 	}
+	u.startMedia(ctx)
 	u.startUpdates()
 	go u.ticker(ctx)
 	u.openWindow(opt.Fullscreen)
@@ -282,6 +286,9 @@ func (u *UI) ticker(ctx context.Context) {
 			do(func() {
 				u.catchKeys()
 				u.frame.tick()
+				// Here and not on a change of the player: this also follows
+				// a station's songs and the choice of another player.
+				u.media.Show(mediaState(u.player.NowPlaying()))
 				if u.blank.dark() {
 					return // nobody can see it; the Pi can rest
 				}

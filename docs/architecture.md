@@ -436,8 +436,12 @@ Code: `ui/zoom*.go`, `ui/do.go`, `cmd/multiplayer/crash.go`
 - Pages over the window: Enter is the main button and Escape is Cancel. Give both
   to `fullPopUp`. Make the fields with `formEntry`. A page keeps the keys away
   from the library behind it.
+- Media keys: Fyne does not know them. On Linux, the player announces itself to
+  the desktop over D-Bus (MPRIS), and the desktop hands it the keys. On Windows,
+  it takes them as hot keys (`RegisterHotKey`).
 
-Code: `ui/keys.go`, `ui/keyboard.go`, `ui/page.go`
+Code: `ui/keys.go`, `ui/keyboard.go`, `ui/page.go`, `ui/media.go`,
+`internal/mediakeys`
 
 ### Fyne pitfalls met here
 
@@ -601,6 +605,7 @@ Code: `tools/build-mac.sh`, `cmd/multiplayer/dbpath.go`,
 | `internal/ui` | Fyne interface |
 | `internal/screen` | Backlight and input watching on the Pi panel |
 | `internal/mouse` | The grabbed mouse on the Pi |
+| `internal/mediakeys` | The media keys of the keyboard, on Linux and Windows |
 | `internal/sysmem` | The machine's RAM, to size the Go memory limit |
 | `internal/remote` | One instance per database: a second start hands its file to the running player |
 | `internal/netapi` | HTTP for other players: info, library, files, state, commands |
