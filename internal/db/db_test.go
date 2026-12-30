@@ -291,6 +291,30 @@ func TestTracksUnderUmlaut(t *testing.T) {
 	}
 }
 
+// "ä" is one character or an "a" with a combining diaeresis, as macOS and some
+// taggers write it. Both look the same, so either finds the other.
+func TestSearchUmlautBothWays(t *testing.T) {
+	const one, two = "r\u00e4cht", "ra\u0308cht"
+	d := open(t)
+	src, err := d.AddSource("file:///music", "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := folder(t, d, src, 0, "", "music", 1,
+		Track{Path: "1.mp3", Filename: "1.mp3", Title: "Isch " + one, Size: 1, MTime: 1},
+		Track{Path: "2.mp3", Filename: "2.mp3", Title: "Isch " + two, Size: 1, MTime: 1})
+	folder(t, d, src, root, "a", one, 1)
+	folder(t, d, src, root, "b", two, 1)
+	for _, q := range []string{one, two} {
+		if got, _ := d.SearchTracks(context.Background(), "isch "+q); len(got) != 2 {
+			t.Errorf("songs for %+q: %v, want both", q, paths(got))
+		}
+		if got, _ := d.SearchFolders(context.Background(), q); len(got) != 2 {
+			t.Errorf("folders for %+q: %d, want 2", q, len(got))
+		}
+	}
+}
+
 // Two sources scanned side by side - every start of the player - write their
 // folders at the same time. Neither may fail with SQLITE_BUSY: a batch has to
 // wait for the other one's write, not give up.

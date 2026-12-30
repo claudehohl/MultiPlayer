@@ -672,7 +672,7 @@ func (b *browser) runSearch(q string, keep bool) {
 			}
 			b.stopSearch() // done: a refresh may run again
 			b.query = q
-			b.words = []string{strings.Join(strings.Fields(strings.ToLower(q)), " ")}
+			b.words = []string{db.SearchQuery(q)}
 			b.left = folders
 			b.right = b.right[:0]
 			for i := range tracks {

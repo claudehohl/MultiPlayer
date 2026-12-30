@@ -2,8 +2,11 @@ package db
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"time"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 // The search runs over an index in memory rather than over the tables. With
@@ -29,6 +32,11 @@ type searchIndex struct {
 	current *indexed
 }
 
+// Fold writes a text the way texts are compared: in lower case, and composed.
+// "ä" is one character, or an "a" and a combining diaeresis, as macOS and some
+// taggers write it. A keyboard types the first, which did not find the second.
+func Fold(s string) string { return norm.NFC.String(strings.ToLower(s)) }
+
 type indexed struct {
 	tracks  []indexedTrack
 	folders []indexedFolder
@@ -36,12 +44,12 @@ type indexed struct {
 
 type indexedTrack struct {
 	id   int64
-	text string // search_lc
+	text string // search_lc, composed
 }
 
 type indexedFolder struct {
 	Folder
-	text string // name_lc
+	text string // name_lc, composed
 }
 
 // searchRebuild is how often a stale index is built anew at most. A variable
@@ -106,6 +114,9 @@ func (d *DB) buildIndex(ctx context.Context) (*indexed, error) {
 			rows.Close()
 			return nil, err
 		}
+		// Composed here and not when a song is stored: this also covers the
+		// songs already in the library, without a migration.
+		t.text = norm.NFC.String(t.text)
 		ix.tracks = append(ix.tracks, t)
 	}
 	rows.Close()
@@ -124,6 +135,7 @@ func (d *DB) buildIndex(ctx context.Context) (*indexed, error) {
 		if err := rows.Scan(&f.ID, &f.SourceID, &f.ParentID, &f.Path, &f.Name, &f.text); err != nil {
 			return nil, err
 		}
+		f.text = norm.NFC.String(f.text)
 		ix.folders = append(ix.folders, f)
 	}
 	return ix, rows.Err()

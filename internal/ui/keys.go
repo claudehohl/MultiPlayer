@@ -7,6 +7,8 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/widget"
+
+	"multiplayer/internal/db"
 )
 
 // seekStep is how far the arrow keys jump within a song.
@@ -293,7 +295,7 @@ func (b *browser) typeAhead(r rune) {
 	if !b.typing() {
 		b.typed = ""
 	}
-	b.typed += strings.ToLower(string(r))
+	b.typed = db.Fold(b.typed + string(r))
 	b.typedAt = time.Now()
 
 	var names []string
@@ -312,14 +314,14 @@ func (b *browser) typeAhead(r rune) {
 	}
 	found := -1
 	for i, n := range names {
-		if strings.HasPrefix(strings.ToLower(n), b.typed) {
+		if strings.HasPrefix(db.Fold(n), b.typed) {
 			found = i
 			break
 		}
 	}
 	if found < 0 {
 		for i, n := range names {
-			if strings.Contains(strings.ToLower(n), b.typed) {
+			if strings.Contains(db.Fold(n), b.typed) {
 				found = i
 				break
 			}

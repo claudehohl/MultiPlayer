@@ -4,13 +4,15 @@ import (
 	"image/color"
 	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
+	"golang.org/x/text/unicode/norm"
+
+	"multiplayer/internal/db"
 )
 
 // button is a large flat target with an icon, a label or both.
@@ -397,7 +399,7 @@ func (r *rowLook) objects() []fyne.CanvasObject {
 	return append(objs, r.title, r.sub)
 }
 
-// mark highlights the search words (lower case) in the row; nil for none.
+// mark highlights the search words (db.SearchQuery) in the row; nil for none.
 func (r *rowLook) mark(words []string) {
 	if slices.Equal(r.words, words) {
 		return
@@ -414,8 +416,9 @@ func (r *rowLook) placeMarks() {
 		if len(r.words) == 0 || t.Text == "" {
 			continue
 		}
-		shown := []rune(t.Text)
-		lower := []rune(strings.ToLower(t.Text))
+		// Composed like the words (db.Fold), so the letters line up.
+		shown := []rune(norm.NFC.String(t.Text))
+		lower := []rune(db.Fold(t.Text))
 		if len(lower) != len(shown) {
 			continue // a letter whose lower case is longer: no reliable positions
 		}

@@ -90,3 +90,19 @@ func TestRowTag(t *testing.T) {
 		t.Errorf("without a tag: shown %v, title %v wide, want %v", r.tag.Visible(), r.title.Size().Width, full)
 	}
 }
+
+// The search words are highlighted whichever way the title writes its umlaut.
+func TestMarkUmlaut(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	a.Settings().SetTheme(kitchenTheme{})
+	for _, title := range []string{"N\u00fct isch r\u00e4cht", "Nu\u0308t isch ra\u0308cht"} {
+		r := newRowLook(nil, 0)
+		r.layout(fyne.NewSize(600, rowHeight))
+		r.set(title, "", colText, colDim, colSurface, false)
+		r.mark([]string{db.SearchQuery("isch r\u00e4")})
+		if !r.marks[0].Visible() {
+			t.Errorf("%+q: nothing is highlighted", title)
+		}
+	}
+}

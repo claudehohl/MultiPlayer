@@ -200,19 +200,19 @@ func (d *DB) Tracks(ids []int64) (map[int64]Track, error) {
 // panel, and the Pi should not build rows for them.
 const SearchLimit = 200
 
-// searchQuery is the query as it is looked for: lower case, spaces tidied.
+// SearchQuery is the query as it is looked for: folded, spaces tidied.
 // The query is found as one piece of text: "la la la" finds "La La La" and
 // nothing that merely has "la" in it here and there. Runs of spaces count as
 // one.
-func searchQuery(query string) string {
-	return strings.Join(strings.Fields(strings.ToLower(query)), " ")
+func SearchQuery(query string) string {
+	return strings.Join(strings.Fields(Fold(query)), " ")
 }
 
 // SearchFolders finds folders by name, in name order. A cancelled ctx stops
 // it midway: the search box asks anew with every letter typed, and a search
 // nobody waits for any more should not go on taking the processor.
 func (d *DB) SearchFolders(ctx context.Context, query string) ([]Folder, error) {
-	q := searchQuery(query)
+	q := SearchQuery(query)
 	if q == "" {
 		return nil, nil
 	}
@@ -239,7 +239,7 @@ func (d *DB) SearchFolders(ctx context.Context, query string) ([]Folder, error) 
 // artist and album, there this player's own songs first, then path (see
 // buildIndex). ctx as for SearchFolders.
 func (d *DB) SearchTracks(ctx context.Context, query string) ([]Track, error) {
-	q := searchQuery(query)
+	q := SearchQuery(query)
 	if q == "" {
 		return nil, nil
 	}
