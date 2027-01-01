@@ -563,10 +563,12 @@ Code: `internal/screen`, `ui/blank.go`, `internal/mouse`
 - Call `ui.App` before you open the database. Only the app knows its storage.
   The first use makes the app, and only once.
 - To read `/sdcard/Music`, the app must ask for a permission at run time.
+- The log is `multiplayer.log` next to the database, as on Windows. It also shows
+  when Android froze the app and when the audio output hangs.
 - Go counts Android as `linux`. Thus the app contains `internal/mouse` and
   `internal/screen`, but they stay off.
 
-Code: `update/update.go`, `audio/output_android.go`, the `*_android.go` in
+Code: `update/update.go`, `audio/output_android.go`, `audio/outwatch.go`, the `*_android.go` in
 `cmd/multiplayer`, `deploy/android`
 
 ### Windows

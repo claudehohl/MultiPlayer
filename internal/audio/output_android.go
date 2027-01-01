@@ -96,8 +96,9 @@ static int32_t mp_aaudio_xruns(AAudioStream *s) { return p_xruns(s); }
 static void mp_aaudio_close(AAudioStream *s) { p_close(s); }
 static const char *mp_aaudio_text(aaudio_result_t r) { return p_text(r); }
 
-static aaudio_result_t mp_aaudio_write(AAudioStream *s, const float *buf, int32_t frames, int64_t timeout) {
-	return p_write(s, buf, frames, timeout);
+// Timeout 0: takes what fits now and never waits (see writeWait).
+static aaudio_result_t mp_aaudio_write(AAudioStream *s, const float *buf, int32_t frames) {
+	return p_write(s, buf, frames, 0);
 }
 */
 import "C"
@@ -119,26 +120,45 @@ import (
 // second (measured 06.12.2026: AudioFlinger counted no underruns while the
 // music stuttered throughout, and the CPU idled).
 //
-// Writing is blocking, as with ALSA: the goroutine hands the engine's
-// buffers to the stream, and AAudio holds it back while its buffer is full.
-// No callback from AAudio's audio thread into Go, no second buffer.
+// The goroutine hands the engine's buffers to the stream, and waits by itself
+// while the stream's buffer is full (writeWait). No callback from AAudio's
+// audio thread into Go, no second buffer.
 func startNative(e *Engine, s beep.Streamer, log *slog.Logger) bool {
 	if r := C.mp_aaudio_load(); r != 0 {
 		log.Info("no AAudio, playing through oto", "result", int(r))
 		return false
 	}
-	o := &aaudioOut{e: e, log: log}
+	o := &aaudioOut{e: e, log: log, watch: newOutputWatch(log)}
 	if err := o.open(); err != nil {
 		log.Warn("cannot open AAudio, playing through oto", "error", err)
 		return false
 	}
 	go o.run(s)
+	go o.watch.run()
 	return true
 }
+
+// writeWait is how long the output waits before it offers the stream samples
+// again that did not fit.
+//
+// AAudio could do the waiting, in a blocking write with a timeout, and did
+// until 01.01.2027. But when Android freezes the app, the stream runs dry and
+// the system switches it off. A write waiting at that moment was never woken
+// again, and its timeout of 1 s did not end it either: the player stayed
+// silent after the thaw, with the app in front, until it was restarted. A
+// write that starts after the thaw switches the stream on again. So no write
+// may be waiting when the freeze comes.
+const writeWait = 10 * time.Millisecond
+
+// writeTries is how many offers in a row the stream may refuse before it is
+// opened anew, about 2 s' worth. Counted rather than timed: after a freeze the
+// time is long over, while the stream only needs to be written to.
+const writeTries = 200
 
 type aaudioOut struct {
 	e       *Engine
 	log     *slog.Logger
+	watch   *outputWatch
 	s       *C.AAudioStream
 	chunk   int // frames per write
 	latency time.Duration
@@ -174,6 +194,24 @@ func (o *aaudioOut) open() error {
 	return nil
 }
 
+// reopen opens the stream until it works. Why it does not is logged when the
+// reason changes, and twice a minute while it stays the same.
+func (o *aaudioOut) reopen() {
+	o.watch.enter(stepOpen)
+	last := ""
+	for n := 0; ; n++ {
+		err := o.open()
+		if err == nil {
+			return
+		}
+		if n%30 == 0 || err.Error() != last {
+			last = err.Error()
+			o.log.Warn("cannot open the audio output again", "attempt", n+1, "error", err)
+		}
+		time.Sleep(time.Second)
+	}
+}
+
 // run feeds the stream for as long as the player lives. A stream that fails
 // - most often disconnected because the output moved to headphones or
 // Bluetooth - is opened anew, on the device that is now the default.
@@ -194,20 +232,32 @@ func (o *aaudioOut) run(src beep.Streamer) {
 			buf = make([][2]float64, o.chunk)
 			f = make([]float32, 2*o.chunk)
 		}
+		o.watch.enter(stepEngine)
 		src.Stream(buf)
 		for i, s := range buf {
 			f[2*i], f[2*i+1] = float32(s[0]), float32(s[1])
 		}
-		for off := 0; off < o.chunk; {
-			n := C.mp_aaudio_write(o.s, (*C.float)(unsafe.Pointer(&f[2*off])), C.int32_t(o.chunk-off), C.int64_t(time.Second))
+		o.watch.enter(stepWrite)
+		for off, refused := 0, 0; off < o.chunk; {
+			n := C.mp_aaudio_write(o.s, (*C.float)(unsafe.Pointer(&f[2*off])), C.int32_t(o.chunk-off))
 			if n < 0 {
 				o.log.Warn("audio output failed, opening it again", "error", C.GoString(C.mp_aaudio_text(n)))
 				C.mp_aaudio_close(o.s)
-				for o.open() != nil {
-					time.Sleep(time.Second)
-				}
+				o.reopen()
 				break
 			}
+			if n == 0 {
+				o.watch.wroteNothing()
+				if refused++; refused >= writeTries {
+					o.log.Warn("audio output takes nothing, opening it again", "tries", refused)
+					C.mp_aaudio_close(o.s)
+					o.reopen()
+					break
+				}
+				time.Sleep(writeWait)
+				continue
+			}
+			refused = 0
 			off += int(n)
 		}
 		if time.Since(lastCheck) > 5*time.Second {

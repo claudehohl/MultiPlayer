@@ -17,9 +17,10 @@ import (
 	"unsafe"
 )
 
-// logOutput is where the log goes. On Android stderr leads nowhere, so the
-// lines go to the system log, where `adb logcat -s multiplayer` shows them.
-func logOutput(string) io.Writer { return logcat{} }
+// logConsole is where the log goes beside its file (logout_file.go). On
+// Android stderr leads nowhere, so the lines go to the system log, where
+// `adb logcat -s multiplayer` shows them.
+func logConsole() io.Writer { return logcat{} }
 
 type logcat struct{}
 

@@ -232,7 +232,9 @@ steps:
 The test key of gomobile signs the APK.
 
 To install the APK, use `adb install dist/MultiPlayer.apk`, or take it from a
-release. The log goes to logcat. To read it, use `adb logcat -s multiplayer`.
+release. To read the log, use `adb logcat -s multiplayer`. Logcat keeps only some
+hours. For older lines, open `http://<phone>:47100/api/debug/log` in the home
+network.
 
 ## Signing key
 
