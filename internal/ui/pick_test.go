@@ -11,8 +11,7 @@ import (
 	"multiplayer/internal/db"
 )
 
-// dropBelow stands for the Walze below the library: it takes what is let go
-// lower than y.
+// dropBelow stands for the Walze: it takes what is let go lower than y.
 type dropBelow struct {
 	y   float32
 	got []payload
@@ -22,9 +21,8 @@ func (d *dropBelow) over(at fyne.Position, _ payload) bool { return at.Y > d.y }
 func (d *dropBelow) leave()                                {}
 func (d *dropBelow) drop(_ fyne.Position, p payload)       { d.got = append(d.got, p) }
 
-// On a phone held upright the Walze is below the library. A finger that rests
-// on a row picks it up and may then go down; one that goes down at once
-// scrolls.
+// On a phone a finger that rests on a row picks it up and may then go in any
+// direction, also down; one that goes down at once scrolls.
 func TestHoldPicksUp(t *testing.T) {
 	a := test.NewApp()
 	defer a.Quit()

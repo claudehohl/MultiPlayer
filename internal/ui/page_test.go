@@ -139,17 +139,28 @@ func TestTightLines(t *testing.T) {
 	}
 }
 
-// Upright the two parts have the whole width each.
+// Upright the Walze has the whole height beside the library, whose two columns
+// are above each other. Across, all three are side by side.
 func TestSearchUpright(t *testing.T) {
-	top, bottom := widget.NewLabel(""), widget.NewLabel("")
-	l := fixedRatio{share: 0.6, upright: 0.58}
-	objs := []fyne.CanvasObject{top, bottom}
-	l.Layout(objs, fyne.NewSize(360, 670))
-	if top.Size().Width != 360 || bottom.Size().Width != 360 || bottom.Position().Y < top.Size().Height {
-		t.Errorf("upright: %v and %v at %v", top.Size(), bottom.Size(), bottom.Position())
+	a, b := widget.NewLabel(""), widget.NewLabel("")
+	objs := []fyne.CanvasObject{a, b}
+	search := fixedRatio{share: 0.6, upright: 0.5}
+	library := fixedRatio{share: 0.45, upright: 0.45, stack: true}
+
+	search.Layout(objs, fyne.NewSize(360, 670))
+	if a.Size().Height != 670 || b.Size().Height != 670 || a.Size().Width != b.Size().Width ||
+		b.Position().X < a.Size().Width {
+		t.Errorf("upright: library %v, Walze %v at %v", a.Size(), b.Size(), b.Position())
 	}
-	l.Layout(objs, fyne.NewSize(670, 360))
-	if top.Size().Height != 360 || bottom.Position().X < top.Size().Width {
-		t.Errorf("across: %v and %v at %v", top.Size(), bottom.Size(), bottom.Position())
+	library.Layout(objs, fyne.NewSize(178, 600))
+	if a.Size().Width != 178 || b.Size().Width != 178 || b.Position().Y < a.Size().Height {
+		t.Errorf("upright: folders %v, songs %v at %v", a.Size(), b.Size(), b.Position())
+	}
+	for _, l := range []fixedRatio{search, library} {
+		l.Layout(objs, fyne.NewSize(670, 360))
+		if a.Size().Height != 360 || b.Size().Height != 360 || b.Position().X < a.Size().Width ||
+			math.Abs(float64(a.Size().Width/(a.Size().Width+b.Size().Width)-l.share)) > 0.01 {
+			t.Errorf("across: %v and %v at %v, want a share of %v", a.Size(), b.Size(), b.Position(), l.share)
+		}
 	}
 }

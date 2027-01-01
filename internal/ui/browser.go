@@ -120,6 +120,12 @@ func (u *UI) buildBrowser() *browser {
 	})
 
 	b.parent = newButton("Parent folder", theme.MoveUpIcon(), b.up)
+	if zoom < 1 {
+		// Upright the library has half a phone's width: beside the words
+		// there was no room for the path.
+		b.parent.setText("")
+		b.parent.minWidth = 44
+	}
 	b.where = canvas.NewText("", colDim)
 	b.where.TextSize = textSmall
 
@@ -134,7 +140,7 @@ func (u *UI) buildBrowser() *browser {
 			header.Show()
 		}
 	}
-	columns := container.New(fixedRatio{share: 0.45}, b.leftFlick, b.rightFlick)
+	columns := container.New(libraryColumns(), b.leftFlick, b.rightFlick)
 	b.root = container.NewBorder(container.NewVBox(searchBar, header), nil, nil, nil, columns)
 	return b
 }
@@ -166,7 +172,8 @@ type libRow struct {
 }
 
 // pickHold is how long a finger rests on a row before it picks it up. Only on
-// a phone: there the Walze is below the library, and a drag down scrolls.
+// a phone: a push to the right picks it up at once, but a thumb seldom moves
+// straight to the side, and a drag up or down scrolls.
 const pickHold = 300 * time.Millisecond
 
 func (r *libRow) CreateRenderer() fyne.WidgetRenderer { return &rowRenderer{look: r.look} }

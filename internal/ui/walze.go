@@ -48,6 +48,12 @@ type walzePanel struct {
 	empty            *canvas.Text
 	repeat           *button
 
+	// handled is when the Walze was last worked on by hand other than by its
+	// flick, which keeps its own time. seen is where the list stood when last
+	// looked at (noticeScroll).
+	handled time.Time
+	seen    float32
+
 	lastPlaying int
 	reorder     struct {
 		active bool
@@ -130,6 +136,7 @@ func (w *walzePanel) root() fyne.CanvasObject {
 
 // update takes a new view of the Walze from the player.
 func (w *walzePanel) update() {
+	w.noticeScroll()
 	w.view = w.u.player.View()
 	w.played = 0
 	for _, r := range w.view.Rows {
@@ -142,6 +149,7 @@ func (w *walzePanel) update() {
 		w.head = 1
 	}
 	w.list.Refresh()
+	w.seen = w.list.GetScrollOffset() // a shorter list may have moved by itself
 	if len(w.view.Rows) == 0 {
 		w.empty.Show()
 	} else {
@@ -160,17 +168,42 @@ func (w *walzePanel) update() {
 	}
 }
 
-// centerAfter is how long a Walze scrolled by hand is left alone before the
-// song playing is brought back to the middle.
-const centerAfter = 8 * time.Second
+// centerAfter is how long the Walze is left alone after a hand let go of it,
+// before the song playing is brought back to the middle.
+const centerAfter = 10 * time.Second
+
+// touch notes that a hand is at work on the Walze. Not in flick.touched: a tap
+// shortly after that one counts as the end of a scroll and is swallowed.
+func (w *walzePanel) touch() { w.handled = time.Now() }
+
+// noticeScroll counts it as a touch when the list is not where it was left.
+//
+// Not every scroll goes through the flick. On a phone a finger that starts in
+// the gap between two rows, or on the clearing row, drags the scroller inside
+// Fyne's list, and so do the mouse wheel and the scroll bar on a desktop. The
+// list does not tell of it, and the song playing jumped back to the middle
+// within two seconds, under the finger.
+func (w *walzePanel) noticeScroll() {
+	at := w.list.GetScrollOffset()
+	if math.Abs(float64(at-w.seen)) > 1 {
+		w.touch()
+	}
+	w.seen = at
+}
+
+// busy says whether a hand is on the Walze, or was until a moment ago.
+func (w *walzePanel) busy() bool {
+	return w.fl.held || w.fl.idleFor() < centerAfter || time.Since(w.handled) < centerAfter
+}
 
 // center scrolls the song playing into the middle - unless somebody has just
-// scrolled, and is looking at something else. Played songs above the current
-// one only go out of view once there are enough of them; the clearing row
-// goes first, whenever the list is long enough to lose it.
+// scrolled or sorted, and is looking at something else. Played songs above the
+// current one only go out of view once there are enough of them; the clearing
+// row goes first, whenever the list is long enough to lose it.
 func (w *walzePanel) center(force bool) {
+	w.noticeScroll()
 	i := w.view.Playing
-	if i < 0 || w.reorder.active || (!force && w.fl.idleFor() < centerAfter) {
+	if i < 0 || w.reorder.active || (!force && w.busy()) {
 		return
 	}
 	h := w.list.Size().Height
@@ -184,6 +217,7 @@ func (w *walzePanel) center(force bool) {
 	if math.Abs(float64(target-w.list.GetScrollOffset())) > 1 {
 		w.fl.halt()
 		w.list.ScrollToOffset(target)
+		w.seen = w.list.GetScrollOffset()
 	}
 }
 
@@ -193,7 +227,7 @@ func (w *walzePanel) center(force bool) {
 func (w *walzePanel) showEnd() {
 	w.update() // the new rows may not be in the list yet
 	w.fl.halt()
-	w.fl.touched = time.Now()
+	w.touch()
 	w.list.ScrollToBottom()
 }
 
@@ -268,6 +302,7 @@ func (w *walzePanel) reorderMove(from int, abs fyne.Position) {
 	if from >= len(w.view.Rows) {
 		return
 	}
+	w.touch()
 	r := &w.reorder
 	if !r.active {
 		r.active, r.from = true, from
@@ -304,6 +339,7 @@ func (w *walzePanel) reorderEnd() {
 		return
 	}
 	r.active = false
+	w.touch() // before Move: the song playing may get another place by it
 	w.u.drag.hideGhost()
 	w.line.Hide()
 	w.marks.Refresh()
@@ -398,6 +434,7 @@ func (r *walzeRow) Dragged(ev *fyne.DragEvent) {
 		}
 		r.w.fl.Dragged(ev)
 	case dragging:
+		r.w.touch()
 		d := ev.Dragged.DX
 		if !r.went {
 			r.went = true
@@ -412,6 +449,7 @@ func (r *walzeRow) DragEnd() {
 	case scrolling:
 		r.w.fl.DragEnd()
 	case dragging:
+		r.w.touch()
 		// The song playing cannot be removed; that row slides back.
 		if r.look.shift > r.Size().Width*swipeRemove {
 			r.w.u.player.Remove(r.idx)
