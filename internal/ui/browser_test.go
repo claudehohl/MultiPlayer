@@ -106,3 +106,98 @@ func TestMarkUmlaut(t *testing.T) {
 		}
 	}
 }
+
+// With one column, on a phone held upright, a folder opens in place of the
+// list it is in, and the way up leads to the list of the sources.
+func TestOneColumn(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	a.Settings().SetTheme(kitchenTheme{})
+	d, err := db.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	folder := func(src, parent int64, path, name string) int64 {
+		t.Helper()
+		f, err := d.BeginFolder(src, parent, path, name, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		song := db.Track{Path: path + "/song.mp3", Filename: "song.mp3", Title: "Song in " + name}
+		if err := f.Put(song); err != nil {
+			t.Fatal(err)
+		}
+		if err := f.Commit(); err != nil {
+			t.Fatal(err)
+		}
+		return f.ID
+	}
+	src, err := d.AddSource("file:///music", "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	music := folder(src, 0, "", "Music")
+	folder(src, music, "Abba", "Abba")
+	venn := folder(src, music, "Venn", "Venn")
+	folder(src, venn, "Venn/Harbour", "Harbour")
+
+	u := &UI{db: d, drag: newDragLayer(), rootNames: map[int64]string{}}
+	u.keyboard = u.newKeyboard(func() {})
+	u.win = test.NewWindow(nil)
+	defer u.win.Close()
+	b := u.buildBrowser()
+	rows := func() string {
+		s := ""
+		for _, e := range b.right {
+			if e.folder != nil {
+				s += "[" + e.folder.Name + "]"
+			} else {
+				s += "(" + e.track.Title + ")"
+			}
+		}
+		return s
+	}
+	want := func(when, list string, up bool) {
+		t.Helper()
+		if got := rows(); got != list || b.parent.disabled == up {
+			t.Errorf("%s: %s, the way up is off: %v; want %s", when, got, b.parent.disabled, list)
+		}
+	}
+
+	b.reload() // two columns, as before the first layout
+	b.setOne(true)
+	want("start", "[Abba][Venn](Song in Music)", true)
+	b.tapRight(1)
+	want("in Venn", "[Harbour](Song in Venn)", true)
+	b.tapRight(0)
+	want("in Harbour", "(Song in Harbour)", true)
+	b.up()
+	b.up()
+	want("up twice", "[Abba][Venn](Song in Music)", true)
+	b.up()
+	want("the top", "[Music]", false)
+	b.reload()
+	want("the top, read again", "[Music]", false)
+	b.up()
+	want("up from the top", "[Music]", false)
+
+	// Turned on its side at the top, and back while in a folder.
+	b.setOne(false)
+	if b.selected != music || len(b.left) != 1 {
+		t.Errorf("across: folder %d chosen of %d, want %d", b.selected, len(b.left), music)
+	}
+	b.tapRight(1)
+	b.setOne(true)
+	want("turned back in Venn", "[Harbour](Song in Venn)", true)
+
+	// A folder found by searching opens like any other.
+	b.query = "abba"
+	b.right = []entry{{folder: &db.Folder{ID: venn, ParentID: music, SourceID: src, Name: "Venn"}}}
+	b.search.Text = "abba"
+	b.tapRight(0)
+	want("found", "[Harbour](Song in Venn)", true)
+	if b.query != "" {
+		t.Errorf("still searching for %q", b.query)
+	}
+}

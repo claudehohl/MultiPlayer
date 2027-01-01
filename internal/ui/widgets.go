@@ -525,17 +525,12 @@ func (r *iconBoxRenderer) Destroy()                     {}
 // dragged - and on a touchscreen it would be, by accident.
 //
 // With upright set, that is the first one's share in a room taller than wide.
-// With stack set too, they are above each other there, and it is a share of
-// the height.
-type fixedRatio struct {
-	share, upright float32
-	stack          bool
-}
+type fixedRatio struct{ share, upright float32 }
 
 // searchColumns lays out the Search tab: the library beside the Walze. On a
-// phone held upright each has half the width, and the library puts its own
-// two columns above each other (libraryColumns): three columns side by side
-// left a song's title some 13 letters there. The Walze keeps the whole height,
+// phone held upright each has half the width, and the library is a single
+// column (libraryLayout): three columns side by side left a song's title some
+// 13 letters there. The Walze keeps the whole height,
 // because whoever sorts it needs to see what is around a song. It was below
 // the library once, and showed six rows.
 //
@@ -548,28 +543,11 @@ func searchColumns() fixedRatio {
 	return fixedRatio{share: 0.6}
 }
 
-// libraryColumns lays out the library: the folders beside what is in the
-// chosen one, on a phone held upright above it.
-func libraryColumns() fixedRatio {
-	if zoom < 1 {
-		return fixedRatio{share: 0.45, upright: 0.45, stack: true}
-	}
-	return fixedRatio{share: 0.45}
-}
-
 func (l fixedRatio) Layout(objs []fyne.CanvasObject, size fyne.Size) {
 	gap := theme.Size(theme.SizeNamePadding)
 	share := l.share
 	if l.upright > 0 && size.Height > size.Width {
 		share = l.upright
-	}
-	if l.stack && size.Height > size.Width {
-		h := (size.Height - gap) * share
-		objs[0].Resize(fyne.NewSize(size.Width, h))
-		objs[0].Move(fyne.NewPos(0, 0))
-		objs[1].Resize(fyne.NewSize(size.Width, size.Height-h-gap))
-		objs[1].Move(fyne.NewPos(0, h+gap))
-		return
 	}
 	w := (size.Width - gap) * share
 	objs[0].Resize(fyne.NewSize(w, size.Height))

@@ -149,8 +149,8 @@ them while MultiPlayer runs.
   [latest release](https://github.com/claudehohl/MultiPlayer/releases/latest).
   Play Protect can show a warning, because a test key signs the app.
 - The app offers updates by itself.
-- If you hold the phone upright, the Search tab shows the folders above their
-  songs. The Walze is beside them.
+- If you hold the phone upright, the Search tab shows one list of folders and
+  songs beside the Walze. To go back up, tap the arrow.
 - To put a song or a folder on the Walze, hold your finger on it until its name
   appears above the finger. Then drag it to the Walze.
 - A phone in a pocket freezes and stops playing.

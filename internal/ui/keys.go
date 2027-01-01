@@ -271,7 +271,7 @@ func (b *browser) leaveSearch() {
 	b.u.focusKeys()
 	b.nav = true
 	b.navCol = 0
-	if len(b.left) == 0 {
+	if len(b.left) == 0 || b.one {
 		b.toRight()
 	}
 	b.refreshNav()

@@ -24,11 +24,18 @@ import (
 //
 // Typing a search replaces both columns with results - matching folders on
 // the left, matching songs on the right - until the search is cleared.
+//
+// On a phone held upright only the right column is there (one): a tapped
+// folder opens in its place, and the top is the list of the sources. A search
+// shows the folders found above the songs.
 type browser struct {
 	u *UI
 
+	// one says there is a single column, see libraryLayout.
+	one bool
+
 	level    int64 // the folder whose folders are on the left; 0 for the top
-	selected int64 // the folder chosen on the left, shown on the right
+	selected int64 // the folder chosen on the left, shown on the right; 0, the top, only with one column
 
 	left  []db.Folder
 	right []entry
@@ -140,9 +147,48 @@ func (u *UI) buildBrowser() *browser {
 			header.Show()
 		}
 	}
-	columns := container.New(libraryColumns(), b.leftFlick, b.rightFlick)
+	columns := container.New(libraryLayout{b: b, upright: zoom < 1, two: fixedRatio{share: 0.45}},
+		b.leftFlick, b.rightFlick)
 	b.root = container.NewBorder(container.NewVBox(searchBar, header), nil, nil, nil, columns)
 	return b
+}
+
+// libraryLayout lays out the library's two columns. With upright set, a room
+// taller than wide has the right one only. The two were above each other there
+// once: two lists that both scroll, and the lower one changing with a tap on
+// the upper one, were confusing.
+type libraryLayout struct {
+	b       *browser
+	upright bool
+	two     fixedRatio
+}
+
+func (l libraryLayout) Layout(objs []fyne.CanvasObject, size fyne.Size) {
+	one := l.upright && size.Height > size.Width
+	if one != l.b.one {
+		// Not now: it reads the database and refreshes the lists, whose
+		// layout this is.
+		do(func() { l.b.setOne(one) })
+	}
+	if !one {
+		objs[0].Show()
+		l.two.Layout(objs, size)
+		return
+	}
+	objs[0].Hide()
+	objs[1].Resize(size)
+	objs[1].Move(fyne.NewPos(0, 0))
+}
+
+func (l libraryLayout) MinSize(objs []fyne.CanvasObject) fyne.Size { return l.two.MinSize(objs) }
+
+// setOne changes between one column and two, and stays in the same folder.
+func (b *browser) setOne(one bool) {
+	if b.one != one {
+		b.one = one
+		b.navCol = 0
+		b.load(true)
+	}
 }
 
 // ---- rows --------------------------------------------------------------------
@@ -295,11 +341,11 @@ func (r *folderRow) show(i int) {
 			return
 		}
 		f = r.b.left[i]
-		if r.b.query != "" {
-			sub = r.b.u.folderPath(f, false)
-		}
 	} else {
 		f = *r.b.right[i].folder
+	}
+	if r.b.query != "" {
+		sub = r.b.u.folderPath(f, false)
 	}
 	bg, fg := colSurface, colText
 	if r.col == 0 && r.b.query == "" && f.ID == r.b.selected {
@@ -456,11 +502,7 @@ func (b *browser) tapLeft(i int) {
 	b.navCol = 0
 	f := b.left[i]
 	if b.query != "" {
-		// A folder found by searching: go there, and the search is done.
-		b.search.SetText("")
-		b.u.keyboard.hide()
-		b.level, b.selected = f.ParentID, f.ID
-		b.reload()
+		b.openFound(f)
 		return
 	}
 	b.selected = f.ID
@@ -471,13 +513,28 @@ func (b *browser) tapLeft(i int) {
 	b.showWhere()
 }
 
+// openFound goes to a folder found by searching, and the search is done.
+func (b *browser) openFound(f db.Folder) {
+	b.search.SetText("")
+	b.u.keyboard.hide()
+	b.level, b.selected = f.ParentID, f.ID
+	b.reload()
+	b.rightList.ScrollToTop()
+}
+
 func (b *browser) tapRight(i int) {
 	if i >= len(b.right) || b.right[i].folder == nil {
 		return
 	}
-	b.level, b.selected = b.selected, b.right[i].folder.ID
+	f := *b.right[i].folder
 	b.navCol = 0
+	if b.query != "" {
+		b.openFound(f) // one column: the folders found are here too
+		return
+	}
+	b.level, b.selected = b.selected, f.ID
 	b.reload()
+	b.rightList.ScrollToTop()
 }
 
 // up goes one level up. The folder that was the level becomes the chosen one,
@@ -485,6 +542,10 @@ func (b *browser) tapRight(i int) {
 func (b *browser) up() {
 	if b.query != "" {
 		b.search.SetText("")
+		return
+	}
+	if b.one {
+		b.upOne()
 		return
 	}
 	if b.level == 0 {
@@ -497,6 +558,29 @@ func (b *browser) up() {
 		b.level, b.selected = f.ParentID, f.ID
 	}
 	b.reload()
+}
+
+// upOne goes one level up with a single column. The folder it comes from is
+// in view again, or a long list would start over at every way back.
+func (b *browser) upOne() {
+	if b.selected == 0 {
+		return
+	}
+	from := b.selected
+	f, _ := b.u.db.Folder(from) // gone meanwhile: to the top
+	b.level, b.selected = 0, f.ParentID
+	if b.selected != 0 {
+		if p, err := b.u.db.Folder(b.selected); err == nil {
+			b.level = p.ParentID
+		}
+	}
+	b.reload()
+	b.rightList.ScrollToTop()
+	for i, e := range b.right {
+		if e.folder != nil && e.folder.ID == from {
+			b.rightList.ScrollTo(i)
+		}
+	}
 }
 
 // reload reads both columns afresh, keeping the place if it still exists, and
@@ -555,7 +639,9 @@ func (b *browser) load(keep bool) {
 	}
 	if found < 0 {
 		b.selected = 0
-		if len(folders) > 0 {
+		if b.one {
+			b.level = 0 // the top, or the folder is gone: back to there
+		} else if len(folders) > 0 {
 			b.selected, found = folders[0].ID, 0
 		}
 	}
@@ -574,7 +660,7 @@ func (b *browser) load(keep bool) {
 
 func (b *browser) loadRight() {
 	b.right = b.right[:0]
-	if b.selected == 0 {
+	if b.selected == 0 && !b.one {
 		b.rightList.Refresh()
 		return
 	}
@@ -597,12 +683,20 @@ func (b *browser) loadRight() {
 
 // showWhere writes the path of the chosen folder over the columns.
 func (b *browser) showWhere() {
-	b.parent.setDisabled(b.level == 0 && b.query == "")
+	top := b.level == 0
+	if b.one {
+		top = b.selected == 0
+	}
+	b.parent.setDisabled(top && b.query == "")
 	text := "Library"
 	if b.query != "" {
-		text = count(len(b.left), "folder") + ", " + count(len(b.right), "song")
-		if len(b.right) >= db.SearchLimit {
-			text = count(len(b.left), "folder") + ", first " + count(len(b.right), "song")
+		songs := len(b.right)
+		if b.one {
+			songs -= len(b.left) // the folders are there too
+		}
+		text = count(len(b.left), "folder") + ", " + count(songs, "song")
+		if songs >= db.SearchLimit {
+			text = count(len(b.left), "folder") + ", first " + count(songs, "song")
 		}
 	} else if b.selected != 0 {
 		if f, err := b.u.db.Folder(b.selected); err == nil {
@@ -682,6 +776,11 @@ func (b *browser) runSearch(q string, keep bool) {
 			b.words = []string{db.SearchQuery(q)}
 			b.left = folders
 			b.right = b.right[:0]
+			if b.one {
+				for i := range folders {
+					b.right = append(b.right, entry{folder: &folders[i]})
+				}
+			}
 			for i := range tracks {
 				b.right = append(b.right, entry{track: &tracks[i]})
 			}

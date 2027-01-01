@@ -139,13 +139,13 @@ func TestTightLines(t *testing.T) {
 	}
 }
 
-// Upright the Walze has the whole height beside the library, whose two columns
-// are above each other. Across, all three are side by side.
+// Upright the Walze has the whole height beside the library, which is a single
+// column. Across, all three are side by side.
 func TestSearchUpright(t *testing.T) {
 	a, b := widget.NewLabel(""), widget.NewLabel("")
 	objs := []fyne.CanvasObject{a, b}
 	search := fixedRatio{share: 0.6, upright: 0.5}
-	library := fixedRatio{share: 0.45, upright: 0.45, stack: true}
+	library := libraryLayout{b: &browser{}, upright: true, two: fixedRatio{share: 0.45}}
 
 	search.Layout(objs, fyne.NewSize(360, 670))
 	if a.Size().Height != 670 || b.Size().Height != 670 || a.Size().Width != b.Size().Width ||
@@ -153,14 +153,18 @@ func TestSearchUpright(t *testing.T) {
 		t.Errorf("upright: library %v, Walze %v at %v", a.Size(), b.Size(), b.Position())
 	}
 	library.Layout(objs, fyne.NewSize(178, 600))
-	if a.Size().Width != 178 || b.Size().Width != 178 || b.Position().Y < a.Size().Height {
-		t.Errorf("upright: folders %v, songs %v at %v", a.Size(), b.Size(), b.Position())
+	if a.Visible() || b.Size() != fyne.NewSize(178, 600) || b.Position() != fyne.NewPos(0, 0) {
+		t.Errorf("upright: folders shown %v, songs %v at %v", a.Visible(), b.Size(), b.Position())
 	}
-	for _, l := range []fixedRatio{search, library} {
+	for _, l := range []fyne.Layout{library, search} { // the library first: it shows the folders again
+		share := float32(0.6)
+		if l == library {
+			share = 0.45
+		}
 		l.Layout(objs, fyne.NewSize(670, 360))
-		if a.Size().Height != 360 || b.Size().Height != 360 || b.Position().X < a.Size().Width ||
-			math.Abs(float64(a.Size().Width/(a.Size().Width+b.Size().Width)-l.share)) > 0.01 {
-			t.Errorf("across: %v and %v at %v, want a share of %v", a.Size(), b.Size(), b.Position(), l.share)
+		if !a.Visible() || a.Size().Height != 360 || b.Size().Height != 360 || b.Position().X < a.Size().Width ||
+			math.Abs(float64(a.Size().Width/(a.Size().Width+b.Size().Width)-share)) > 0.01 {
+			t.Errorf("across: %v and %v at %v, want a share of %v", a.Size(), b.Size(), b.Position(), share)
 		}
 	}
 }
