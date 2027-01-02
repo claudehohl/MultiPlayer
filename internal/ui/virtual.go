@@ -36,8 +36,9 @@ func (u *UI) newVirtual() {
 	})
 }
 
-// latencyStep is what the - and + buttons change the latency by.
-const latencyStep = 5
+// latencyStep is what the - and + buttons change the latency by, in ms. The
+// bar moves in these steps too.
+const latencyStep = 10
 
 // vpEditor is the page of one virtual player.
 type vpEditor struct {
@@ -230,21 +231,22 @@ func (e *vpEditor) card(m virtual.MemberState) fyne.CanvasObject {
 		showLat()
 		change(func(x *virtual.Member) { x.LatencyMs = lat })
 	}
-	// The bar's place for a latency, rounded to the buttons' step.
+	// The latency for a place on the bar. The bar itself keeps to the
+	// steps; rounding only takes off what float64 adds.
 	latAt := func(f float64) int {
-		v := virtual.MinLatency + f*float64(virtual.MaxLatency-virtual.MinLatency)
-		return int(math.Round(v/latencyStep)) * latencyStep
+		return int(math.Round(virtual.MinLatency + f*float64(virtual.MaxLatency-virtual.MinLatency)))
 	}
 	latBar = newBar(false, 44, func(f float64) { setLat(latAt(f)) })
 	latBar.around(float64(-virtual.MinLatency) / float64(virtual.MaxLatency-virtual.MinLatency))
+	latBar.stepped((virtual.MaxLatency - virtual.MinLatency) / latencyStep)
 	latBar.lockable(e.scroll)
 	latBar.onMove = func(f float64) {
 		latText.Text = strconv.Itoa(latAt(f)) + " ms"
 		latText.Refresh()
 	}
 	showLat()
-	less := newButton("−5", nil, func() { setLat(lat - latencyStep) })
-	more := newButton("+5", nil, func() { setLat(lat + latencyStep) })
+	less := newButton("−10", nil, func() { setLat(lat - latencyStep) })
+	more := newButton("+10", nil, func() { setLat(lat + latencyStep) })
 
 	// Someone changed it on another player, or here: shown, unless a
 	// finger is on that bar.

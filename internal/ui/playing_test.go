@@ -265,6 +265,46 @@ func TestBarWantsThePress(t *testing.T) {
 	still("a press elsewhere, after a drag on the bar,")
 }
 
+// A bar with steps has its knob on one of them all through a drag and after a
+// tap, and tells of the same place.
+func TestBarSteps(t *testing.T) {
+	a := test.NewApp()
+	defer a.Quit()
+	moved, got := -1.0, -1.0
+	b := newBar(false, 44, func(f float64) { got = f }).stepped(10)
+	b.onMove = func(f float64) { moved = f }
+	test.WidgetRenderer(b)
+	b.Resize(fyne.NewSize(1000+2*barKnob, 44))
+	at := func(x float32) fyne.PointEvent { return fyne.PointEvent{Position: fyne.NewPos(barKnob+x, 10)} }
+
+	b.TouchDown(nil)
+	for _, c := range []struct {
+		x    float32
+		want float64
+	}{{260, 0.3}, {340, 0.3}, {360, 0.4}, {-50, 0}, {1200, 1}, {740, 0.7}} {
+		b.Dragged(&fyne.DragEvent{PointEvent: at(c.x)})
+		if b.drawn != c.want || moved != c.want {
+			t.Errorf("a finger at %v draws the knob at %v and tells %v, want %v", c.x, b.drawn, moved, c.want)
+		}
+	}
+	b.DragEnd()
+	if got != 0.7 {
+		t.Errorf("the drag ends at %v, want 0.7", got)
+	}
+	b.TouchDown(nil)
+	b.TouchUp(nil)
+	tap := at(120)
+	b.Tapped(&tap)
+	if b.drawn != 0.1 || got != 0.1 {
+		t.Errorf("a tap draws the knob at %v and sets %v, want 0.1", b.drawn, got)
+	}
+	// From outside, a value between two steps stays what it is.
+	b.set(0.25, true)
+	if b.drawn != 0.25 {
+		t.Errorf("a value between two steps is drawn at %v", b.drawn)
+	}
+}
+
 // A jump of the song's position is seen as a short glide, everything else is
 // drawn where it is. The test driver runs an animation to its end at once, so
 // the way between is looked at by hand.

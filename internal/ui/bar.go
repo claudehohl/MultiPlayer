@@ -52,6 +52,9 @@ type bar struct {
 	// in its middle (latency) fills from there towards the knob, either
 	// way.
 	origin float64
+	// steps, if not 0, is how many equal steps the bar has: a finger moves
+	// the knob from one to the next, never between two (stepped).
+	steps int
 	// onMove follows every step of a drag, live or not: a number beside
 	// the bar shows where the finger is before it lifts.
 	onMove func(float64)
@@ -130,6 +133,15 @@ func (b *bar) plain(fill color.Color) *bar {
 func (b *bar) around(origin float64) *bar {
 	b.origin = origin
 	b.Refresh()
+	return b
+}
+
+// stepped divides the bar into n equal steps, for a value that only has
+// these: the knob then stands where the number beside it says, not where
+// the finger is between two of them. A value set from outside (set) may lie
+// between two steps and is shown there.
+func (b *bar) stepped(n int) *bar {
+	b.steps = n
 	return b
 }
 
@@ -296,9 +308,14 @@ func (b *bar) show(v float64) {
 	b.Refresh()
 }
 
+// at is the position under a finger at x, on a step if the bar has steps.
 func (b *bar) at(x float32) float64 {
 	w := b.Size().Width - 2*barKnob
-	return float64(fyne.Max(0, fyne.Min(1, (x-barKnob)/w)))
+	v := float64(fyne.Max(0, fyne.Min(1, (x-barKnob)/w)))
+	if b.steps > 0 {
+		v = math.Round(v*float64(b.steps)) / float64(b.steps)
+	}
+	return v
 }
 
 // press and lift tell a press on the bar from one that only passes over it.

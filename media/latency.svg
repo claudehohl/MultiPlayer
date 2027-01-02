@@ -56,7 +56,7 @@
 <path d="M330,28V264" stroke="#fff" stroke-opacity=".5" stroke-width="2" class="a12"/>
 <g class="a13"><text x="505.1" y="236" font-size="16" fill="#ffd48a">200 ms late</text></g>
 <rect x="20" y="290" width="792" height="106" rx="10" fill="#111315"/><text x="40" y="322" font-size="19" fill="#ececec" font-weight="700">Phone</text><text x="40" y="360" font-size="20" fill="#80868f">Latency</text>
-<rect x="130" y="327" width="47" height="52" rx="6" fill="#262a30"/><text x="153" y="360" font-size="20" fill="#ececec" text-anchor="middle">−5</text><rect x="659" y="327" width="47" height="52" rx="6" fill="#262a30"/><text x="682" y="360" font-size="20" fill="#ececec" text-anchor="middle">+5</text>
+<rect x="130" y="327" width="47" height="52" rx="6" fill="#262a30"/><text x="153" y="360" font-size="20" fill="#ececec" text-anchor="middle">−10</text><rect x="659" y="327" width="47" height="52" rx="6" fill="#262a30"/><text x="682" y="360" font-size="20" fill="#ececec" text-anchor="middle">+10</text>
 <rect x="201" y="347" width="434" height="12" rx="6" fill="#262a30"/>
 <g class="a14"><circle cy="353" r="18" class="a15"/></g>
 <text x="796" y="360" font-size="20" fill="#80868f" text-anchor="end" class="a16">0 ms</text>
